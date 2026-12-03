@@ -1,6 +1,6 @@
 # N.Y.A.T (Not Your Average Tycoon) — Development Handoff
 
-- **Version:** 0.52 (Rhythm Fishing, Flex Chairs, Pier Fix)
+- **Version:** 0.53 (Social Nexus, First Station, Sell & Salvage)
 - **Last Updated:** December 3, 2026
 - **Target Platform:** Cross-platform 2.5D top-down pixel art (iOS/Android phones, iPad/tablets, Desktop/Steam)
 - **Repo:** github.com/kinglyarab/nyat — playable web build at kinglyarab.github.io/NYAT
@@ -12,7 +12,9 @@
 
 ## 0. Build Status (what actually exists in the repo right now)
 
-**Current milestone: Walk & Fish Slice** — the first playable build. Goal: prove that walking around and fishing feel good before any tycoon systems are added.
+**Current milestone: Phase 1b (first station + economy).** The Walk & Fish Slice is done (owner tested on iPad: fishing feels good, full T1 log completed).
+
+**World map:** Sanctuary ⇄ Social Nexus ⇄ Tier 1 pond. The sanctuary's portal and every pond's return portal lead to the Nexus. Tier 2 (Crystal Grotto) unlocks at 9 Collection Log entries (a full Tier 1 log) but its pond isn't built yet; Tier 3's requirement is still TBD.
 
 | System | Status | Where |
 |---|---|---|
@@ -26,6 +28,9 @@
 | Rhythm fishing (note bar, continuous beat, fish every 3 hits, preview boxes, new-entry card) | Done | `scripts/fishing.gd`, `scripts/fishing_ui.gd`, `scripts/hud.gd` |
 | Flex chairs: sit anywhere (X), 3 chairs, chair picker | Done | `scripts/flex_chair.gd`, `scripts/chair_menu_ui.gd`, `data/chairs.json` |
 | Synthesized placeholder sounds (beat, hits, catch, new entry, sit) | Done | `scripts/sfx.gd` |
+| Social Nexus hub (portals home + Tier 1/2/3, fountain, Sell & Salvage stand) | Done (T2/T3 ponds not built) | `scripts/nexus.gd` |
+| Sell & Salvage stand (Coins / capped Crowns) | Done | `scripts/market_ui.gd`, `data/economy.json` |
+| First tycoon station: Quantum Synthesizer (Chill/Overdrive, jams, 1-tap fix, Smooth Sailing, upgrades, offline Chill earnings) | Done | `scripts/station.gd`, `scripts/station_ui.gd`, `scripts/game_state.gd` |
 | Collection Log (per-pond tab, T1 only) | Done | `scripts/collection_log_ui.gd` |
 | Tackle Bag (temporary catch storage) | Done (basic) | `scripts/game_state.gd` |
 | Save / load (versioned JSON) | Done | `scripts/save_system.gd` |
@@ -35,6 +40,7 @@
 **Art status:** the slice is isometric, matching the concept renders' angle. Rooms, props and the avatar are placeholder PNGs baked by `tools/art/gen_art.py` (with anchors in `assets/art/meta.json`); fish icons, the bobber and light textures are still drawn at runtime in `scripts/pixel_art.gd`. The placeholder art is well below the detail target in Section 4A and will be replaced file by file.
 
 **Controls in the slice:**
+- Station: walk up and press ACTION. Jammed = instant 1-tap fix; otherwise the panel opens and collects its Coins. Stand: walk up to the counter in the Nexus.
 - Touch: left thumb = floating joystick; bottom-right = big **ACTION** button (interact / cast); **SIT** button left of it; top-right = **Collection Log** and **Chairs** buttons. While fishing, tap anywhere to hit a note (the small X stops fishing).
 - Movement is screen-relative: pushing up walks up the screen (diagonally across the grid). The avatar always faces one of the four diagonals.
 - Keyboard: Arrows or WASD move; **Space** (or Enter/E) = action / hit note; **X** = sit / stand; **C** = Chairs; **L** (or Tab) = Collection Log; **Esc** = close / stop fishing.
@@ -98,7 +104,8 @@
 - **Flex chairs in the build (v0.52, test set, all owned):** **Rickety Wooden Chair** (Common, free starter), **Royal Crown Throne** (Rare: gold frame, red tufted velvet, crown crest with gems, dais), **Crescent Dream Swing** (Ultra-Rare with effects: a sleepy crescent moon in a nightcap floats overhead, a rope swing hangs from it and gently sways the sitter, a nebula cloud drifts underneath, plus sparkles, three orbiting stars, a soft violet glow and occasional shooting stars). Chair picker via the **Chairs** button / C. Chair data lives in `data/chairs.json`; chairs face the camera (SE or SW).
 
 ### Sanctuary chaos, prestige & offline recap
-- **Station chaos:** offline-safe (pauses offline and in the Nexus), no destruction or theft. Chill Mode (100% baseline, no upkeep) vs. Overdrive (bonus % and chaos cadence TBD); walk-up 1-tap fixes give bonus Coins + "Smooth Sailing"; adjacency synergies + patrolling Quirk-Technician NPCs.
+- **Station chaos (implemented v0.53):** chaos and Overdrive only run while the player is in the sanctuary; away (Nexus, ponds, offline) stations earn at Chill rate with no chaos. A full chaos meter jams the station (earns nothing, sparks/smoke/red light/alarm bubble) until the 1-tap fix. No destruction or theft.
+- **Station chaos (design):** offline-safe (pauses offline and in the Nexus), no destruction or theft. Chill Mode (100% baseline, no upkeep) vs. Overdrive (bonus % and chaos cadence TBD); walk-up 1-tap fixes give bonus Coins + "Smooth Sailing"; adjacency synergies + patrolling Quirk-Technician NPCs.
 - **Dynamic events & special visitors:** temporary boosts and Hype surges; never inject Crowns.
 - **Prestige ("Pivot & Rebrand"):** resets stations, garden plot slots/levels and unspent Coins; grants permanent Meta-Perks; keep or change archetype. Preserves decor, furniture, trophies, grown plants, seeds, Crowns, cosmetics, chairs, pets and Clogs. Hard-blocks if unharvested grown plants remain; warns if seeds are mid-growth.
 - **Sanctuary Gazette:** login recap of offline Coins with quirky headlines, friend co-op maintenance & outfit buffs, garden readiness, booth sales and trader alerts.
@@ -127,6 +134,11 @@
     - **Crowns Gacha** spins.
     - **Booth Plot rental fee** in Crowns (proposed; tunable).
 - **Real-money monetization integrity:** IAP never sells Coins or Crowns and never boosts Cosmic odds (Cosmic tier is gameplay-RNG-only, equal odds). Two pure-RNG Premium Capsules ($1 weekly rotation, $2 biweekly; 5 sets × 5 slots = 25 items each; no pity / duplicate knockout) plus optional Booth Plot convenience. Manual trading stays free.
+- **Implemented placeholders (v0.53, all in `data/economy.json`, all TBD for the balance pass):**
+  - Sell for Coins by rarity: Common 2, Uncommon 15, Rare 60, Ultra-Rare 250 (Mystery Sunken Chest 40).
+  - Salvage for Crowns by rarity: Common 0 (can't be salvaged), Uncommon 1, Rare 4, Ultra-Rare 15 (chest 3). **Daily salvage cap: 40 Crowns per UTC day.** Salvage stops before an item would go over the cap.
+  - Quantum Synthesizer: 12 Coins/min at Lv 1, +50% base per level, max Lv 10, upgrade cost 60 × level², storage = 30 min of base output, Overdrive +60% and 34 chaos/min (jams after ~3 min), fix bonus = 3 min of output, Smooth Sailing +25% for 2 min, offline Chill earnings capped at 8 h (and by storage).
+  - **Rates to watch:** active fishing (~2 Coins per common every ~2s) out-earns a Lv 1 station roughly 5×. That matches "modest passive baseline, active play rewarded", but check it in the balance pass.
 - **Anti-RMT (planned):** trade restrictions on brand-new accounts (exact rules TBD).
 - **Non-linear upgrades:** every 5th/10th station upgrade changes behaviour/synergies. Offline Chill Mode cap (hours TBD).
 - **Server time:** every timed system (pond rotations, plant growth, daily Auto-Fish budget, daily salvage limit, capsule rotations) runs on server UTC time in the live game. Phase 1 single-player uses the device clock as a stand-in behind one time function (`GameState.now_unix()`) so swapping in server time is a one-place change.
@@ -165,6 +177,11 @@ scripts/
   pond.gd           Tier 1 pond
   player.gd         avatar movement + facing
   fishing.gd        cast / bite / rhythm notes / pulls; draws rod, line, bobber, leaping fish
+  nexus.gd          Social Nexus: tier portals (positions from meta.json), fountain, stand
+  station.gd        station visuals (frames, coin badge, Overdrive/jam lights, sparks, smoke)
+  station_ui.gd     station panel (collect on open, Chill/Overdrive, upgrade)
+  market_ui.gd      Sell & Salvage panel
+  modal_ui.gd       base for button panels (tap/click, direction-key navigation)
   touch_controls.gd joystick + ACTION + LOG buttons
   hud.gd            Coins/Crowns, prompts, toasts
   fishing_ui.gd     rhythm note bar + new-entry catch card
@@ -183,7 +200,8 @@ HANDOFF.md
 ### Phased roadmap
 - **Phase 1 (MVP core, single-player):** tycoon stations, fishing RNG loop, Collection Log, displays/gardens, lighting, save/load.
   - 1a — **Walk & Fish Slice** (in progress): room, avatar, adaptive input, T1 pond, rhythm fishing, Clog, flex chairs, save.
-  - 1b — first station + Chill/Overdrive + 1-tap fix; Coins and selling.
+  - 1b — first station + Chill/Overdrive + 1-tap fix; Coins and selling. **Done v0.53**, plus the Social Nexus and the Sell & Salvage stand.
+  - Next candidates: Tier 2 pond (Crystal Grotto), more stations / archetype choice, display pedestals, Main Storage Vault, Sanctuary Gazette for offline earnings.
   - 1c — garden plot + seeds; display pedestals.
   - 1d — onboarding + archetypes; prestige.
 - **Phase 2 (async social & cosmetics):** friend visiting, async trading, tiered outfits, VFX pets.
@@ -247,6 +265,9 @@ Updates and replaces the earlier written T3 visual notes.
 - **(v0.49) Tiles:** 32×32.
 - **(v0.51) Projection: isometric**, the same angle as the concept renders, for every space. 64×32 diamond tiles.
 - **(v0.51) HUD position:** Coins / Crowns / Tackle Bag panel and Collection Log button top-right, as in the T3 render.
+- **(v0.53) Social Nexus is the hub:** sanctuary and ponds connect through it; one portal per fishing tier plus home.
+- **(v0.53) Tier 2 unlock:** 9 Collection Log entries (a complete Tier 1 log). Tier 3: TBD.
+- **(v0.53) Sell & Salvage stand lives in the Nexus;** first station (Quantum Synthesizer) lives in the sanctuary.
 - **(v0.49) Engine/deploy:** Godot 4.3, GL Compatibility, auto web export to GitHub Pages; first build is the Walk & Fish Slice rather than the whole Phase 1 prompt at once.
 
 ### Open — needs owner decision
@@ -254,7 +275,7 @@ Updates and replaces the earlier written T3 visual notes.
 
 ### Deferred / TBD
 - Economy numbers (payouts, costs, market values, stake caps, offline cap, tending reductions, salvage cap amount, booth fee).
-- Collection Log thresholds for T2/T3.
+- Collection Log threshold for T3 (T2 = 9, set v0.53).
 - The 4 Rift-exclusive catches.
 - New-account trade restriction rules.
 
@@ -280,6 +301,11 @@ Updates and replaces the earlier written T3 visual notes.
 - **Pond shape lives in two places:** `pond_island()` in the generator and `pond.gd` (`in_area`, `pond_d`, piers). Pond and pier numbers are passed through `meta.json`, but the island outline formula is duplicated: change both together or collision won't match the art.
 - **Footprints block movement** (grown by the player radius 0.2). Set `solid = false` in `add_prop` for walk-through decor like reeds.
 
+- **Station numbers live in GameState, visuals in `station.gd`.** `GameState.tick_stations(dt, present)` runs every frame from `main.gd`; `present` is true only in the sanctuary. Offline time is credited once at startup by `apply_offline()` using each station's `last_unix`.
+- **Crowns are created in exactly one function: `GameState.salvage()`.** Keep it that way (single faucet).
+- **Nexus portal positions** come from `NEXUS_PORTALS` in the art generator via `meta.json`, so the floor's blue spokes always point at the portals.
+- **Interactable prompts** may be a String or a Callable returning a String (used for live prompts like "collect 34 Coins").
+
 ## 7. Changelog
 - **v0.1 – v0.47 (Nov 26–27, 2026):** design evolution across prior threads and the merged PDF handoff (see sections above).
 - **v0.48 (Nov 27, 2026):** marked the 4 Rift-exclusive catches TBD.
@@ -290,6 +316,8 @@ Updates and replaces the earlier written T3 visual notes.
 - **v0.51 (Dec 2, 2026):** rebuilt the Walk & Fish Slice in **isometric** (owner approved, same angle as the renders). New grid-space engine (movement, sliding collision, footprint-centre y-sorting, overhead layer), 4-facing avatar with walk and sit, isometric sanctuary (brick and panel walls, porthole to the Nexus, cosmic window, neon sign, pendant lamps, bookshelf, sofa, rug, rickety chair, portal) and Sunlit Park Pond as a floating park island at golden hour with two piers. Added the Python placeholder art generator and `Art` autoload. HUD moved top-right. Flow test extended (can't walk into the pond).
 
 - **v0.52 (Dec 3, 2026):** fixed piers (couldn't walk onto them from the shore). Fishing rebuilt as a rhythm game: sliding notes on a bottom bar, beat sounds, Perfect/Good/Miss/Early judgements, a fish every 3 hits in a row with the beat continuing, fading preview boxes for regular catches and the full card only for new Collection Log entries. Added sit-anywhere flex chairs on X with three test chairs (Rickety Wooden Chair, Royal Crown Throne, Crescent Dream Swing with effects), a chair picker, a touch SIT button and synthesized placeholder sounds. Flow test now covers piers, rhythm fishing and chairs (20 checks).
+
+- **v0.53 (Dec 3, 2026):** added the Social Nexus (floating stone plaza with fountain, home portal and colour-coded Tier 1/2/3 portals with live unlock labels; Tier 2 unlocks at 9 log entries, Tier 3 TBD; T2/T3 ponds not built yet). Added the Sell & Salvage stand with a merchant NPC (sell for Coins, salvage for Crowns with a 40/day UTC cap). Added the first tycoon station, the Quantum Synthesizer, in the sanctuary (Coins storage, Chill/Overdrive, chaos jams with a 1-tap fix, Smooth Sailing buff, upgrades, offline Chill earnings with a welcome-back toast). New `data/economy.json` with placeholder numbers. Flow test now has 51 checks.
 
 ## 8. Original Phase 1 Starter Prompt (reference)
 The full Phase 1 scope from the pre-Claude brainstorm, kept for reference. It is being built incrementally (see roadmap 1a–1d) rather than in one pass.

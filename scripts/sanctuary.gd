@@ -1,9 +1,11 @@
 extends "res://scripts/world_base.gd"
 # Starter sanctuary (isometric). Brick-and-panel walls with a porthole onto the
 # Social Nexus, a cosmic window, neon sign, pendant lamps, the Rickety Wooden Chair
-# and the Pond Portal. Stations and garden plots arrive in later builds.
+# the Nexus Portal and the first tycoon station (Quantum Synthesizer).
 
 var main: Node
+var station_nodes: Array = []
+const StationScript := preload("res://scripts/station.gd")
 
 func build() -> void:
 	bg_name = "bg_space"
@@ -30,8 +32,24 @@ func build() -> void:
 	var portal := add_prop("prop_portal_0", portal_g)
 	animate(portal, frames, 8.0)
 	var pfp := Art.footprint("prop_portal_0")
-	add_interactable(Rect2(portal_g + Vector2(0, pfp.y), Vector2(pfp.x, 0.6)), "Enter the Pond Portal",
-		func(): main.go_to("pond", "portal"))
+	add_interactable(Rect2(portal_g + Vector2(0, pfp.y), Vector2(pfp.x, 0.6)), "Enter the Nexus Portal",
+		func(): main.go_to("nexus", "home"))
+
+	# first tycoon station
+	var st_g := Vector2(8.5, 7.3)
+	var st_spr := add_prop("station_quantum_0", st_g)
+	var station := StationScript.new()
+	add_child(station)
+	station.setup("quantum_synthesizer", st_spr, self)
+	station_nodes.append(station)
+	var sfp := Art.footprint("station_quantum_0")
+	add_interactable(Rect2(st_g, sfp).grow(0.3), func() -> String:
+		var st: Dictionary = GameState.stations["quantum_synthesizer"]
+		if st["jammed"]:
+			return "Fix the jammed Quantum Synthesizer!"
+		var n := int(st["buffer"])
+		return "Quantum Synthesizer" + ("  ·  collect %d Coins" % n if n > 0 else ""),
+		func(): main.use_station("quantum_synthesizer"))
 
 	var pendants := []
 	for g in [Vector2(4.6, 2.8), Vector2(7.6, 6.2), Vector2(2.6, 7.6)]:

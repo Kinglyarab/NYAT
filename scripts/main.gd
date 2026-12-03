@@ -4,6 +4,9 @@ extends Node2D
 
 const SanctuaryScript := preload("res://scripts/sanctuary.gd")
 const PondScript := preload("res://scripts/pond.gd")
+const NexusScript := preload("res://scripts/nexus.gd")
+const StationUiScript := preload("res://scripts/station_ui.gd")
+const MarketUiScript := preload("res://scripts/market_ui.gd")
 const PlayerScript := preload("res://scripts/player.gd")
 const FishingScript := preload("res://scripts/fishing.gd")
 const HudScript := preload("res://scripts/hud.gd")
@@ -23,6 +26,8 @@ var touch: Control
 var fishing_ui: Control
 var log_ui: Control
 var chair_ui: Control
+var station_ui: Control
+var market_ui: Control
 var flex_chair: Node2D
 var fade: ColorRect
 var busy := false
@@ -58,6 +63,10 @@ func _ready() -> void:
 	ui.add_child(log_ui)
 	chair_ui = ChairMenuScript.new()
 	ui.add_child(chair_ui)
+	station_ui = StationUiScript.new()
+	ui.add_child(station_ui)
+	market_ui = MarketUiScript.new()
+	ui.add_child(market_ui)
 	fade = ColorRect.new()
 	fade.color = Color(0.05, 0.03, 0.08, 1)
 	fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -69,9 +78,18 @@ func _ready() -> void:
 	hud.chairs_pressed.connect(toggle_chairs)
 	chair_ui.closed.connect(_on_log_closed)
 	chair_ui.equipped.connect(_on_chair_equipped)
+	station_ui.closed.connect(_on_log_closed)
+	market_ui.closed.connect(_on_log_closed)
 	GameState.caught.connect(_on_caught)
 
-	var loc := GameState.location if GameState.location in ["sanctuary", "pond"] else "sanctuary"
+	# stations kept earning (in Chill) while you were away
+	var offline := 0
+	for sid in GameState.stations:
+		offline += GameState.apply_offline(sid)
+	if offline > 0:
+		hud.toast("While you were away your stations made %d Coins" % offline)
+
+	var loc := GameState.location if GameState.location in ["sanctuary", "pond", "nexus"] else "sanctuary"
 	go_to(loc, "default", true)
 
 func go_to(loc: String, spawn: String, instant := false) -> void:
@@ -85,7 +103,7 @@ func go_to(loc: String, spawn: String, instant := false) -> void:
 	if world != null:
 		world.queue_free()
 		world = null
-	world = (PondScript if loc == "pond" else SanctuaryScript).new()
+	world = {"pond": PondScript, "nexus": NexusScript}.get(loc, SanctuaryScript).new()
 	world.main = self
 	add_child(world)
 	move_child(world, 0)
@@ -106,10 +124,13 @@ func go_to(loc: String, spawn: String, instant := false) -> void:
 	_cam_pos = _cam_target()
 	camera.global_position = _cam_pos
 	GameState.set_location(loc)
-	if loc == "pond":
-		hud.banner("Sunlit Park Pond", "Tier 1  ·  Basic fish  ·  rotates weekly")
-	else:
-		hud.banner("Your Sanctuary", "A cozy start. Stations arrive in the next build.")
+	match loc:
+		"pond":
+			hud.banner("Sunlit Park Pond", "Tier 1  ·  Basic fish  ·  rotates weekly")
+		"nexus":
+			hud.banner("The Social Nexus", "Portals to every pond  ·  Sell & Salvage")
+		_:
+			hud.banner("Your Sanctuary", "Your Quantum Synthesizer is humming.")
 	var tw2 := create_tween()
 	tw2.tween_property(fade, "modulate:a", 0.0, 0.35)
 	await tw2.finished
@@ -133,7 +154,8 @@ func _process(delta: float) -> void:
 		return
 	_cam_pos = _cam_pos.lerp(_cam_target(), 1.0 - exp(-delta * 6.0))
 	camera.global_position = _cam_pos.round()
-	if busy or log_ui.visible or chair_ui.visible or fishing.active():
+	GameState.tick_stations(delta, GameState.location == "sanctuary" and not busy)
+	if busy or modal_open() or fishing.active():
 		hud.set_prompt("")
 		touch.prompt_active = false
 		return
@@ -141,7 +163,8 @@ func _process(delta: float) -> void:
 	var label := InputMgr.action_label()
 	var text := ""
 	if target is Dictionary:
-		text = target["prompt"]
+		var pr = target["prompt"]
+		text = pr.call() if pr is Callable else str(pr)
 	elif target is Vector2:
 		text = "Cast your line"
 	if text != "" and label != "":
@@ -208,17 +231,39 @@ func _on_chair_equipped(_id: String) -> void:
 		player.stand_up()
 		sit_in_chair()
 
+func modal_open() -> bool:
+	return log_ui.visible or chair_ui.visible or station_ui.visible or market_ui.visible
+
+func _open_modal(m: Control) -> void:
+	for other in [log_ui, chair_ui, station_ui, market_ui]:
+		if other != m and other.visible:
+			other.close()
+	player.frozen = true
+	touch.enabled = false
+
+# ACTION on a station: a jam gets the 1-tap fix; otherwise open its panel.
+func use_station(id: String) -> void:
+	if GameState.stations[id]["jammed"]:
+		var bonus := GameState.station_fix(id)
+		Sfx.play("perfect", 0.8)
+		Sfx.play("catch", 1.0, -4.0)
+		hud.toast("Fixed! +%d Coins  ·  Smooth Sailing" % bonus)
+		return
+	_open_modal(station_ui)
+	station_ui.open_for(id)
+
+func open_market() -> void:
+	_open_modal(market_ui)
+	market_ui.open()
+
 func toggle_chairs() -> void:
 	if fishing != null and fishing.active():
 		return
 	if chair_ui.visible:
 		chair_ui.close()
 		return
-	if log_ui.visible:
-		log_ui.close()
+	_open_modal(chair_ui)
 	chair_ui.open()
-	player.frozen = true
-	touch.enabled = false
 
 func toggle_log() -> void:
 	if fishing != null and fishing.active():
@@ -226,13 +271,12 @@ func toggle_log() -> void:
 	if log_ui.visible:
 		log_ui.close()
 		return
-	if chair_ui.visible:
-		chair_ui.close()
+	_open_modal(log_ui)
 	log_ui.open()
-	player.frozen = true
-	touch.enabled = false
 
 func _on_log_closed() -> void:
+	if modal_open():
+		return
 	player.frozen = false
 	touch.enabled = true
 

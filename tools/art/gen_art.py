@@ -638,8 +638,18 @@ def prop_plant():
     save(outline(s.img), "prop_plant", (20, 58), footprint=[0.5, 0.5])
 
 
-def prop_portal():
+PORTAL_STYLES = {
+    # name: (swirl palette, ring stone a, ring stone b)
+    "": (["2a1650", "4b2a8a", "7b4fd0", "4fc3e8", "b8f0ff", "7b4fd0"], "8a8478", "a8a294"),          # home (violet)
+    "_t1": (["1f4f3a", "2f7a52", "4fb878", "8fe0a0", "e0ffd8", "4fb878"], "9a8c6a", "c0b088"),       # sunlit pond (green)
+    "_t2": (["1a2a5a", "2f5fa8", "4fc3e8", "a8f0ff", "ffffff", "8a6ad8"], "7a8ca8", "a8bcd4"),       # crystal (ice blue)
+    "_t3": (["2a0a3a", "8a2a8a", "e04ab0", "ffb84a", "fff0c0", "6a3ad0"], "c8a050", "f0d080"),       # cosmic (magenta/gold)
+}
+
+
+def prop_portal(style=""):
     """Ring stands in a plane parallel to the right back wall (gy = const), facing +gy."""
+    pal_hex, stone_a, stone_b = PORTAL_STYLES[style]
     w, d = 1.3, 0.45
     cw, ch = 110, 130
     ax, ay = 64, 118
@@ -661,18 +671,18 @@ def prop_portal():
         inner = e < 0.86
         ang = np.arctan2((lz - cz) / rz, (lx - cxg) / ru)
         band = np.mod(ang * 1.6 / math.pi + e * 3.0 - f * 0.5, 3.0)
-        pal = np.array([hexc("2a1650"), hexc("4b2a8a"), hexc("7b4fd0"), hexc("4fc3e8"), hexc("b8f0ff"), hexc("7b4fd0")])
+        pal = np.array([hexc(h) for h in pal_hex])
         c = pal[(band * 2).astype(int) % 6]
         c = mix(c, hexc("1a0e30"), np.clip((e - 0.7) * 5, 0, 1))
         c = np.where((e < 0.16)[..., None], hexc("e8fbff"), c)
         arr[inner, :3] = c[inner]
         arr[inner, 3] = 255
-        stone = np.where((np.mod(ang * 6, 2) < 1)[..., None], hexc("8a8478"), hexc("a8a294"))
+        stone = np.where((np.mod(ang * 6, 2) < 1)[..., None], hexc(stone_a), hexc(stone_b))
         arr[ring, :3] = stone[ring]
         arr[ring, 3] = 255
         im = outline(Image.fromarray(arr.astype(np.uint8)))
         frames.append(im)
-        save(im, "prop_portal_%d" % f, (ax, ay), footprint=[w, d], light=[ax - 6, ay - 66])
+        save(im, "prop_portal%s_%d" % (style, f), (ax, ay), footprint=[w, d], light=[ax - 6, ay - 66])
     return frames
 
 
@@ -859,6 +869,247 @@ def chair_crescent():
     save(c, "chair_crescent_cloud", (40, 30), footprint=[0.8, 0.8])
 
 
+
+# ------------------------------------------------------------------ Social Nexus
+
+def bg_day():
+    w, h = 512, 512
+    y, x = np.mgrid[0:h, 0:w].astype(float)
+    a = blank(w, h)
+    t = y / h
+    a[:, :, :3] = mix(hexc("5a9ae0"), hexc("cfe8ff"), t)
+    a[:, :, 3] = 255
+    r = np.random.default_rng(9)
+    for _ in range(14):
+        cx, cy = r.uniform(0, w), r.uniform(h * 0.3, h)
+        for k in range(5):
+            px, py = cx + r.uniform(-30, 30), cy + r.uniform(-6, 6)
+            rx, ry = r.uniform(18, 36), r.uniform(8, 14)
+            m = (((x - px) / rx) ** 2 + ((y - py) / ry) ** 2) < 1
+            a[m, :3] = mix(a[m, :3], hexc("ffffff"), 0.75)
+    save(to_img(a), "bg_day")
+
+
+# Portal footprints (back corner, grid) in the Nexus. nexus.gd reads these from
+# meta.json so art and gameplay stay in sync.
+NEXUS_PORTALS = {
+    "home": [2.4, 9.6],
+    "t1": [4.6, 3.2],
+    "t2": [8.4, 1.4],
+    "t3": [12.4, 2.4],
+}
+PORTAL_FP = (1.3, 0.45)
+
+
+def nexus_plaza():
+    W, H, WALL, PAD, BELOW = 18, 18, 10, 6, 90
+    cw, ch, ox, oy, sx, sy, gx, gy = room_grid(W, H, WALL, PAD, BELOW)
+    a = blank(cw, ch)
+    cx, cy, R = 9.0, 9.0, 8.6
+    dx, dy = gx - cx, gy - cy
+    r = np.sqrt(dx * dx + dy * dy)
+    ang = np.arctan2(dy, dx)
+    isl = r < R
+    META["rooms"]["nexus"] = {"origin": [ox, oy], "size": [W, H], "center": [cx, cy], "radius": R,
+                              "portals": NEXUS_PORTALS, "stall": [12.2, 10.9], "merchant": [13.0, 10.35]}
+    # radial stone rings
+    ring = np.floor(r / 0.6)
+    circ = np.maximum(1, np.floor(2 * math.pi * (ring + 0.5) * 0.6 / 0.7))
+    seg = np.floor((ang + math.pi) / (2 * math.pi) * circ + ring * 0.37)
+    base = mix(hexc("cfc4ae"), hexc("e6dcc6"), h2(ring, seg, 1.0))
+    base = np.where((ring % 4 == 3)[..., None], mix(hexc("b8ac94"), hexc("c8bca4"), h2(ring, seg, 2.0)), base)
+    fr = r / 0.6 - ring
+    fs = (ang + math.pi) / (2 * math.pi) * circ + ring * 0.37 - seg
+    grout = (fr < 0.08) | (fs < 0.06)
+    col = np.where(grout[..., None], hexc("968a74"), base)
+    # compass inlay around the fountain
+    inlay = (r > 1.4) & (r < 2.6)
+    star = np.abs(np.cos(ang * 4)) ** 8 > (r - 1.4) / 1.2
+    col = np.where((inlay & star)[..., None], hexc("d4a24c"), col)
+    col = np.where(((r > 2.55) & (r < 2.7))[..., None], hexc("4f7fc0"), col)
+    col = np.where(((r > 1.32) & (r < 1.42))[..., None], hexc("4f7fc0"), col)
+    # four spokes of blue tile pointing at the portals and home
+    for pg in NEXUS_PORTALS.values():
+        px, py = pg[0] + PORTAL_FP[0] / 2, pg[1] + PORTAL_FP[1] + 0.3
+        sa = math.atan2(py - cy, px - cx)
+        da = np.abs(np.angle(np.exp(1j * (ang - sa))))
+        spoke = (da * r < 0.35) & (r > 2.7) & (r < 6.8)
+        col = np.where(spoke[..., None], mix(hexc("6f9fd8"), hexc("8fb8e8"), h2(ring, seg, 3.0)), col)
+    # grass rim with flowers
+    grass = r > 7.3
+    gcol = np.where((h2(np.floor(gx * 10), np.floor(gy * 10), 4.0) < 0.3)[..., None], hexc("4d833b"), hexc("5f9a48"))
+    fl = h2(np.floor(gx * 6), np.floor(gy * 6), 5.0) > 0.96
+    gcol = np.where(fl[..., None], np.array([hexc("f4e27a"), hexc("e98bb0"), hexc("b48cff")])[(h2(np.floor(gx * 6), np.floor(gy * 6), 6.0) * 3).astype(int) % 3], gcol)
+    col = np.where(grass[..., None], gcol, col)
+    col = np.where(((r > 7.2) & (r < 7.32))[..., None], hexc("8a7e68"), col)
+    a[isl, :3] = col[isl]
+    a[isl, 3] = 255
+
+    def cliff(k):
+        if k < 3:
+            return hexc("6b8a3a")
+        return mix(hexc("9a8a70"), hexc("4a4060"), min(1.0, k / 80)) * (1 + 0.07 * math.sin(k * 0.5))
+    slab(a, isl, 80, cliff)
+    save(to_img(a), "room_nexus")
+
+
+def prop_fountain():
+    w = d = 2.2
+    frames = []
+    for f in range(3):
+        s = Spr(150, 130, 75, 112, w, d)
+        c0 = s.P(w / 2, d / 2, 0)
+        rx, ry = 1.0 * 45.25, 1.0 * 22.6
+        # basin wall
+        s.ellipse(c0[0], c0[1], rx, ry, rgba("8a8070"))
+        s.rect(int(c0[0] - rx), int(c0[1] - 14), int(rx * 2) + 1, 14, rgba("a49a86"))
+        s.ellipse(c0[0], c0[1] - 14, rx, ry, rgba("c8bea8"))
+        s.ellipse(c0[0], c0[1] - 14, rx - 4, ry - 2, rgba("a49a86"))
+        # water
+        s.ellipse(c0[0], c0[1] - 12, rx - 6, ry - 4, rgba("4fa0d0"))
+        rr = np.random.default_rng(30 + f)
+        for _ in range(14):
+            ang = rr.uniform(0, 2 * math.pi)
+            rad = rr.uniform(0.2, 0.85)
+            px, py = c0[0] + math.cos(ang) * (rx - 8) * rad, c0[1] - 12 + math.sin(ang) * (ry - 5) * rad
+            s.rect(int(px), int(py), int(rr.integers(2, 5)), 1, rgba("c8f0ff"))
+        # pillar and bowl
+        s.rect(c0[0] - 4, c0[1] - 46, 8, 34, rgba("b8ae98"))
+        s.rect(c0[0] - 4, c0[1] - 46, 2, 34, rgba("d4cab4"))
+        s.ellipse(c0[0], c0[1] - 46, 14, 6, rgba("c8bea8"))
+        s.ellipse(c0[0], c0[1] - 47, 11, 4, rgba("4fa0d0"))
+        s.rect(c0[0] - 1, c0[1] - 62, 3, 15, rgba("e0f6ff"))
+        # spray arcs
+        for side in (-1, 1):
+            for i in range(9):
+                t = (i + f * 0.33) / 9
+                px = c0[0] + side * (6 + t * 26)
+                py = c0[1] - 62 + (t * 2.2 - 0.4) ** 2 * 18 + t * 30
+                s.rect(int(px), int(py), 2, 2, rgba("d8f4ff"))
+        im = outline(s.img)
+        frames.append(im)
+        save(im, "prop_fountain_%d" % f, (75, 112), footprint=[w, d])
+
+
+def prop_stall():
+    w, d = 2.2, 0.9
+    s = Spr(170, 140, 80, 126, w, d)
+    wood, dk = "8a5a35", "5c3a22"
+    # back posts
+    for x in (0.05, w - 0.12):
+        s.box(x, 0.02, x + 0.07, 0.09, 0, 74, dk, edges=False)
+    # counter
+    s.box(0, 0.35, w, d, 0, 26, wood)
+    for i in range(6):
+        x0 = 0.1 + i * 0.35
+        s.dr.line([s.P(x0, d, 2), s.P(x0, d, 24)], fill=shade(wood, -0.25))
+    s.box(0, 0.33, w, d + 0.02, 26, 29, "a8744a")
+    # crates of fish on ice
+    for (x0, c) in ((0.15, "8fd0e8"), (0.8, "8fd0e8"), (1.45, "c8b088")):
+        s.box(x0, 0.45, x0 + 0.55, 0.85, 29, 35, "b07a48")
+        s.poly([s.P(x0 + 0.04, 0.49, 35), s.P(x0 + 0.51, 0.49, 35), s.P(x0 + 0.51, 0.81, 35), s.P(x0 + 0.04, 0.81, 35)], rgba(c))
+    for (gxp, gyp, cc) in ((0.3, 0.6, "4f7fa8"), (0.45, 0.7, "e0b84a"), (0.95, 0.6, "6f9a5a"), (1.1, 0.7, "a8b5b0"), (1.65, 0.62, "d4a24c")):
+        x_, y_ = s.P(gxp, gyp, 36)
+        s.ellipse(x_, y_, 5, 2, rgba(cc))
+        s.rect(x_ - 7, y_ - 1, 2, 3, rgba(cc))
+    # front posts
+    for x in (0.02, w - 0.09):
+        s.box(x, d - 0.08, x + 0.07, d - 0.01, 0, 62, dk, edges=False)
+    # striped awning sloping toward the customer
+    n = 8
+    for i in range(n):
+        x0, x1 = i * w / n, (i + 1) * w / n
+        c = "c8463c" if i % 2 == 0 else "f2e6c8"
+        s.poly([s.P(x0, -0.08, 76), s.P(x1, -0.08, 76), s.P(x1, d + 0.12, 60), s.P(x0, d + 0.12, 60)], rgba(c))
+        mx, my = s.P((x0 + x1) / 2, d + 0.12, 60)
+        s.dr.polygon([s.P(x0, d + 0.12, 60), s.P(x1, d + 0.12, 60), (mx, my + 5)], fill=rgba(c))
+    # hanging sign
+    sx_, sy_ = s.P(w / 2, d + 0.1, 52)
+    s.rect(sx_ - 46, sy_ - 2, 92, 13, rgba("3a2416"))
+    s.rect(sx_ - 45, sy_ - 1, 90, 11, rgba("e8d4a8"))
+    txt = render_text("SELL & SALVAGE", 1)
+    for yy in range(txt.shape[0]):
+        for xx in range(txt.shape[1]):
+            if txt[yy, xx]:
+                px, py = sx_ - txt.shape[1] // 2 + xx + 1, sy_ + yy - 2
+                if sx_ - 45 <= px < sx_ + 45 and sy_ - 1 <= py < sy_ + 10:
+                    s.img.putpixel((px, py), rgba("5c2a1a"))
+    save(outline(s.img), "prop_stall", (80, 126), footprint=[w, d])
+
+
+def npc_merchant():
+    global HAIR, HAIR_HI, TOP, TOP_SH, TOP_HI, SKIN, SKIN_SH, PANTS, PANTS_SH
+    saved = (HAIR, HAIR_HI, TOP, TOP_SH, TOP_HI, SKIN, SKIN_SH, PANTS, PANTS_SH)
+    HAIR, HAIR_HI = rgba("e8e0d0"), rgba("ffffff")
+    TOP, TOP_SH, TOP_HI = rgba("6a3a8a"), rgba("4a2a6a"), rgba("8a5aaa")
+    SKIN, SKIN_SH = rgba("b07a52"), rgba("8a5a3a")
+    PANTS, PANTS_SH = rgba("3a3a4a"), rgba("2a2a3a")
+    im = avatar("front", 0)
+    d = ImageDraw.Draw(im)
+    d.rectangle([15, 29, 26, 42], fill=rgba("e8d4a8"))       # apron
+    d.rectangle([15, 29, 26, 29], fill=rgba("c8b088"))
+    d.rectangle([19, 21, 28, 25], fill=rgba("e8e0d0"))       # beard
+    d.rectangle([20, 26, 26, 27], fill=rgba("e8e0d0"))
+    d.rectangle([6, 1, 33, 3], fill=rgba("4a2a6a"))          # wide-brim hat
+    d.rectangle([11, -4, 28, 1], fill=rgba("6a3a8a"))
+    d.rectangle([11, 0, 28, 0], fill=rgba("d4a24c"))
+    im = outline(im)
+    HAIR, HAIR_HI, TOP, TOP_SH, TOP_HI, SKIN, SKIN_SH, PANTS, PANTS_SH = saved
+    save(im, "npc_merchant", (20, 61), footprint=[0.4, 0.4])
+
+
+# ------------------------------------------------------------------ stations
+
+def station_quantum():
+    w, d = 1.5, 1.0
+    for f in range(4):
+        s = Spr(130, 140, 62, 126, w, d)
+        steel = "5a6478"
+        s.box(0, 0, w, d, 0, 6, "2e3040")
+        s.box(0.05, 0.08, w - 0.05, d - 0.05, 6, 46, steel)
+        # front (lit, +gy) face: screen + dial
+        fy = d - 0.05
+        s.poly([s.P(0.18, fy, 18), s.P(0.78, fy, 18), s.P(0.78, fy, 38), s.P(0.18, fy, 38)], rgba("0f1a2a"))
+        for i in range(4):
+            hgt = [8, 12, 6, 15][(i + f) % 4]
+            x0 = 0.25 + i * 0.13
+            s.poly([s.P(x0, fy, 21), s.P(x0 + 0.08, fy, 21), s.P(x0 + 0.08, fy, 21 + hgt), s.P(x0, fy, 21 + hgt)], rgba("4fe8d8"))
+        dx_, dy_ = s.P(1.1, fy, 28)
+        s.ellipse(dx_, dy_, 7, 6, rgba("2a2e3a"))
+        s.ellipse(dx_, dy_, 5, 4, rgba("e8e0c8"))
+        s.dr.line([(dx_, dy_), (dx_ + 3, dy_ - 3)], fill=rgba("c8463c"))
+        # coin tray
+        s.box(0.95, fy, 1.4, fy + 0.12, 8, 12, "3a3e4e")
+        # vents on the shaded (+gx) face
+        for z in range(14, 42, 6):
+            s.dr.line([s.P(w - 0.05, 0.2, z), s.P(w - 0.05, d - 0.15, z)], fill=shade(steel, -0.5))
+        # pipe from tank to the right
+        s.box(0.75, 0.4, 1.25, 0.52, 50, 54, "8a92a8")
+        s.box(1.15, 0.4, 1.27, 0.52, 46, 64, "8a92a8")
+        # antenna with a light
+        s.box(1.18, 0.2, 1.24, 0.26, 46, 70, "3a3e4e", edges=False)
+        lx, ly = s.P(1.21, 0.23, 72)
+        s.ellipse(lx, ly, 3, 3, rgba("ffd84a") if f % 2 == 0 else rgba("c8a030"))
+        # glass tank on top
+        tc = s.P(0.45, 0.52, 46)
+        rx, ry = 15, 7.5
+        top = 34
+        s.ellipse(tc[0], tc[1], rx, ry, rgba("2e3040"))
+        s.rect(tc[0] - rx, tc[1] - top, rx * 2 + 1, top, rgba("3fb8c8"))
+        s.rect(tc[0] - rx + 2, tc[1] - top, 5, top, rgba("8ff0f0"))
+        s.rect(tc[0] + rx - 4, tc[1] - top, 3, top, rgba("2a8a9a"))
+        rr = np.random.default_rng(70)
+        for b in range(7):
+            bx = tc[0] - rx + 4 + int(rr.integers(0, rx * 2 - 8))
+            by = tc[1] - ((int(rr.integers(0, top)) + f * 7) % top)
+            s.ellipse(bx, by, 1.5, 1.5, rgba("e0ffff"))
+        s.ellipse(tc[0], tc[1] - top, rx, ry, rgba("8ff0f0"))
+        s.ellipse(tc[0], tc[1] - top - 3, rx + 1, ry, rgba("8a92a8"))
+        s.ellipse(tc[0], tc[1] - top - 4, rx - 3, ry - 2, rgba("aab2c8"))
+        im = outline(s.img)
+        save(im, "station_quantum_%d" % f, (62, 126), footprint=[w, d], light=[tc[0], tc[1] - 18])
+
+
 # ------------------------------------------------------------------ avatar
 
 SKIN, SKIN_SH = rgba("e3b08a"), rgba("c48c62")
@@ -972,16 +1223,23 @@ def main():
     prop_floor_lamp()
     prop_pendant()
     prop_plant()
-    prop_portal()
+    for st in PORTAL_STYLES:
+        prop_portal(st)
     for v in range(3):
         prop_tree(v)
     prop_bench()
     prop_lamp_post()
     prop_reeds()
     prop_rock()
+    bg_day()
+    nexus_plaza()
+    prop_fountain()
+    prop_stall()
+    station_quantum()
     chair_throne()
     chair_crescent()
     avatars()
+    npc_merchant()
     with open(os.path.join(OUT, "meta.json"), "w") as f:
         json.dump(META, f, indent=1, sort_keys=True)
     print("wrote", len(os.listdir(OUT)), "files to", OUT)

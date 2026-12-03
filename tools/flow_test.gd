@@ -89,6 +89,92 @@ func _ready() -> void:
 	await _press("sit")
 	_check(not p.sitting, "X again stands up")
 
+	# --- travel: pond -> Nexus -> sanctuary through the portals
+	p.place(w.spawns["portal"])
+	p.face("NE")
+	await get_tree().process_frame
+	await _press()
+	await _sec(1.0)
+	_check(GameState.location == "nexus", "pond portal leads to the Nexus")
+	var nx = main.world
+	_check(main.player.gpos.distance_to(nx.spawns["t1"]) < 0.5, "arrive in front of the Tier 1 portal")
+	_check(not GameState.tier_unlocked(2) or GameState.clog_total() >= 9, "Tier 2 stays locked below 9 log entries")
+	var saved_clog: Dictionary = GameState.clog.duplicate()
+	for id in GameState.ponds["sunlit_park_pond"]["fish"]:
+		GameState.clog[id] = 1
+	_check(GameState.tier_unlocked(2), "a full Tier 1 log unlocks Tier 2")
+	_check(not GameState.tier_unlocked(3), "Tier 3 stays locked (requirement TBD)")
+	GameState.clog = saved_clog
+
+	# --- Sell & Salvage
+	main.open_market()
+	await _sec(0.2)
+	_check(main.market_ui.visible and main.player.frozen, "the stand opens and freezes the player")
+	GameState.bag = []
+	for i in 5: GameState.bag.append("pond_minnow")
+	for i in 20: GameState.bag.append("lily_koi")
+	GameState.salvage_day = -1
+	var c0 := GameState.coins
+	var got := GameState.sell("pond_minnow", 5)
+	_check(got == 5 * GameState.sell_value("pond_minnow") and GameState.coins == c0 + got, "selling pays Coins (%d)" % got)
+	_check(GameState.salvage("pond_minnow", 1) == 0, "commons have no Crown value")
+	var cr0 := GameState.crowns
+	var crowns := GameState.salvage("lily_koi", 20)
+	_check(crowns == GameState.salvage_cap() and GameState.crowns == cr0 + crowns, "salvage stops at the daily Crown cap (%d)" % crowns)
+	_check(GameState.bag_count("lily_koi") == 20 - crowns / GameState.salvage_value("lily_koi"), "unsalvaged items stay in the bag")
+	_check(GameState.salvage("lily_koi", 1) == 0 and GameState.salvage_left() == 0, "no more Crowns today")
+	await _press("cancel")
+	await _sec(0.2)
+	_check(not main.market_ui.visible and not main.player.frozen, "Esc closes the stand")
+
+	# --- Nexus home portal -> sanctuary
+	main.player.place(nx.spawns["home"])
+	main.player.face("NE")
+	await get_tree().process_frame
+	await _press()
+	await _sec(1.0)
+	_check(GameState.location == "sanctuary", "home portal leads to the sanctuary")
+
+	# --- the Quantum Synthesizer
+	var sid := "quantum_synthesizer"
+	var st: Dictionary = GameState.stations[sid]
+	st["buffer"] = 0.0
+	GameState.station_set_mode(sid, "chill")
+	GameState.tick_stations(60.0, true)
+	_check(absf(float(st["buffer"]) - 12.0) < 0.5, "Chill makes 12 Coins a minute at level 1 (%.1f)" % st["buffer"])
+	GameState.station_set_mode(sid, "overdrive")
+	GameState.tick_stations(60.0, true)
+	_check(float(st["buffer"]) > 30.0 and float(st["chaos"]) > 30.0, "Overdrive earns more and builds chaos")
+	GameState.tick_stations(60.0, false)
+	_check(float(st["chaos"]) < 100.0 and not st["jammed"], "chaos pauses while you're away")
+	GameState.tick_stations(200.0, true)
+	_check(st["jammed"], "too much chaos jams the station")
+	var b0 := float(st["buffer"])
+	GameState.tick_stations(60.0, true)
+	_check(float(st["buffer"]) == b0, "a jammed station makes nothing")
+	var c1 := GameState.coins
+	main.use_station(sid)
+	_check(not st["jammed"] and GameState.coins > c1 and GameState.now_unix() < int(st["smooth_until"]), "the 1-tap fix clears the jam, pays a bonus, starts Smooth Sailing")
+	await _sec(0.2)
+	var c2 := GameState.coins
+	main.use_station(sid)
+	await _sec(0.2)
+	_check(main.station_ui.visible and GameState.coins > c2 and int(st["buffer"]) == 0, "opening the panel collects the Coins")
+	GameState.coins = 10000
+	_check(GameState.station_upgrade(sid) and int(st["level"]) == 2, "upgrading raises the level")
+	await _press("cancel")
+	await _sec(0.2)
+	st["buffer"] = 0.0
+	st["last_unix"] = GameState.now_unix() - 3600
+	var off := GameState.apply_offline(sid)
+	_check(off == GameState.station_buffer_cap(sid), "an hour away fills storage up to its cap (%d)" % off)
+	# the station via the ACTION button
+	main.player.place(Vector2(9.25, 8.9))
+	main.player.face("NE")
+	await get_tree().process_frame
+	var tgt = main._current_target()
+	_check(tgt is Dictionary and str(tgt["prompt"].call()).begins_with("Quantum"), "walking up to the station shows its prompt")
+
 	# --- save round-trip
 	var n := GameState.clog.size()
 	GameState.clog = {}
@@ -96,6 +182,8 @@ func _ready() -> void:
 	SaveSystem.load_game()
 	_check(GameState.clog.size() == n, "save/load keeps the Collection Log")
 	_check(GameState.equipped_chair == "crescent_dream_swing", "save/load keeps the equipped chair")
+	_check(int(GameState.stations["quantum_synthesizer"]["level"]) == 2, "save/load keeps the station level")
+	_check(GameState.salvage_left() == 0, "save/load keeps today's salvage tally")
 	if not _failed:
 		print("FLOW TEST PASSED")
 	get_tree().quit(1 if _failed else 0)

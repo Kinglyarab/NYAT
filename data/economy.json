@@ -1,0 +1,26 @@
+{
+  "_notes": "EVERY NUMBER HERE IS A PLACEHOLDER for the economy balance pass. Coins are non-tradeable; Crowns are created ONLY by salvage, capped per UTC day. Station costs grow with level squared (no exponential idle inflation).",
+  "sell_coins": { "common": 2, "uncommon": 15, "rare": 60, "ultra_rare": 250 },
+  "salvage_crowns": { "common": 0, "uncommon": 1, "rare": 4, "ultra_rare": 15 },
+  "salvage_daily_cap": 40,
+  "item_overrides": {
+    "mystery_sunken_chest": { "sell": 40, "salvage": 3 }
+  },
+  "stations": {
+    "quantum_synthesizer": {
+      "name": "Quantum Synthesizer",
+      "art": "station_quantum",
+      "coins_per_min": 12,
+      "per_level_bonus": 0.5,
+      "max_level": 10,
+      "upgrade_cost_base": 60,
+      "buffer_minutes": 30,
+      "overdrive_bonus": 0.6,
+      "chaos_per_min_overdrive": 34,
+      "fix_bonus_minutes": 3,
+      "smooth_sailing_minutes": 2,
+      "smooth_sailing_bonus": 0.25,
+      "offline_cap_hours": 8
+    }
+  }
+}

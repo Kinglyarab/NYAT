@@ -81,8 +81,8 @@ func build() -> void:
 	var portal := add_prop("prop_portal_0", portal_g)
 	animate(portal, frames, 8.0)
 	var pfp := Art.footprint("prop_portal_0")
-	add_interactable(Rect2(portal_g + Vector2(0, pfp.y), Vector2(pfp.x, 0.6)), "Return to your Sanctuary",
-		func(): main.go_to("sanctuary", "portal"))
+	add_interactable(Rect2(portal_g + Vector2(0, pfp.y), Vector2(pfp.x, 0.6)), "Return to the Nexus",
+		func(): main.go_to("nexus", "t1"))
 
 	spawns["default"] = portal_g + Vector2(pfp.x / 2.0, pfp.y + 0.8)
 	spawns["portal"] = spawns["default"]

@@ -1,9 +1,9 @@
 {
   "_notes": "Odds are '1 in N' (one_in). Fish without one_in are commons picked by weight when no rarer roll hits. Rarest rolls first. Coin values are TBD for the economy pass.",
   "tiers": {
-    "1": { "name": "Tier 1", "rotation": "weekly", "ceiling_one_in": 500, "clog_required": 0 },
-    "2": { "name": "Tier 2", "rotation": "biweekly", "ceiling_one_in": 5000, "clog_required": null },
-    "3": { "name": "Tier 3", "rotation": "monthly", "ceiling_one_in": 50000, "cosmic_one_in": 100000, "clog_required": null }
+    "1": { "name": "Tier 1", "rotation": "weekly", "ceiling_one_in": 500, "clog_required": 0, "pond_name": "Sunlit Park Pond", "pond_id": "sunlit_park_pond" },
+    "2": { "name": "Tier 2", "rotation": "biweekly", "ceiling_one_in": 5000, "clog_required": 9, "pond_name": "Crystal Grotto" },
+    "3": { "name": "Tier 3", "rotation": "monthly", "ceiling_one_in": 50000, "cosmic_one_in": 100000, "clog_required": null, "pond_name": "Celestial Cloud Sea" }
   },
   "rarities": {
     "common":     { "label": "Common",     "color": "#d8d2c4" },

@@ -93,7 +93,7 @@ func add_hanging(tex_name: String, g: Vector2) -> Sprite2D:
 func add_block(r: Rect2) -> void:
 	blocks.append(r)
 
-func add_interactable(r: Rect2, prompt: String, cb: Callable) -> void:
+func add_interactable(r: Rect2, prompt: Variant, cb: Callable) -> void:   # prompt: String or Callable -> String
 	interactables.append({"rect": r, "prompt": prompt, "call": cb})
 
 func add_light(pos: Vector2, color: Color, energy: float, scale_: float) -> PointLight2D:

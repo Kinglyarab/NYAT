@@ -19,6 +19,9 @@ func save_game() -> void:
 		"location": GameState.location,
 		"chairs_owned": GameState.chairs_owned,
 		"equipped_chair": GameState.equipped_chair,
+		"stations": GameState.stations,
+		"salvage_day": GameState.salvage_day,
+		"salvage_today": GameState.salvage_today,
 	}
 	var f := FileAccess.open(PATH, FileAccess.WRITE)
 	if f == null:
@@ -57,6 +60,18 @@ func load_game() -> bool:
 	var eq := str(data.get("equipped_chair", GameState.equipped_chair))
 	if eq in GameState.chairs_owned:
 		GameState.equipped_chair = eq
+	var sts: Dictionary = data.get("stations", {})
+	for sid in GameState.stations:
+		if sts.has(sid) and typeof(sts[sid]) == TYPE_DICTIONARY:
+			var st: Dictionary = GameState._new_station()
+			for k in st:
+				if sts[sid].has(k):
+					st[k] = sts[sid][k]
+			st["level"] = int(st["level"])
+			st["jammed"] = bool(st["jammed"])
+			GameState.stations[sid] = st
+	GameState.salvage_day = int(data.get("salvage_day", -1))
+	GameState.salvage_today = int(data.get("salvage_today", 0))
 	loaded = true
 	GameState.changed.emit()
 	return true
