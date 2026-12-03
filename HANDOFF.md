@@ -1,6 +1,6 @@
 # N.Y.A.T (Not Your Average Tycoon) — Development Handoff
 
-- **Version:** 0.53 (Social Nexus, First Station, Sell & Salvage)
+- **Version:** 0.54 (Tier 2 Crystal Grotto, Hold & Double Notes, Log Tabs)
 - **Last Updated:** December 3, 2026
 - **Target Platform:** Cross-platform 2.5D top-down pixel art (iOS/Android phones, iPad/tablets, Desktop/Steam)
 - **Repo:** github.com/kinglyarab/nyat — playable web build at kinglyarab.github.io/NYAT
@@ -14,7 +14,7 @@
 
 **Current milestone: Phase 1b (first station + economy).** The Walk & Fish Slice is done (owner tested on iPad: fishing feels good, full T1 log completed).
 
-**World map:** Sanctuary ⇄ Social Nexus ⇄ Tier 1 pond. The sanctuary's portal and every pond's return portal lead to the Nexus. Tier 2 (Crystal Grotto) unlocks at 9 Collection Log entries (a full Tier 1 log) but its pond isn't built yet; Tier 3's requirement is still TBD.
+**World map:** Sanctuary ⇄ Social Nexus ⇄ Tier 1 pond / Tier 2 pond. The sanctuary's portal and every pond's return portal lead to the Nexus. Tier 2 (Crystal Grotto) unlocks at 9 Collection Log entries (a full Tier 1 log). Tier 3 (Celestial Cloud Sea) unlocks at 18 entries, but its pond isn't built yet.
 
 | System | Status | Where |
 |---|---|---|
@@ -28,7 +28,10 @@
 | Rhythm fishing (note bar, continuous beat, fish every 3 hits, preview boxes, new-entry card) | Done | `scripts/fishing.gd`, `scripts/fishing_ui.gd`, `scripts/hud.gd` |
 | Flex chairs: sit anywhere (X), 3 chairs, chair picker | Done | `scripts/flex_chair.gd`, `scripts/chair_menu_ui.gd`, `data/chairs.json` |
 | Synthesized placeholder sounds (beat, hits, catch, new entry, sit) | Done | `scripts/sfx.gd` |
-| Social Nexus hub (portals home + Tier 1/2/3, fountain, Sell & Salvage stand) | Done (T2/T3 ponds not built) | `scripts/nexus.gd` |
+| Social Nexus hub (portals home + Tier 1/2/3, fountain, Sell & Salvage stand) | Done (T3 pond not built) | `scripts/nexus.gd` |
+| Tier 2 pond: Crystal Grotto (crystal cave, 12 entries incl. 4 Exotics, 1-in-5,000 ceiling, two stone walkways) | Done | `scripts/grotto.gd`, `data/fishing_drops.json` |
+| Rhythm patterns per pond: double notes + hold notes | Done (Grotto only; T1 stays all taps) | `scripts/fishing.gd`, `scripts/fishing_ui.gd` |
+| Collection Log tabs per pond | Done | `scripts/collection_log_ui.gd` |
 | Sell & Salvage stand (Coins / capped Crowns) | Done | `scripts/market_ui.gd`, `data/economy.json` |
 | First tycoon station: Quantum Synthesizer (Chill/Overdrive, jams, 1-tap fix, Smooth Sailing, upgrades, offline Chill earnings) | Done | `scripts/station.gd`, `scripts/station_ui.gd`, `scripts/game_state.gd` |
 | Collection Log (per-pond tab, T1 only) | Done | `scripts/collection_log_ui.gd` |
@@ -80,7 +83,8 @@
 - **Social Nexus:** shared public plaza with the Trade Plaza, Fishing Pond Portals and Seasonal Event Portals.
 - **Clog gating:** higher tiers unlock at Collection Log entry milestones (thresholds TBD). Keeps the player base concentrated in 3 core hubs. Themes rotate on staggered schedules within each tier's visual bracket; per-pond logs are permanent, so no permanent FOMO.
 - **Tier 1 (Basic fish, ceiling 1-in-500, weekly):** from the start. Simple grounded themes — Sunlit Park Pond, Neighborhood Fishing Pier, Quiet Forest Stream.
-- **Tier 2 (Basic + Exotic, ceiling 1-in-5,000, biweekly):** Clog milestone. Stylized themes — Crystal Grotto, Lantern-Lit Midnight Canal, Sunken Rooftop Pool.
+- **Tier 2 (Basic + Exotic, ceiling 1-in-5,000, biweekly):** Clog milestone (9 entries). Stylized themes — Crystal Grotto, Lantern-Lit Midnight Canal, Sunken Rooftop Pool.
+  - **In the build (v0.54): Crystal Grotto.** A glowing crystal cave with rock walls and crystal veins, a luminous pool with caustics, two stone walkways, crystal clusters, glow mushrooms, stalagmites and crystal lamps. Fish: Crystal Minnow, Glowfin Tetra, Slate Carp, Blind Cavefish (commons); Prism Perch 1/30, Lantern Eel 1/60 (uncommon); Amethyst Angelfish 1/200, Geode Crab 1/350, Crystal Geode Chest 1/600 (rare, container); Mirror Koi 1/800, Aurora Betta 1/1500, **Prismatic Arowana 1/5000** (Exotic). New rarity **Exotic** (pink).
 - **Tier 3 (Basic, Exotic, Legendary, Cosmic; ceiling 1-in-50,000, Cosmic 1-in-100,000; monthly):** higher Clog milestone. Spectacle themes — Celestial Cloud Sea, floating island over a nebula pond, Volcanic Caldera Rim with themed fish variants.
 - **Broadcasts:** Cosmic pulls trigger a global announcement (player name, pull name, odds). Rare/Exotic/Legendary pulls can show instance notifications in shared hubs.
 - **Anti-boredom:** surge days (Solar Flare Surge, Astral Eclipse, Meteor Shower) and "Cosmic Frenzy" hotspots.
@@ -89,6 +93,7 @@
 ### Cosmic Fishing mechanic
 - **Design goal:** relaxed, chat-friendly grinding; a missed timing check never loses a rare.
 - **Rhythm game (v0.52, replaces the 3-pulse button):** cast, wait a moment for a bite, then notes slide right-to-left along a bar at the bottom of the screen toward a hit zone, one note per beat with a beat sound. Hit each note as it reaches the zone (tap anywhere / Space / A). Judgements: Perfect (±0.06s), Good (±0.15s), Miss; a tap up to 0.32s early counts as an "Early" miss, taps far from any note are ignored.
+- **Note patterns (v0.54):** each pond sets `rhythm.doubles` and `rhythm.holds` in `data/fishing_drops.json` (chance per beat). **Double notes** (orange) are two taps half a beat apart, each counting as a hit. **Hold notes** (teal bar) must be pressed on the beat and held until the tail; letting go early is a miss ("Let go!"); a completed hold counts as one hit. Sunlit Park Pond: all single taps. Crystal Grotto: 14% doubles, 12% holds. Holding works with a finger anywhere on screen, Space, or controller A.
 - **Continuous pulling:** every **3 hits in a row** pulls one fish, and the beat keeps going, so a player in rhythm keeps pulling fish every 3 beats. A miss only resets the count toward the next fish. After 8 missed notes in a row the fish drift off and the line reels in. Each cast picks a tempo: slow 0.84s, medium 0.66s, fast 0.52s per beat.
 - **Catch feedback:** a regular catch shows a small preview box (icon, name, rarity, odds) top-left that fades after ~3s, plus a fish leaping from the bobber to the player. Only a **brand-new Collection Log entry** pauses the beat and shows the full catch card; tapping resumes the beat after a 2-beat count-in.
 - **Haptics are a bonus layer, not required:** synced vibration on native mobile builds for eyes-free play. The game must be fully playable from visuals + audio alone (Safari web builds have no vibration).
@@ -135,8 +140,8 @@
     - **Booth Plot rental fee** in Crowns (proposed; tunable).
 - **Real-money monetization integrity:** IAP never sells Coins or Crowns and never boosts Cosmic odds (Cosmic tier is gameplay-RNG-only, equal odds). Two pure-RNG Premium Capsules ($1 weekly rotation, $2 biweekly; 5 sets × 5 slots = 25 items each; no pity / duplicate knockout) plus optional Booth Plot convenience. Manual trading stays free.
 - **Implemented placeholders (v0.53, all in `data/economy.json`, all TBD for the balance pass):**
-  - Sell for Coins by rarity: Common 2, Uncommon 15, Rare 60, Ultra-Rare 250 (Mystery Sunken Chest 40).
-  - Salvage for Crowns by rarity: Common 0 (can't be salvaged), Uncommon 1, Rare 4, Ultra-Rare 15 (chest 3). **Daily salvage cap: 40 Crowns per UTC day.** Salvage stops before an item would go over the cap.
+  - Sell for Coins by rarity: Common 2, Uncommon 15, Rare 60, Ultra-Rare 250, Exotic 600 (Mystery Sunken Chest 40, Crystal Geode Chest 150, Prismatic Arowana 3000).
+  - Salvage for Crowns by rarity: Common 0 (can't be salvaged), Uncommon 1, Rare 4, Ultra-Rare 15, Exotic 20 (chests 3 / 8, Prismatic Arowana 40 = a full day's cap). **Daily salvage cap: 40 Crowns per UTC day.** Salvage stops before an item would go over the cap.
   - Quantum Synthesizer: 12 Coins/min at Lv 1, +50% base per level, max Lv 10, upgrade cost 60 × level², storage = 30 min of base output, Overdrive +60% and 34 chaos/min (jams after ~3 min), fix bonus = 3 min of output, Smooth Sailing +25% for 2 min, offline Chill earnings capped at 8 h (and by storage).
   - **Rates to watch:** active fishing (~2 Coins per common every ~2s) out-earns a Lv 1 station roughly 5×. That matches "modest passive baseline, active play rewarded", but check it in the balance pass.
 - **Anti-RMT (planned):** trade restrictions on brand-new accounts (exact rules TBD).
@@ -177,6 +182,7 @@ scripts/
   pond.gd           Tier 1 pond
   player.gd         avatar movement + facing
   fishing.gd        cast / bite / rhythm notes / pulls; draws rod, line, bobber, leaping fish
+  grotto.gd         Tier 2 pond (extends pond.gd: same pond/pier logic, cave room)
   nexus.gd          Social Nexus: tier portals (positions from meta.json), fountain, stand
   station.gd        station visuals (frames, coin badge, Overdrive/jam lights, sparks, smoke)
   station_ui.gd     station panel (collect on open, Chill/Overdrive, upgrade)
@@ -201,7 +207,8 @@ HANDOFF.md
 - **Phase 1 (MVP core, single-player):** tycoon stations, fishing RNG loop, Collection Log, displays/gardens, lighting, save/load.
   - 1a — **Walk & Fish Slice** (in progress): room, avatar, adaptive input, T1 pond, rhythm fishing, Clog, flex chairs, save.
   - 1b — first station + Chill/Overdrive + 1-tap fix; Coins and selling. **Done v0.53**, plus the Social Nexus and the Sell & Salvage stand.
-  - Next candidates: Tier 2 pond (Crystal Grotto), more stations / archetype choice, display pedestals, Main Storage Vault, Sanctuary Gazette for offline earnings.
+  - Tier 2 pond (Crystal Grotto) done v0.54.
+  - Next candidates: Tier 3 pond (Celestial Cloud Sea, per the concept render), display pedestals, more stations / archetype choice, Main Storage Vault, Sanctuary Gazette for offline earnings, pond theme rotations.
   - 1c — garden plot + seeds; display pedestals.
   - 1d — onboarding + archetypes; prestige.
 - **Phase 2 (async social & cosmetics):** friend visiting, async trading, tiered outfits, VFX pets.
@@ -266,7 +273,9 @@ Updates and replaces the earlier written T3 visual notes.
 - **(v0.51) Projection: isometric**, the same angle as the concept renders, for every space. 64×32 diamond tiles.
 - **(v0.51) HUD position:** Coins / Crowns / Tackle Bag panel and Collection Log button top-right, as in the T3 render.
 - **(v0.53) Social Nexus is the hub:** sanctuary and ponds connect through it; one portal per fishing tier plus home.
-- **(v0.53) Tier 2 unlock:** 9 Collection Log entries (a complete Tier 1 log). Tier 3: TBD.
+- **(v0.53) Tier 2 unlock:** 9 Collection Log entries (a complete Tier 1 log).
+- **(v0.54) Tier 3 unlock:** 18 Collection Log entries (all 9 of Tier 1 + 9 of Tier 2's 12).
+- **(v0.54) Harder tiers get harder note patterns** (doubles and holds), configured per pond.
 - **(v0.53) Sell & Salvage stand lives in the Nexus;** first station (Quantum Synthesizer) lives in the sanctuary.
 - **(v0.49) Engine/deploy:** Godot 4.3, GL Compatibility, auto web export to GitHub Pages; first build is the Walk & Fish Slice rather than the whole Phase 1 prompt at once.
 
@@ -275,7 +284,7 @@ Updates and replaces the earlier written T3 visual notes.
 
 ### Deferred / TBD
 - Economy numbers (payouts, costs, market values, stake caps, offline cap, tending reductions, salvage cap amount, booth fee).
-- Collection Log threshold for T3 (T2 = 9, set v0.53).
+- ~~Collection Log threshold for T3~~ (set v0.54: 18).
 - The 4 Rift-exclusive catches.
 - New-account trade restriction rules.
 
@@ -301,6 +310,8 @@ Updates and replaces the earlier written T3 visual notes.
 - **Pond shape lives in two places:** `pond_island()` in the generator and `pond.gd` (`in_area`, `pond_d`, piers). Pond and pier numbers are passed through `meta.json`, but the island outline formula is duplicated: change both together or collision won't match the art.
 - **Footprints block movement** (grown by the player radius 0.2). Set `solid = false` in `add_prop` for walk-through decor like reeds.
 
+- **Adding a pond:** add its fish and a `ponds.<id>` entry (with `rhythm`) to `data/fishing_drops.json`, give the tier a `pond_id`, generate its room in the art generator (pond/pier numbers go to `meta.json`), make a scene script extending `pond.gd` that sets `pond_key`, and register it in `main.gd` (location map) and `nexus.gd` (`POND_SCENES`).
+- **Rhythm chart:** `fishing.gd` builds notes lazily (`note(k)`, `note_time(k)`); a hold skips the next beat, and specials never come back to back. The UI and the flow test read the same chart.
 - **Station numbers live in GameState, visuals in `station.gd`.** `GameState.tick_stations(dt, present)` runs every frame from `main.gd`; `present` is true only in the sanctuary. Offline time is credited once at startup by `apply_offline()` using each station's `last_unix`.
 - **Crowns are created in exactly one function: `GameState.salvage()`.** Keep it that way (single faucet).
 - **Nexus portal positions** come from `NEXUS_PORTALS` in the art generator via `meta.json`, so the floor's blue spokes always point at the portals.
@@ -318,6 +329,8 @@ Updates and replaces the earlier written T3 visual notes.
 - **v0.52 (Dec 3, 2026):** fixed piers (couldn't walk onto them from the shore). Fishing rebuilt as a rhythm game: sliding notes on a bottom bar, beat sounds, Perfect/Good/Miss/Early judgements, a fish every 3 hits in a row with the beat continuing, fading preview boxes for regular catches and the full card only for new Collection Log entries. Added sit-anywhere flex chairs on X with three test chairs (Rickety Wooden Chair, Royal Crown Throne, Crescent Dream Swing with effects), a chair picker, a touch SIT button and synthesized placeholder sounds. Flow test now covers piers, rhythm fishing and chairs (20 checks).
 
 - **v0.53 (Dec 3, 2026):** added the Social Nexus (floating stone plaza with fountain, home portal and colour-coded Tier 1/2/3 portals with live unlock labels; Tier 2 unlocks at 9 log entries, Tier 3 TBD; T2/T3 ponds not built yet). Added the Sell & Salvage stand with a merchant NPC (sell for Coins, salvage for Crowns with a 40/day UTC cap). Added the first tycoon station, the Quantum Synthesizer, in the sanctuary (Coins storage, Chill/Overdrive, chaos jams with a 1-tap fix, Smooth Sailing buff, upgrades, offline Chill earnings with a welcome-back toast). New `data/economy.json` with placeholder numbers. Flow test now has 51 checks.
+
+- **v0.54 (Dec 3, 2026):** added the Tier 2 pond, **Crystal Grotto** (isometric crystal cave, luminous pool, two stone walkways, 12 Collection Log entries including the new Exotic rarity and the 1-in-5,000 Prismatic Arowana, Crystal Geode Chest container, new fish shapes: eel, tall-finned, crab). Rhythm fishing now uses a per-pond note chart with **double notes** and **hold notes** (Grotto only). Collection Log has a tab per pond and opens on the pond you're at. Tier 3 unlock set to 18 entries. Economy values for Exotics added. Flow test now has 57 checks.
 
 ## 8. Original Phase 1 Starter Prompt (reference)
 The full Phase 1 scope from the pre-Claude brainstorm, kept for reference. It is being built incrementally (see roadmap 1a–1d) rather than in one pass.
