@@ -1,7 +1,7 @@
 # N.Y.A.T (Not Your Average Tycoon) — Development Handoff
 
-- **Version:** 0.50 (Concept Renders Analyzed — Art Direction Added)
-- **Last Updated:** November 27, 2026
+- **Version:** 0.51 (Isometric Rebuild of the Walk & Fish Slice)
+- **Last Updated:** December 2, 2026
 - **Target Platform:** Cross-platform 2.5D top-down pixel art (iOS/Android phones, iPad/tablets, Desktop/Steam)
 - **Repo:** github.com/kinglyarab/nyat — playable web build at kinglyarab.github.io/NYAT
 - **Workflow:** Claude builds in Godot 4.3 (GDScript); every push to `main` auto-exports a web build to GitHub Pages; the owner plays it on iPad.
@@ -18,9 +18,11 @@
 |---|---|---|
 | Godot project + Pages auto-deploy | Done | `project.godot`, `.github/workflows/web.yml`, `export_presets.cfg` |
 | Adaptive input (touch / keyboard / controller, last device wins) | Done | `scripts/input_manager.gd`, `scripts/touch_controls.gd` |
-| Sanctuary room (starter room, warm lighting, y-sort) | Done (placeholder art) | `scenes/sanctuary.tscn`, `scripts/sanctuary.gd` |
-| Avatar (4-way, walk, proportionate) | Done (placeholder art, single layer) | `scripts/player.gd` |
-| Pond portal → Tier 1 pond (Sunlit Park Pond) | Done | `scripts/pond.gd` |
+| Isometric engine (grid-space movement + collision, y-sort by footprint centre) | Done | `scripts/world_base.gd` |
+| Sanctuary room (isometric, brick/panel walls, porthole, neon sign, pendant lamps) | Done (placeholder art) | `scripts/sanctuary.gd` |
+| Avatar (4 diagonal facings, walk cycle, sit, single outfit layer) | Done (placeholder art) | `scripts/player.gd` |
+| Pond portal → Tier 1 pond (Sunlit Park Pond, floating island, 2 piers) | Done | `scripts/pond.gd` |
+| Placeholder art generator (Python, bakes PNGs + anchors) | Done | `tools/art/gen_art.py` → `assets/art/` |
 | 3-pulse fishing with big pulsing button | Done | `scripts/fishing.gd` |
 | Collection Log (per-pond tab, T1 only) | Done | `scripts/collection_log_ui.gd` |
 | Tackle Bag (temporary catch storage) | Done (basic) | `scripts/game_state.gd` |
@@ -28,10 +30,11 @@
 | Data-driven fish table | Done | `data/fishing_drops.json` |
 | Stations, gardens, archetypes, prestige, trading, gacha, audio | Not started | — |
 
-**Art status:** all art in the slice is procedurally drawn placeholder pixel art (generated at runtime in `scripts/pixel_art.gd`) so the build has no external asset dependencies. It is far below the target look in Section 4A and uses a 3/4 top-down projection, while both concept renders are isometric (see the open projection decision in Section 5).
+**Art status:** the slice is isometric, matching the concept renders' angle. Rooms, props and the avatar are placeholder PNGs baked by `tools/art/gen_art.py` (with anchors in `assets/art/meta.json`); fish icons, the bobber and light textures are still drawn at runtime in `scripts/pixel_art.gd`. The placeholder art is well below the detail target in Section 4A and will be replaced file by file.
 
 **Controls in the slice:**
-- Touch: left thumb = floating joystick; right side = big **ACTION** button (interact / cast / reel) and **LOG** button.
+- Touch: left thumb = floating joystick; bottom-right = big **ACTION** button (interact / cast / reel); top-right = **Collection Log** button.
+- Movement is screen-relative: pushing up walks up the screen (diagonally across the grid). The avatar always faces one of the four diagonals.
 - Keyboard: Arrows or WASD move; **Space** (or Enter/E) = action; **L** (or Tab) = Collection Log; **Esc** = close.
 - Controller: Left stick / D-pad move; **A** = action; **Y** = Collection Log; **B** = close.
 
@@ -127,9 +130,11 @@
 ## 4. Technical Guidelines, Repository Layout & Roadmap
 
 - **Engine:** Godot 4.3, GDScript, GL Compatibility renderer (required for web).
-- **Tiles:** **32×32** (decided). Nearest-neighbour filtering, pixel snapping on.
-- **Projection:** 2.5D top-down three-quarter oblique, `y_sort_enabled`.
-- **Avatar:** proportionate (not chibi), roughly 1 tile wide × 1.5–2 tiles tall, so 5 cosmetic layers + chairs read clearly.
+- **Projection: isometric 2:1 (decided v0.51)**, same angle as the concept renders. One tile = a **64×32 diamond** (the isometric form of the approved 32×32 tile). `screen = ((gx − gy)·32, (gx + gy)·16 − z)`. Nearest-neighbour filtering, pixel snapping on.
+- **Grid space is the truth:** positions, collision, interactables and fishing targets are all in grid units; screen positions are derived. Rooms float in a void (space for sanctuaries, sky for ponds) drawn on a background layer.
+- **Depth sorting:** every prop node sits at its footprint **centre** (y-sort compares that); its texture is offset so the art's anchor lands on the footprint's front corner. Hanging things (pendant lamps) live on an `overhead` layer above everyone.
+- **Facings:** 4 diagonals (SE, SW, NE, NW). Two views are drawn ("front" = SE, "back" = NE) and mirrored for SW/NW. Furniture follows the same rule later (2 drawn rotations, 2 mirrored).
+- **Avatar:** proportionate (~3 heads tall, not super-deformed), currently 40×64 canvas with feet at (20, 61), so 5 cosmetic layers + chairs read clearly.
 - **Lighting:** dark-ish CanvasModulate + warm PointLight2D pools (lamps), cooler glows for cosmic accents.
 - **Audio:** cozy lo-fi / ambient synth & Rhodes loops, retro SFX, escalating rarity jingles (not in slice yet).
 - **Data:** JSON configs in `data/`. Central state autoload (`GameState`) with UTC timestamps, ready for server-authoritative sync (Supabase/Firebase) in Phases 2–3.
@@ -142,13 +147,15 @@ project.godot, export_presets.cfg, icon.svg
 .github/workflows/web.yml     # push to main -> web export -> GitHub Pages
 data/fishing_drops.json        # fish tables, tiers, odds
 scenes/main.tscn               # root: switches between sanctuary and pond
+assets/art/                    # baked placeholder PNGs + meta.json (anchors, footprints, lights, room origins)
 scripts/
   game_state.gd    (autoload GameState)  coins, crowns, tackle bag, collection log, time
   save_system.gd   (autoload SaveSystem) versioned JSON save
   input_manager.gd (autoload InputMgr)   adaptive input, InputMap setup
-  pixel_art.gd     (autoload PixelArt)   placeholder pixel art generated at runtime
-  main.gd           scene switching + HUD
-  world_base.gd     shared room logic (tiles, walls, interactables)
+  art.gd           (autoload Art)        loads baked PNGs and reads meta.json
+  pixel_art.gd     (autoload PixelArt)   runtime-drawn fish icons, bobber, light texture
+  main.gd           scene switching, camera, background, routes ACTION
+  world_base.gd     isometric room plumbing: grid<->screen, props, blocks, walkable(), lights
   sanctuary.gd      starter room
   pond.gd           Tier 1 pond
   player.gd         avatar movement + facing
@@ -161,6 +168,7 @@ scripts/
 tools/              dev-only, excluded from export
   flow_test.tscn    headless test: cast, miss a beat, hit 3, catch, save/load
   shot.tscn         drives the slice and saves screenshots (needs a display / xvfb)
+  art/gen_art.py    Python (numpy + Pillow) placeholder art generator; run from repo root
 HANDOFF.md
 ```
 
@@ -178,7 +186,7 @@ HANDOFF.md
 Reference files: `docs/references/sanctuary_concept.jpg` (intended sanctuary look) and `docs/references/t3_celestial_cloud_sea.jpg` (example Tier 3 pond). Both are AI-generated concepts: treat them as mood, layout and density targets, not exact designs. Any text inside them (Gazette headlines, labels) is generator noise.
 
 ### What both renders share
-- **Projection: isometric** (2:1 diamond floor grid, rooms seen from a corner with two visible back walls). This is Habbo Hotel's projection, not the straight-on 3/4 top-down used in the current slice. See Section 5, open decision.
+- **Projection: isometric** (2:1 diamond floor grid, rooms seen from a corner with two visible back walls), Habbo Hotel's projection. Adopted for the game in v0.51.
 - **High-detail pixel art** with soft, glowing light: every surface has texture (wood grain, brick, stone paving) and small props fill the space.
 - **Lighting language:** warm amber pendant lamps and lantern posts make pools of light, set against cool cyan, teal, violet and magenta cosmic glows. The two temperatures should always be in contrast.
 - **Spaces float in a starry void:** the sanctuary room and the T3 island both sit on a dark space background with no surrounding world. This also keeps scenes self-contained and cheap to render.
@@ -226,10 +234,11 @@ Updates and replaces the earlier written T3 visual notes.
 - **(v0.49) Server time** for all timed systems in the live game.
 - **(v0.49) Fishing input:** big pulsing on-screen button is primary; haptics optional.
 - **(v0.49) Tiles:** 32×32.
+- **(v0.51) Projection: isometric**, the same angle as the concept renders, for every space. 64×32 diamond tiles.
+- **(v0.51) HUD position:** Coins / Crowns / Tackle Bag panel and Collection Log button top-right, as in the T3 render.
 - **(v0.49) Engine/deploy:** Godot 4.3, GL Compatibility, auto web export to GitHub Pages; first build is the Walk & Fish Slice rather than the whole Phase 1 prompt at once.
 
 ### Open — needs owner decision
-- **(v0.50) Projection:** both concept renders are isometric (Habbo-style), but the handoff and the current slice use straight 3/4 top-down. Recommendation: switch to isometric for all spaces, since room-building is a Habbo pillar and both renders use it. Would mean rebuilding the slice's rooms and avatar on a 64×32 diamond grid.
 - **(v0.50) Art production:** who makes final sprite art (artist, commissioned, or AI-assisted then cleaned up), and at what avatar size.
 
 ### Deferred / TBD
@@ -253,12 +262,18 @@ Updates and replaces the earlier written T3 visual notes.
 - **Testing locally:** `godot --headless --path . res://tools/flow_test.tscn` must print `FLOW TEST PASSED`. In tests, await `process_frame` before `Input.action_press`, or the press lands after nodes have processed and is missed.
 - **Fishing timing lives in `fishing.gd`:** tempos (slow 0.95s / medium 0.72s / fast 0.55s per beat), hit window = 27% of the beat (0.15–0.22s), first beat 1.6 beats after the bite.
 
+- **Art pipeline:** edit `tools/art/gen_art.py`, run `python3 tools/art/gen_art.py`, commit the PNGs. Every sprite's anchor/footprint/light lives in `assets/art/meta.json`; when real art replaces a PNG, keep or update its entry. `tools/art/` has a `.gdignore`.
+- **Pond shape lives in two places:** `pond_island()` in the generator and `pond.gd` (`in_area`, `pond_d`, piers). Pond and pier numbers are passed through `meta.json`, but the island outline formula is duplicated: change both together or collision won't match the art.
+- **Footprints block movement** (grown by the player radius 0.2). Set `solid = false` in `add_prop` for walk-through decor like reeds.
+
 ## 7. Changelog
 - **v0.1 – v0.47 (Nov 26–27, 2026):** design evolution across prior threads and the merged PDF handoff (see sections above).
 - **v0.48 (Nov 27, 2026):** marked the 4 Rift-exclusive catches TBD.
 - **v0.49 (Nov 27, 2026):** moved the handoff into the repo as `HANDOFF.md`. Added economy guardrails (Salvage-only Crowns faucet, no real-money Crowns, 2% trade tax, Crowns Gacha + booth fee sinks, daily salvage limit, anti-RMT note, healthy-economy principle). Confirmed server time, 32×32 tiles, pulsing-button fishing with optional haptics. Added Build Status, repo layout, gotchas. Started the Walk & Fish Slice.
 
 - **v0.50 (Nov 27, 2026):** added both concept renders to `docs/references/` and wrote Section 4A Art Direction (projection, lighting, palette, sanctuary zones, T3 pond layout and crowd density). Restored the T3 visual notes the v0.49 rewrite had dropped, now expanded in 4A. Flagged the isometric-vs-top-down projection and the art pipeline as open decisions. Added `docs/.gdignore` so reference images aren't imported into the game.
+
+- **v0.51 (Dec 2, 2026):** rebuilt the Walk & Fish Slice in **isometric** (owner approved, same angle as the renders). New grid-space engine (movement, sliding collision, footprint-centre y-sorting, overhead layer), 4-facing avatar with walk and sit, isometric sanctuary (brick and panel walls, porthole to the Nexus, cosmic window, neon sign, pendant lamps, bookshelf, sofa, rug, rickety chair, portal) and Sunlit Park Pond as a floating park island at golden hour with two piers. Added the Python placeholder art generator and `Art` autoload. HUD moved top-right. Flow test extended (can't walk into the pond).
 
 ## 8. Original Phase 1 Starter Prompt (reference)
 The full Phase 1 scope from the pre-Claude brainstorm, kept for reference. It is being built incrementally (see roadmap 1a–1d) rather than in one pass.

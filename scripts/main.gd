@@ -12,7 +12,8 @@ const FishingUiScript := preload("res://scripts/fishing_ui.gd")
 const LogScript := preload("res://scripts/collection_log_ui.gd")
 
 var world: Node2D
-var player: CharacterBody2D
+var player: Node2D
+var bg: TextureRect
 var fishing: Node2D
 var camera: Camera2D
 var hud: Control
@@ -28,6 +29,16 @@ func _ready() -> void:
 	camera = Camera2D.new()
 	add_child(camera)
 	camera.make_current()
+
+	var bgl := CanvasLayer.new()
+	bgl.layer = -10
+	add_child(bgl)
+	bg = TextureRect.new()
+	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	bg.stretch_mode = TextureRect.STRETCH_SCALE
+	bg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bgl.add_child(bg)
 
 	var ui := CanvasLayer.new()
 	ui.layer = 10
@@ -70,10 +81,12 @@ func go_to(loc: String, spawn: String, instant := false) -> void:
 	add_child(world)
 	move_child(world, 0)
 	world.build()
+	bg.texture = Art.tex(world.bg_name)
 	player = PlayerScript.new()
+	player.world = world
 	world.objects.add_child(player)
-	player.global_position = world.spawns.get(spawn, world.spawns.get("default", Vector2(100, 100)))
-	player.face(Vector2.DOWN)
+	player.place(world.spawns.get(spawn, world.spawns.get("default", Vector2(2, 2))))
+	player.face("SE")
 	fishing = FishingScript.new()
 	fishing.ui = fishing_ui
 	world.add_child(fishing)
@@ -91,16 +104,17 @@ func go_to(loc: String, spawn: String, instant := false) -> void:
 	await tw2.finished
 	busy = false
 
+# Follows the player with a little look-ahead, clamped to the room art.
 func _cam_target() -> Vector2:
 	var vs := get_viewport_rect().size
-	var ws: Vector2 = world.world_size()
-	var p: Vector2 = player.global_position + Vector2(0, -20) + player.facing * 18.0
+	var b: Rect2 = world.bounds
+	var p: Vector2 = player.position + Vector2(0, -28) + player.screen_facing() * 18.0
 	var out := Vector2.ZERO
 	for i in 2:
-		if ws[i] <= vs[i]:
-			out[i] = ws[i] / 2.0
+		if b.size[i] <= vs[i]:
+			out[i] = b.position[i] + b.size[i] / 2.0
 		else:
-			out[i] = clampf(p[i], vs[i] / 2.0, ws[i] - vs[i] / 2.0)
+			out[i] = clampf(p[i], b.position[i] + vs[i] / 2.0, b.end[i] - vs[i] / 2.0)
 	return out
 
 func _process(delta: float) -> void:
@@ -137,14 +151,14 @@ func _process(delta: float) -> void:
 func _current_target() -> Variant:
 	if player.sitting:
 		return null
-	var it = world.find_interactable(player.front_point(22.0))
+	var it = world.find_interactable(player.front_point(0.6))
 	if it != null:
 		return it
-	if world.is_water(player.front_point(26.0)):
-		var far: Vector2 = player.front_point(64.0)
-		if world.is_water(far):
-			return far
-		return player.front_point(40.0) if world.is_water(player.front_point(40.0)) else player.front_point(26.0)
+	if world.is_water(player.front_point(0.7)):
+		for d in [2.2, 1.6, 1.1, 0.7]:
+			var p: Vector2 = player.front_point(d)
+			if world.is_water(p):
+				return p
 	return null
 
 func toggle_log() -> void:

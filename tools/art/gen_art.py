@@ -1,0 +1,873 @@
+#!/usr/bin/env python3
+"""NYAT placeholder art generator (isometric).
+
+Bakes every placeholder sprite the game uses into assets/art/*.png plus
+assets/art/meta.json (sprite anchors and room origins). Real art will replace
+these files one by one; the game only cares about file names and anchors.
+
+Run from the repo root:  python3 tools/art/gen_art.py
+
+Projection: 2:1 isometric. One grid tile is a 64x32 diamond.
+    screen_x = (gx - gy) * 32
+    screen_y = (gx + gy) * 16 - z        (z = height in screen pixels)
+Light comes from the left: faces that look toward +gy (down-left on screen)
+are lit, faces that look toward +gx (down-right) are in shade.
+"""
+import json
+import math
+import os
+import sys
+
+import numpy as np
+from PIL import Image, ImageDraw, ImageFont
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+OUT = os.path.join(ROOT, "assets", "art")
+META = {"sprites": {}, "rooms": {}}
+INK = (30, 21, 32, 255)
+
+
+# ------------------------------------------------------------------ helpers
+
+def hexc(h):
+    h = h.lstrip("#")
+    return np.array([int(h[i:i + 2], 16) for i in (0, 2, 4)], dtype=float)
+
+
+def rgba(h, a=255):
+    c = hexc(h)
+    return (int(c[0]), int(c[1]), int(c[2]), a)
+
+
+def shade(h, k):
+    """k > 0 lightens toward white, k < 0 darkens."""
+    c = hexc(h)
+    c = c + (255 - c) * k if k > 0 else c * (1 + k)
+    return (int(np.clip(c[0], 0, 255)), int(np.clip(c[1], 0, 255)), int(np.clip(c[2], 0, 255)), 255)
+
+
+def h2(a, b, s=0.0):
+    v = np.sin(a * 127.1 + b * 311.7 + s * 74.7) * 43758.5453
+    return v - np.floor(v)
+
+
+def outline(img, color=INK):
+    a = np.array(img)
+    m = a[:, :, 3] > 128
+    d = np.zeros_like(m)
+    d[1:, :] |= m[:-1, :]
+    d[:-1, :] |= m[1:, :]
+    d[:, 1:] |= m[:, :-1]
+    d[:, :-1] |= m[:, 1:]
+    edge = d & ~m
+    a[edge] = color
+    return Image.fromarray(a)
+
+
+def save(img, name, anchor=None, **extra):
+    os.makedirs(OUT, exist_ok=True)
+    img.save(os.path.join(OUT, name + ".png"))
+    if anchor is not None:
+        META["sprites"][name] = {"anchor": [int(anchor[0]), int(anchor[1])], **extra}
+
+
+class Spr:
+    """A sprite canvas whose anchor is the front (bottom) corner of a w x d footprint."""
+
+    def __init__(self, cw, ch, ax, ay, w=1.0, d=1.0):
+        self.img = Image.new("RGBA", (cw, ch), (0, 0, 0, 0))
+        self.dr = ImageDraw.Draw(self.img)
+        self.ax, self.ay, self.w, self.d = ax, ay, w, d
+
+    def P(self, gx, gy, z=0.0):
+        x = self.ax + ((gx - self.w) - (gy - self.d)) * 32
+        y = self.ay + ((gx - self.w) + (gy - self.d)) * 16 - z
+        return (round(x), round(y))
+
+    def poly(self, pts, fill, edge=None):
+        self.dr.polygon(pts, fill=fill)
+        if edge:
+            self.dr.line(pts + [pts[0]], fill=edge, width=1)
+
+    def box(self, x0, y0, x1, y1, z0, z1, base, top_k=0.18, left_k=0.0, right_k=-0.28, edges=True):
+        P = self.P
+        lf = [P(x0, y1, z0), P(x1, y1, z0), P(x1, y1, z1), P(x0, y1, z1)]
+        rf = [P(x1, y1, z0), P(x1, y0, z0), P(x1, y0, z1), P(x1, y1, z1)]
+        tp = [P(x0, y0, z1), P(x1, y0, z1), P(x1, y1, z1), P(x0, y1, z1)]
+        self.poly(lf, shade(base, left_k))
+        self.poly(rf, shade(base, right_k))
+        self.poly(tp, shade(base, top_k))
+        if edges:
+            self.dr.line([P(x0, y1, z1), P(x1, y1, z1), P(x1, y0, z1)], fill=shade(base, top_k + 0.25), width=1)
+
+    def ellipse(self, cx, cy, rx, ry, fill):
+        self.dr.ellipse([cx - rx, cy - ry, cx + rx, cy + ry], fill=fill)
+
+    def rect(self, x, y, w, h, fill):
+        self.dr.rectangle([x, y, x + w - 1, y + h - 1], fill=fill)
+
+
+def blank(w, h):
+    return np.zeros((h, w, 4), dtype=float)
+
+
+def to_img(arr):
+    return Image.fromarray(np.clip(arr, 0, 255).astype(np.uint8))
+
+
+def paint(arr, mask, col, alpha=255.0):
+    col = np.asarray(col, dtype=float)
+    if col.ndim == 1:
+        arr[mask, :3] = col[:3]
+    else:
+        arr[mask, :3] = col[mask][:, :3] if col.shape[:2] == arr.shape[:2] else col
+    arr[mask, 3] = alpha
+
+
+def mix(a, b, t):
+    t = np.asarray(t, dtype=float)[..., None] if np.ndim(t) else t
+    return a * (1 - t) + b * t
+
+
+# ------------------------------------------------------------------ backgrounds
+
+def bg_space():
+    w, h = 512, 512
+    y, x = np.mgrid[0:h, 0:w].astype(float)
+    a = blank(w, h)
+    t = y / h
+    col = mix(hexc("140d22"), hexc("241536"), t)
+    n = (np.sin(x * 0.021 + y * 0.013) + np.sin(x * 0.007 - y * 0.019 + 2)) * 0.5
+    col = col + np.clip(n, 0, 1)[..., None] * (hexc("3a1f55") - hexc("140d22")) * 0.45
+    a[:, :, :3] = col
+    a[:, :, 3] = 255
+    r = np.random.default_rng(3)
+    for _ in range(260):
+        sx, sy = r.integers(0, w), r.integers(0, h)
+        b = r.choice([150, 190, 240])
+        a[sy, sx, :3] = [b, b, min(255, b + 15)]
+        if r.random() < 0.08:
+            for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                a[(sy + dy) % h, (sx + dx) % w, :3] = [b * 0.6, b * 0.6, b * 0.75]
+    save(to_img(a), "bg_space")
+
+
+def bg_dusk():
+    w, h = 512, 512
+    y, x = np.mgrid[0:h, 0:w].astype(float)
+    a = blank(w, h)
+    t = y / h
+    top, mid, low = hexc("2a2350"), hexc("8a5a8a"), hexc("f2b27a")
+    col = np.where((t < 0.55)[..., None], mix(top, mid, t / 0.55), mix(mid, low, (t - 0.55) / 0.45))
+    a[:, :, :3] = col
+    a[:, :, 3] = 255
+    r = np.random.default_rng(5)
+    for _ in range(90):
+        sx, sy = r.integers(0, w), r.integers(0, int(h * 0.45))
+        a[sy, sx, :3] = [235, 230, 255]
+    # soft cloud bands
+    for cy, amp in ((360, 18), (420, 14), (300, 10)):
+        band = np.exp(-((y - cy - np.sin(x * 0.02) * amp) ** 2) / (2 * 9.0 ** 2))
+        a[:, :, :3] = mix(a[:, :, :3], hexc("f6d2c0"), band * 0.35)
+    save(to_img(a), "bg_dusk")
+
+
+# ------------------------------------------------------------------ rooms
+
+def room_grid(W, H, wall_h, pad, below):
+    cw = (W + H) * 32 + pad * 2
+    ch = (W + H) * 16 + wall_h + pad * 2 + below
+    ox, oy = H * 32 + pad, wall_h + pad
+    y, x = np.mgrid[0:ch, 0:cw].astype(float)
+    sx = x + 0.5 - ox
+    sy = y + 0.5 - oy
+    gx = sx / 64 + sy / 32
+    gy = sy / 32 - sx / 64
+    return cw, ch, ox, oy, sx, sy, gx, gy
+
+
+def slab(arr, top_mask, depth, col_fn):
+    """Draws the thickness under a floating floor: the top mask pushed down `depth` px."""
+    h = arr.shape[0]
+    filled = top_mask.copy()
+    for k in range(1, depth + 1):
+        shifted = np.zeros_like(top_mask)
+        shifted[k:, :] = top_mask[:h - k, :]
+        new = shifted & ~filled
+        if new.any():
+            c = col_fn(k)
+            arr[new, :3] = c
+            arr[new, 3] = 255
+        filled |= shifted
+
+
+def sanctuary_room():
+    W, H, WALL, PAD, BELOW = 12, 10, 120, 6, 18
+    cw, ch, ox, oy, sx, sy, gx, gy = room_grid(W, H, WALL, PAD, BELOW)
+    a = blank(cw, ch)
+
+    # --- floor: dark warm planks running along gx
+    floor = (gx >= 0) & (gx < W) & (gy >= 0) & (gy < H)
+    pi = np.floor(gy * 4)
+    L = 1.6 + h2(pi, 1.0) * 1.6
+    off = h2(pi, 2.0) * L
+    seg = np.floor((gx + off) / L)
+    pal = np.array([hexc(c) for c in ("5c3b26", "65422b", "573722", "6c472c", "60402a")])
+    base = pal[(h2(pi, seg, 3.0) * len(pal)).astype(int) % len(pal)]
+    grain = (h2(np.floor(gx * 22), pi, 4.0) - 0.5) * 14
+    col = base + grain[..., None]
+    fy = gy * 4 - pi
+    col = np.where((fy < 0.1)[..., None], col * 0.62, col)
+    col = np.where(((fy >= 0.1) & (fy < 0.22))[..., None], col * 1.08, col)
+    seam = ((gx + off) / L - seg) * L < 0.04
+    col = np.where(seam[..., None], col * 0.6, col)
+    # rug under the coffee table
+    rx0, ry0, rx1, ry1 = 3.6, 4.2, 8.4, 8.0
+    rug = floor & (gx >= rx0) & (gx < rx1) & (gy >= ry0) & (gy < ry1)
+    ex = np.minimum(gx - rx0, rx1 - gx)
+    ey = np.minimum(gy - ry0, ry1 - gy)
+    e = np.minimum(ex, ey)
+    rcol = np.broadcast_to(hexc("5e2340"), col.shape).copy()
+    rcol = np.where(((e > 0.18) & (e < 0.34))[..., None], hexc("d4a24c"), rcol)
+    rcol = np.where(((e > 0.42) & (e < 0.48))[..., None], hexc("b07a38"), rcol)
+    cx, cy = (rx0 + rx1) / 2, (ry0 + ry1) / 2
+    d = np.sqrt(((gx - cx) / 1.5) ** 2 + ((gy - cy) / 1.2) ** 2)
+    rcol = np.where(((d < 1.0) & (d > 0.82))[..., None], hexc("d4a24c"), rcol)
+    rcol = np.where((d < 0.82)[..., None], hexc("3e2a6a"), rcol)
+    rcol = np.where((d < 0.3)[..., None], hexc("e8c070"), rcol)
+    dots = ((np.floor(gx * 8) + np.floor(gy * 8)) % 4 == 0) & (e > 0.55) & (d > 1.05)
+    rcol = np.where(dots[..., None], rcol * 0.85, rcol)
+    rcol = np.where((e < 0.06)[..., None], hexc("e8d4a8"), rcol)
+    col = np.where(rug[..., None], rcol, col)
+    # soft contact shadow along the walls
+    dw = np.minimum(gx, gy)
+    col = col * (1 - np.clip(1 - dw / 1.4, 0, 1) * 0.35)[..., None]
+    a[floor, :3] = col[floor]
+    a[floor, 3] = 255
+
+    # floor thickness under the open front edges
+    slab(a, floor, 14, lambda k: hexc("3a2416") * (1 - k / 30) if k > 3 else hexc("7a4e2d"))
+
+    # --- walls
+    def wall_tex(along, v, lit):
+        u = along * 35.8
+        c = np.zeros(v.shape + (3,))
+        c[:] = hexc("4a2f1e")
+        # wainscot panels
+        pw = 27.0
+        pu = u - np.floor(u / pw) * pw
+        inset = (pu > 3) & (pu < pw - 3) & (v > 11) & (v < 38)
+        c = np.where(inset[..., None], hexc("3e2618"), c)
+        c = np.where(((pu > 3) & (pu < pw - 3) & (np.abs(v - 38) < 1))[..., None], hexc("5c3a24"), c)
+        c = np.where((v < 7)[..., None], hexc("2a1a10"), c)
+        c = np.where(((v >= 7) & (v < 8))[..., None], hexc("6b4428"), c)
+        # chair rail
+        c = np.where(((v >= 44) & (v < 49))[..., None], hexc("7a4e2d"), c)
+        c = np.where(((v >= 48) & (v < 49))[..., None], hexc("a8744a"), c)
+        # brick
+        br = (v >= 49) & (v < WALL - 12)
+        row = np.floor((v - 49) / 8)
+        bu = u + (row % 2) * 9
+        bi = np.floor(bu / 18)
+        mort = ((v - 49) - row * 8 < 1) | (bu - bi * 18 < 1)
+        bcol = np.array([hexc("7b4a36"), hexc("6e4230"), hexc("85513a"), hexc("734634")])
+        bc = bcol[(h2(bi, row, 7.0) * 4).astype(int) % 4]
+        bc = bc + ((h2(np.floor(u), np.floor(v), 8.0) - 0.5) * 10)[..., None]
+        bc = np.where(mort[..., None], hexc("3a2620"), bc)
+        c = np.where(br[..., None], bc, c)
+        # crown moulding
+        c = np.where(((v >= WALL - 12) & (v < WALL - 4))[..., None], hexc("4a2e1c"), c)
+        c = np.where(((v >= WALL - 4) & (v < WALL))[..., None], hexc("6b4428"), c)
+        c = c * (1.0 if lit else 0.78)
+        return c
+
+    vl = None
+    for side in ("L", "R"):
+        if side == "L":
+            along = -sx / 32
+            okx = (sx <= 0.5) & (along <= H)
+        else:
+            along = sx / 32
+            okx = (sx >= -0.5) & (along <= W)
+        base_y = np.abs(sx) / 2
+        v = base_y - sy
+        m = okx & (v >= 0) & (v < WALL)
+        c = wall_tex(along, v, side == "R")
+        if side == "L":
+            # cosmic window
+            win = (np.abs(along - 7.3) < 1.0) & (v > 56) & (v < 104)
+            wa = np.abs(along - 7.3)
+            frame = win & ((wa > 0.86) | (v < 60) | (v > 100) | (np.abs(along - 7.3) < 0.05) | (np.abs(v - 80) < 1.5))
+            yy = (v - 56) / 48
+            neb = mix(hexc("1a1040"), hexc("2a1a5a"), yy)
+            sw = np.sin(along * 9 + v * 0.18) * 0.5 + 0.5
+            neb = mix(neb, hexc("b04ad0"), (sw * np.exp(-((v - 82) ** 2) / 300) * 0.55))
+            neb = mix(neb, hexc("4fc3e8"), (np.exp(-((along - 7.0) ** 2) / 0.05 - ((v - 74) ** 2) / 40) * 0.7))
+            star = h2(np.floor(along * 36), np.floor(v), 9.0) > 0.985
+            neb = np.where(star[..., None], hexc("f0f0ff"), neb)
+            c = np.where(win[..., None], neb, c)
+            c = np.where(frame[..., None], hexc("3a2a20"), c)
+            # neon sign N.Y.A.T
+            sign = render_text("N.Y.A.T", 2)
+            su0, sv0 = 4.7 * 35.8, 98
+            uu = (su0 - along * 35.8).astype(int)
+            vv = (sv0 - v).astype(int)
+            ok = (uu >= 0) & (uu < sign.shape[1]) & (vv >= 0) & (vv < sign.shape[0])
+            hit = np.zeros_like(ok)
+            hit[ok] = sign[vv[ok], uu[ok]]
+            glow = np.zeros(v.shape)
+            for dd in (1, 2, 3):
+                for du, dv in ((dd, 0), (-dd, 0), (0, dd), (0, -dd)):
+                    ok2 = (uu + du >= 0) & (uu + du < sign.shape[1]) & (vv + dv >= 0) & (vv + dv < sign.shape[0])
+                    g = np.zeros_like(ok2)
+                    g[ok2] = sign[(vv + dv)[ok2], (uu + du)[ok2]]
+                    glow = np.maximum(glow, g * (1 - dd / 4))
+            c = mix(c, hexc("ff4fb0"), glow * 0.55 * okx)
+            c = np.where((hit & (v > 49))[..., None], hexc("ffd0f0"), c)
+            # floating shelf with crystals
+            sh = (np.abs(along - 5.6) < 0.75) & (v >= 62) & (v < 65)
+            c = np.where(sh[..., None], hexc("6b4428"), c)
+            for k, (pa, hgt, cc) in enumerate(((5.15, 10, "4fc3e8"), (5.45, 14, "b48cff"), (5.8, 9, "f2a64b"), (6.1, 12, "7fe0c0"))):
+                cr = (np.abs(along - pa) * 35.8 < (3 - (v - 65) / hgt * 3)) & (v >= 65) & (v < 65 + hgt)
+                c = np.where(cr[..., None], hexc(cc), c)
+        else:
+            # porthole to the Social Nexus
+            pu, pv, R = 6.6 * 35.8, 82, 26
+            du = along * 35.8 - pu
+            dv = v - pv
+            rr = np.sqrt(du ** 2 + dv ** 2)
+            inside = rr < R
+            yy = (pv + R - v) / (2 * R)
+            view = mix(hexc("cfe8ff"), hexc("7fb4e8"), 1 - yy)
+            ground = yy < 0.38
+            view = np.where(ground[..., None], mix(hexc("e8dcc0"), hexc("c8b896"), yy / 0.38), view)
+            for pcx, pc in ((-11, "4fa8f0"), (12, "b04ad0")):
+                por = (((du - pcx) / 6) ** 2 + ((dv + 2) / 9) ** 2) < 1
+                por_in = (((du - pcx) / 4) ** 2 + ((dv + 2) / 7) ** 2) < 1
+                view = np.where(por[..., None], hexc("8a8478"), view)
+                view = np.where(por_in[..., None], hexc(pc), view)
+            for fx in (-3, 2, 6):
+                fig = (np.abs(du - fx) < 1.2) & (dv > 6) & (dv < 12)
+                view = np.where(fig[..., None], hexc("3a3048"), view)
+            c = np.where(inside[..., None], view, c)
+            ring = (rr >= R) & (rr < R + 5)
+            c = np.where(ring[..., None], hexc("2a3048"), c)
+            c = np.where(((rr >= R + 1) & (rr < R + 2))[..., None], hexc("5a6488"), c)
+            riv = ring & (np.abs(rr - R - 2.5) < 1) & (h2(np.floor(np.arctan2(dv, du) * 4), 1.0) > 0.7)
+            c = np.where(riv[..., None], hexc("9aa4c8"), c)
+            # trophy shelf
+            sh = (np.abs(along - 2.4) < 0.8) & (v >= 66) & (v < 69)
+            c = np.where(sh[..., None], hexc("6b4428"), c)
+            for pa, cc in ((1.95, "e8b84a"), (2.4, "c0c8d8"), (2.85, "e8b84a")):
+                cup = (np.abs(along - pa) * 35.8 < 3.5) & (v >= 74) & (v < 80)
+                stem = (np.abs(along - pa) * 35.8 < 1) & (v >= 69) & (v < 74)
+                c = np.where((cup | stem)[..., None], hexc(cc), c)
+            # framed pictures
+            for pa, cc in ((9.4, "4f8a5a"), (10.6, "3f6e9a")):
+                fr = (np.abs(along - pa) * 35.8 < 13) & (v > 60) & (v < 92)
+                inner = (np.abs(along - pa) * 35.8 < 10) & (v > 63) & (v < 89)
+                c = np.where(fr[..., None], hexc("d4a24c"), c)
+                c = np.where(inner[..., None], hexc(cc), c)
+                hill = inner & (v < 63 + 10 + np.sin(along * 20) * 4)
+                c = np.where(hill[..., None], hexc(cc) * 0.7, c)
+        a[m, :3] = c[m]
+        a[m, 3] = 255
+    # corner seam and wall top caps
+    corner = (np.abs(sx) < 1) & (sy < 0) & (sy > -WALL)
+    a[corner, :3] = hexc("24160e")
+    for side in ("L", "R"):
+        along = (-sx if side == "L" else sx) / 32
+        okx = ((sx <= 0) if side == "L" else (sx >= 0)) & (along <= (H if side == "L" else W))
+        v = np.abs(sx) / 2 - sy
+        cap = okx & (v >= WALL) & (v < WALL + 4)
+        a[cap, :3] = hexc("8a6a52") if side == "R" else hexc("745842")
+        a[cap, 3] = 255
+
+    save(to_img(a), "room_sanctuary")
+    META["rooms"]["sanctuary"] = {"origin": [ox, oy], "size": [W, H]}
+
+
+def render_text(s, scale):
+    font = ImageFont.load_default()
+    im = Image.new("L", (len(s) * 8 + 4, 14), 0)
+    ImageDraw.Draw(im).text((1, 1), s, fill=255, font=font)
+    im = im.resize((im.width * scale, im.height * scale), Image.NEAREST)
+    return np.array(im) > 100
+
+
+def pond_island():
+    W, H, WALL, PAD, BELOW = 22, 18, 10, 6, 90
+    cw, ch, ox, oy, sx, sy, gx, gy = room_grid(W, H, WALL, PAD, BELOW)
+    a = blank(cw, ch)
+    cx, cy = W / 2, H / 2
+    n = 4.0
+    wob = np.sin(gx * 1.3) * 0.25 + np.sin(gy * 1.7 + 1) * 0.25
+    isl = (np.abs((gx - cx) / (W / 2 - 0.4)) ** n + np.abs((gy - cy) / (H / 2 - 0.4)) ** n) ** (1 / n) < 1 - wob * 0.03
+    # pond (superellipse)
+    pcx, pcy, prx, pry = 11.5, 7.6, 6.2, 4.3
+    pr = (np.abs((gx - pcx) / prx) ** 3 + np.abs((gy - pcy) / pry) ** 3) ** (1 / 3)
+    pd = (1 - pr) * pry            # tiles from the edge, + inside
+    water = pd > 0.3
+    sand = (pd > -0.25) & ~water
+    # piers: one from the south-west shore, one from the south-east shore
+    pier1 = (gx >= 10.9) & (gx < 12.1) & (gy >= 9.0) & (gy < 13.2)
+    pier2 = (gy >= 7.0) & (gy < 8.2) & (gx >= 15.3) & (gx < 19.0)
+    piers = (pier1 | pier2) & isl
+    META["rooms"]["pond"] = {"origin": [ox, oy], "size": [W, H],
+                             "pond": [pcx, pcy, prx, pry],
+                             "piers": [[10.9, 9.0, 1.2, 4.2], [15.3, 7.0, 3.7, 1.2]]}
+
+    # grass
+    g1, g2, g3 = hexc("5f9a48"), hexc("4d833b"), hexc("74b058")
+    gn = h2(np.floor(gx * 10), np.floor(gy * 10), 1.0)
+    col = np.where((gn < 0.3)[..., None], g2, np.where((gn > 0.85)[..., None], g3, g1))
+    blob = np.sin(gx * 0.9) * np.sin(gy * 1.1)
+    col = col * (1 + blob[..., None] * 0.06)
+    fl = h2(np.floor(gx * 6), np.floor(gy * 6), 2.0) > 0.99
+    fcol = np.array([hexc("f4e27a"), hexc("f2f0ea"), hexc("e98bb0"), hexc("b48cff")])
+    col = np.where(fl[..., None], fcol[(h2(np.floor(gx * 6), np.floor(gy * 6), 3.0) * 4).astype(int) % 4], col)
+    # stone path: portal -> pier 1 and along to pier 2
+    def seg_d(px, py, ax_, ay_, bx, by):
+        vx, vy = bx - ax_, by - ay_
+        t = np.clip(((px - ax_) * vx + (py - ay_) * vy) / (vx * vx + vy * vy), 0, 1)
+        return np.sqrt((px - ax_ - t * vx) ** 2 + (py - ay_ - t * vy) ** 2)
+    pts = [(4.0, 14.0), (8.0, 14.2), (11.5, 13.6), (14.6, 12.6), (16.8, 10.4), (17.2, 8.6)]
+    pdist = np.full(gx.shape, 99.0)
+    for (ax_, ay_), (bx, by) in zip(pts[:-1], pts[1:]):
+        pdist = np.minimum(pdist, seg_d(gx, gy, ax_, ay_, bx, by))
+    path = (pdist < 0.75) & isl & ~water & ~sand
+    sxp, syp = gx * 2.2, gy * 2.2
+    si = np.floor(sxp + np.floor(syp) * 0.5)
+    stone = mix(hexc("b8ab94"), hexc("d4c8ae"), h2(si, np.floor(syp), 4.0))
+    grout = ((sxp + np.floor(syp) * 0.5 - si) < 0.1) | ((syp - np.floor(syp)) < 0.12)
+    stone = np.where(grout[..., None], hexc("8a7e68"), stone)
+    col = np.where(path[..., None], stone, col)
+    # sand rim
+    scol = mix(hexc("d9c08a"), hexc("b89c66"), np.clip(-pd * 3, 0, 1))
+    scol = scol * (1 + (h2(np.floor(gx * 30), np.floor(gy * 30), 5.0) - 0.5)[..., None] * 0.08)
+    col = np.where(sand[..., None], scol, col)
+    # water
+    depth = np.clip((pd - 0.3) / 2.6, 0, 1)
+    wcol = mix(hexc("6cc0dc"), hexc("2a6593"), depth)
+    wcol = np.where(((pd > 0.3) & (pd < 0.45))[..., None], hexc("a8e0ec"), wcol)
+    rip = np.sin(gx * 5 + gy * 3) * np.sin(gx * 2.1 - gy * 4.3)
+    wcol = wcol * (1 + np.clip(rip, 0, 1)[..., None] * 0.06)
+    for lx, ly in ((8.1, 6.0), (14.8, 9.4), (9.4, 10.0), (15.6, 4.9), (12.6, 5.0)):
+        lp = ((gx - lx) / 0.38) ** 2 + ((gy - ly) / 0.38) ** 2 < 1
+        notch = (gx > lx) & (np.abs(gy - ly) < 0.06)
+        wcol = np.where((lp & ~notch)[..., None], hexc("4f9447"), wcol)
+        lp2 = ((gx - lx + 0.08) / 0.22) ** 2 + ((gy - ly + 0.08) / 0.22) ** 2 < 1
+        wcol = np.where((lp2 & ~notch)[..., None], hexc("66ad57"), wcol)
+        if lx < 12:
+            fl2 = ((gx - lx + 0.15) / 0.11) ** 2 + ((gy - ly - 0.1) / 0.11) ** 2 < 1
+            wcol = np.where(fl2[..., None], hexc("f2a6c8"), wcol)
+    col = np.where(water[..., None], wcol, col)
+    # piers (planks along their length, posts at the ends)
+    p1 = pier1 & isl
+    plank1 = np.floor(gy * 5)
+    pc1 = np.where(((gy * 5 - plank1) < 0.15)[..., None], hexc("5c3a22"), mix(hexc("a8743f"), hexc("94653a"), h2(plank1, 1.0)))
+    col = np.where(p1[..., None], pc1, col)
+    p2 = pier2 & isl
+    plank2 = np.floor(gx * 5)
+    pc2 = np.where(((gx * 5 - plank2) < 0.15)[..., None], hexc("5c3a22"), mix(hexc("a8743f"), hexc("94653a"), h2(plank2, 2.0)))
+    col = np.where(p2[..., None], pc2, col)
+    edge_pier = piers & ((np.abs(gx - 10.9) < 0.07) | (np.abs(gx - 12.1) < 0.07)) & pier1
+    edge_pier |= pier2 & ((np.abs(gy - 7.0) < 0.07) | (np.abs(gy - 8.2) < 0.07))
+    col = np.where(edge_pier[..., None], hexc("4a2e1c"), col)
+    # contact darkening at island edge
+    a[isl, :3] = col[isl]
+    a[isl, 3] = 255
+
+    # cliff under the island
+    def cliff(k):
+        base = mix(hexc("8a7458"), hexc("3a3048"), min(1.0, k / 80))
+        if k < 4:
+            base = hexc("6b8a3a") if k < 3 else hexc("4a3a28")
+        band = 1 + 0.08 * math.sin(k * 0.6)
+        return base * band
+    slab(a, isl, 80, cliff)
+    # crystals poking out of the cliff
+    r = np.random.default_rng(8)
+    im = to_img(a)
+    im = add_cliff_crystals(im, isl, r)
+    save(im, "room_pond")
+
+    # water shimmer frames (transparent overlays)
+    for f in range(3):
+        o = blank(cw, ch)
+        rr_ = np.random.default_rng(100 + f)
+        ys, xs = np.nonzero(water & (pd > 0.8))
+        idx = rr_.choice(len(xs), size=min(140, len(xs)), replace=False)
+        for i in idx:
+            x0, y0 = xs[i], ys[i]
+            ln = rr_.integers(2, 6)
+            o[y0, x0:x0 + ln, :3] = [215, 245, 255]
+            o[y0, x0:x0 + ln, 3] = 200
+        save(to_img(o), "pond_shimmer_%d" % f)
+
+
+def add_cliff_crystals(im, isl, r):
+    a = np.array(im)
+    h, w = isl.shape
+    # bottom silhouette row of the island top for each column
+    cols = np.where(isl.any(axis=0))[0]
+    dr = ImageDraw.Draw(im)
+    for _ in range(14):
+        x = int(r.choice(cols))
+        ys = np.where(isl[:, x])[0]
+        yb = ys.max() + int(r.integers(14, 60))
+        if yb >= h - 4:
+            continue
+        hgt = int(r.integers(6, 13))
+        cc = [rgba("b48cff"), rgba("7fe0e8"), rgba("e8a0ff")][int(r.integers(0, 3))]
+        dr.polygon([(x - 3, yb), (x, yb - hgt), (x + 3, yb)], fill=cc)
+        dr.line([(x, yb - hgt + 2), (x, yb - 1)], fill=(255, 255, 255, 180))
+    return im
+
+
+# ------------------------------------------------------------------ props
+
+def prop_chair():
+    s = Spr(40, 60, 20, 52, 0.6, 0.6)
+    wood = "9a6a3e"
+    for (x, y) in ((0.04, 0.04), (0.48, 0.04), (0.04, 0.48), (0.48, 0.48)):
+        s.box(x, y, x + 0.08, y + 0.08, 0, 14, "6b4428", edges=False)
+    s.box(0.0, 0.0, 0.6, 0.6, 14, 18, wood)
+    s.box(0.0, 0.0, 0.09, 0.09, 18, 42, "6b4428", edges=False)
+    s.box(0.0, 0.51, 0.09, 0.6, 18, 40, "6b4428", edges=False)
+    s.box(0.0, 0.0, 0.07, 0.6, 34, 40, wood)
+    s.box(0.0, 0.18, 0.06, 0.24, 18, 34, wood, edges=False)
+    s.box(0.0, 0.36, 0.06, 0.42, 18, 33, wood, edges=False)
+    save(outline(s.img), "prop_chair", (20, 52), footprint=[0.6, 0.6], seat_z=16)
+
+
+def prop_sofa():
+    w, d = 2.4, 0.95
+    s = Spr(140, 90, 66, 82, w, d)
+    teal = "2f6f73"
+    s.box(0, 0, w, d, 2, 14, teal)
+    for (x0, x1) in ((0.08, 0.08), (w - 0.16, w - 0.16)):
+        pass
+    s.box(0, 0, w, 0.3, 14, 38, teal, top_k=0.25)
+    s.box(0.3, 0.3, 1.2, d, 14, 20, "3a8a8e")
+    s.box(1.2, 0.3, w - 0.3, d, 14, 20, "3a8a8e")
+    s.box(0, 0, 0.3, d, 14, 28, teal)
+    s.box(w - 0.3, 0, w, d, 14, 28, teal)
+    s.box(0.5, 0.18, 0.9, 0.34, 20, 32, "e0b860")
+    for (x, y) in ((0.05, d - 0.12), (w - 0.12, d - 0.12)):
+        s.box(x, y, x + 0.07, y + 0.07, 0, 3, "2a1a10", edges=False)
+    save(outline(s.img), "prop_sofa", (66, 82), footprint=[w, d])
+
+
+def prop_bookshelf():
+    w, d = 0.45, 1.6
+    s = Spr(90, 130, 30, 118, w, d)
+    s.box(0, 0, w, d, 0, 84, "5c3a22", top_k=0.25)
+    # front face is the +gx face (x = w): carve shelves and books
+    r = np.random.default_rng(4)
+    cols = ["a8443c", "3f6e9a", "d4a24c", "4f8a5a", "7a4f8a", "c9c0a8", "2f6f73"]
+    for sh in range(3):
+        z0 = 8 + sh * 25
+        s.poly([s.P(w, 0.08, z0), s.P(w, d - 0.08, z0), s.P(w, d - 0.08, z0 + 21), s.P(w, 0.08, z0 + 21)], shade("2e1c12", 0))
+        y = 0.1
+        while y < d - 0.14:
+            bw = float(r.uniform(0.05, 0.1))
+            bh = int(r.integers(12, 20))
+            c = cols[int(r.integers(0, len(cols)))]
+            s.poly([s.P(w, y, z0), s.P(w, y + bw, z0), s.P(w, y + bw, z0 + bh), s.P(w, y, z0 + bh)], shade(c, -0.2))
+            s.dr.line([s.P(w, y, z0), s.P(w, y, z0 + bh)], fill=shade(c, 0.15))
+            y += bw + 0.01
+        s.poly([s.P(w, 0.05, z0 - 2), s.P(w, d - 0.05, z0 - 2), s.P(w, d - 0.05, z0), s.P(w, 0.05, z0)], shade("7a4e2d", 0))
+    save(outline(s.img), "prop_bookshelf", (30, 118), footprint=[w, d])
+
+
+def prop_table():
+    w, d = 0.9, 0.7
+    s = Spr(70, 50, 34, 42, w, d)
+    for (x, y) in ((0.05, 0.05), (w - 0.13, 0.05), (0.05, d - 0.13), (w - 0.13, d - 0.13)):
+        s.box(x, y, x + 0.08, y + 0.08, 0, 14, "4a2e1c", edges=False)
+    s.box(0, 0, w, d, 14, 18, "7a4e2d")
+    mx, my = s.P(0.45, 0.3, 18)
+    s.rect(mx - 2, my - 6, 5, 6, rgba("f2f0ea"))
+    s.rect(mx + 3, my - 5, 2, 3, rgba("f2f0ea"))
+    s.rect(mx - 1, my - 6, 3, 1, rgba("6b4428"))
+    bx, by = s.P(0.7, 0.55, 18)
+    s.rect(bx - 6, by - 3, 10, 3, rgba("3f6e9a"))
+    save(outline(s.img), "prop_table", (34, 42), footprint=[w, d])
+
+
+def prop_floor_lamp():
+    s = Spr(30, 96, 15, 90, 0.35, 0.35)
+    s.ellipse(15, 88, 8, 3, rgba("2a1a10"))
+    s.rect(14, 26, 2, 62, rgba("6b4428"))
+    s.rect(14, 26, 1, 62, rgba("8a5a35"))
+    for i in range(18):
+        hw = 5 + i * 0.45
+        c = shade("f2c46b", -i / 50)
+        s.rect(int(15 - hw), 8 + i, int(hw * 2), 1, c)
+    s.rect(10, 8, 10, 1, rgba("fff0c0"))
+    save(outline(s.img), "prop_floor_lamp", (15, 90), footprint=[0.35, 0.35], light=[15, 18])
+
+
+def prop_pendant():
+    # hangs from the ceiling; anchor is the floor point under it (shade ~105 px up)
+    s = Spr(30, 150, 15, 146, 0.1, 0.1)
+    s.rect(14, 0, 1, 26, rgba("1e1520"))
+    s.ellipse(15, 26, 3, 2, rgba("2a1a10"))
+    for i in range(9):
+        hw = 3 + i * 0.9
+        s.rect(int(15 - hw), 27 + i, int(hw * 2), 1, shade("3a3048", -i / 30))
+    s.ellipse(15, 37, 7, 3, rgba("ffe6a0"))
+    s.ellipse(15, 37, 4, 2, rgba("fffbe8"))
+    save(outline(s.img), "prop_pendant", (15, 146), footprint=[0, 0], light=[15, 40])
+
+
+def prop_plant():
+    s = Spr(40, 64, 20, 58, 0.5, 0.5)
+    for i in range(16):
+        hw = 9 - i * 0.18
+        s.rect(int(20 - hw), 42 + i, int(hw * 2), 1, shade("c0643a", -i / 40))
+    s.ellipse(20, 42, 10, 3, rgba("d97a4a"))
+    s.ellipse(20, 42, 8, 2, rgba("3a2416"))
+    leaves = [(20, 24, 9, 12), (11, 31, 7, 8), (29, 30, 7, 8), (14, 18, 6, 7), (26, 17, 6, 7), (20, 34, 10, 6)]
+    cols = ["3f7a3a", "4f9447", "5fab52"]
+    for k, (x, y, rx, ry) in enumerate(leaves):
+        s.ellipse(x, y, rx, ry, rgba(cols[k % 3]))
+    for (x, y, rx, ry) in leaves:
+        s.rect(x - 3, y - 4, 2, 2, rgba("8fd07a"))
+    save(outline(s.img), "prop_plant", (20, 58), footprint=[0.5, 0.5])
+
+
+def prop_portal():
+    """Ring stands in a plane parallel to the right back wall (gy = const), facing +gy."""
+    w, d = 1.3, 0.45
+    cw, ch = 110, 130
+    ax, ay = 64, 118
+    frames = []
+    for f in range(6):
+        s = Spr(cw, ch, ax, ay, w, d)
+        s.box(0, 0, w, d, 0, 10, "7a7468", top_k=0.25)
+        s.box(0.1, 0.05, w - 0.1, d - 0.05, 10, 14, "8a8478", top_k=0.25)
+        im = s.img
+        arr = np.array(im).astype(float)
+        y, x = np.mgrid[0:ch, 0:cw].astype(float)
+        plane_y = d * 0.5
+        # screen -> (gx, z) on the plane gy = plane_y (local footprint coords)
+        lx = (x + 0.5 - ax) / 32 + (plane_y - d) + w     # gx
+        lz = (ay - (y + 0.5)) + ((lx - w) + (plane_y - d)) * 16
+        cxg, cz, ru, rz = w / 2, 60, 0.62, 46
+        e = np.sqrt(((lx - cxg) / ru) ** 2 + ((lz - cz) / rz) ** 2)
+        ring = (e >= 0.86) & (e < 1.0)
+        inner = e < 0.86
+        ang = np.arctan2((lz - cz) / rz, (lx - cxg) / ru)
+        band = np.mod(ang * 1.6 / math.pi + e * 3.0 - f * 0.5, 3.0)
+        pal = np.array([hexc("2a1650"), hexc("4b2a8a"), hexc("7b4fd0"), hexc("4fc3e8"), hexc("b8f0ff"), hexc("7b4fd0")])
+        c = pal[(band * 2).astype(int) % 6]
+        c = mix(c, hexc("1a0e30"), np.clip((e - 0.7) * 5, 0, 1))
+        c = np.where((e < 0.16)[..., None], hexc("e8fbff"), c)
+        arr[inner, :3] = c[inner]
+        arr[inner, 3] = 255
+        stone = np.where((np.mod(ang * 6, 2) < 1)[..., None], hexc("8a8478"), hexc("a8a294"))
+        arr[ring, :3] = stone[ring]
+        arr[ring, 3] = 255
+        im = outline(Image.fromarray(arr.astype(np.uint8)))
+        frames.append(im)
+        save(im, "prop_portal_%d" % f, (ax, ay), footprint=[w, d], light=[ax - 6, ay - 66])
+    return frames
+
+
+def prop_tree(v):
+    s = Spr(90, 120, 45, 112, 0.8, 0.8)
+    r = np.random.default_rng(40 + v)
+    s.ellipse(45, 110, 18, 6, (0, 0, 0, 60))
+    s.rect(40, 70, 10, 42, rgba("6b4428"))
+    s.rect(40, 70, 3, 42, rgba("8a5a35"))
+    s.rect(48, 70, 2, 42, rgba("4a2e1c"))
+    greens = ["2f5f2c", "3f7a3a", "4f9447", "66ad57"] if v != 2 else ["8a4a5a", "b0607a", "d88aa0", "f2b6c8"]
+    blobs = [(float(r.uniform(20, 70)), float(r.uniform(20, 62)), float(r.uniform(13, 19))) for _ in range(9)]
+    for (x, y, rad) in blobs:
+        s.ellipse(x, y + 3, rad, rad * 0.9, rgba(greens[0]))
+    for (x, y, rad) in blobs:
+        s.ellipse(x, y, rad - 2, rad * 0.85 - 2, rgba(greens[1]))
+    for (x, y, rad) in blobs:
+        s.ellipse(x - 3, y - 4, rad * 0.55, rad * 0.45, rgba(greens[2]))
+    for (x, y, rad) in blobs:
+        s.ellipse(x - 5, y - 6, rad * 0.22, rad * 0.18, rgba(greens[3]))
+    save(outline(s.img), "prop_tree_%d" % v, (45, 112), footprint=[0.8, 0.8])
+
+
+def prop_bench():
+    w, d = 1.6, 0.5
+    s = Spr(100, 70, 50, 62, w, d)
+    for x in (0.1, w - 0.2):
+        s.box(x, 0.05, x + 0.1, d - 0.05, 0, 12, "3a3430", edges=False)
+    for i in range(3):
+        y0 = 0.05 + i * 0.15
+        s.box(0, y0, w, y0 + 0.12, 12, 15, "a8743f")
+    s.box(0, 0, w, 0.08, 15, 32, "a8743f")
+    s.box(0, 0, 0.08, 0.08, 0, 32, "3a3430", edges=False)
+    s.box(w - 0.08, 0, w, 0.08, 0, 32, "3a3430", edges=False)
+    save(outline(s.img), "prop_bench", (50, 62), footprint=[w, d])
+
+
+def prop_lamp_post():
+    s = Spr(24, 90, 12, 84, 0.3, 0.3)
+    s.ellipse(12, 83, 6, 3, rgba("2a2420"))
+    s.rect(10, 20, 3, 63, rgba("3a3430"))
+    s.rect(10, 20, 1, 63, rgba("5a524a"))
+    s.rect(6, 4, 11, 2, rgba("3a3430"))
+    s.rect(7, 6, 9, 11, rgba("f7c860"))
+    s.rect(9, 8, 5, 7, rgba("fff0b8"))
+    s.rect(11, 6, 1, 11, rgba("3a3430"))
+    s.rect(6, 17, 11, 3, rgba("3a3430"))
+    save(outline(s.img), "prop_lamp_post", (12, 84), footprint=[0.3, 0.3], light=[12, 12])
+
+
+def prop_reeds():
+    s = Spr(30, 40, 15, 36, 0.4, 0.4)
+    r = np.random.default_rng(5)
+    for i in range(8):
+        x = 4 + i * 3 + int(r.integers(0, 2))
+        top = int(r.integers(2, 14))
+        s.rect(x, top, 1, 36 - top, rgba("5f8a3a"))
+        if i % 2 == 0:
+            s.rect(x, top, 2, 6, rgba("7a4e2d"))
+    save(outline(s.img, rgba("2a3a1e")), "prop_reeds", (15, 36), footprint=[0, 0])
+
+
+def prop_rock():
+    s = Spr(40, 30, 20, 24, 0.5, 0.5)
+    s.ellipse(20, 16, 14, 9, rgba("8a8478"))
+    s.ellipse(17, 13, 9, 5, rgba("a8a294"))
+    s.ellipse(26, 20, 6, 3, rgba("6a655c"))
+    save(outline(s.img), "prop_rock", (20, 24), footprint=[0.5, 0.5])
+
+
+# ------------------------------------------------------------------ avatar
+
+SKIN, SKIN_SH = rgba("e3b08a"), rgba("c48c62")
+HAIR, HAIR_HI = rgba("4a3326"), rgba("6a4a36")
+TOP, TOP_SH, TOP_HI = rgba("3e7c8c"), rgba("2e5e6c"), rgba("5fa0b0")
+PANTS, PANTS_SH = rgba("3a3550"), rgba("2a2640")
+SHOE, SOLE = rgba("2a1f1a"), rgba("e8e0d0")
+EYE = rgba("1e1520")
+
+
+def avatar(view, frame):
+    """view: 'front' (3/4 facing down-right) or 'back' (3/4 facing up-right).
+    frame: 0 stand, 1 walk A, 2 walk B, 3 sit. Canvas 40x64, feet at (20, 61)."""
+    im = Image.new("RGBA", (40, 64), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+
+    def R(x, y, w, h, c):
+        if w > 0 and h > 0:
+            d.rectangle([x, y, x + w - 1, y + h - 1], fill=c)
+
+    sit = frame == 3
+    dy = 6 if sit else 0
+    bob = 1 if frame in (1, 2) else 0
+    by = dy - bob
+    # legs
+    if sit:
+        R(14, 44, 6, 6, PANTS_SH)
+        R(21, 44, 7, 6, PANTS)
+        R(15, 50, 5, 6, PANTS_SH)
+        R(22, 50, 5, 6, PANTS)
+        R(14, 56, 7, 3, SHOE); R(21, 56, 8, 3, SHOE)
+        R(14, 58, 7, 1, SOLE); R(21, 58, 8, 1, SOLE)
+    else:
+        la = {0: 0, 1: -2, 2: 2}[frame]
+        ra = -la
+        far, near = (14, PANTS_SH), (21, PANTS)
+        if view == "back":
+            far, near = (21, PANTS_SH), (14, PANTS)
+        R(far[0], 41 - bob, 6, 15 + min(0, la) , far[1])
+        R(near[0], 41 - bob, 6, 15 + min(0, ra), near[1])
+        R(far[0] - 1 + (1 if view == "front" else 0), 56 + min(0, la), 8, 4, SHOE)
+        R(near[0] - 1 + (1 if view == "front" else 0), 56 + min(0, ra), 8, 4, SHOE)
+        R(far[0] - 1 + (1 if view == "front" else 0), 59 + min(0, la), 8, 1, SOLE)
+        R(near[0] - 1 + (1 if view == "front" else 0), 59 + min(0, ra), 8, 1, SOLE)
+    # torso (hoodie)
+    R(12, 24 + by, 17, 18, TOP)
+    if view == "front":
+        R(12, 24 + by, 4, 18, TOP_SH)
+        R(18, 25 + by, 6, 2, SKIN)
+        R(17, 24 + by, 1, 3, TOP_HI); R(24, 24 + by, 1, 3, TOP_HI)
+        R(20, 30 + by, 1, 8, TOP_SH)
+        R(16, 34 + by, 9, 4, TOP_SH)
+        R(17, 34 + by, 7, 1, TOP_HI)
+    else:
+        R(24, 24 + by, 5, 18, TOP_SH)
+        R(14, 24 + by, 10, 5, TOP_HI)
+    R(12, 40 + by, 17, 2, PANTS_SH)
+    # arms
+    swing = {0: 0, 1: 2, 2: -2, 3: 0}[frame]
+    if view == "front":
+        R(9, 25 + by + max(0, -swing), 3, 11, TOP_SH); R(9, 36 + by + max(0, -swing), 3, 3, SKIN_SH)
+        R(28, 25 + by + max(0, swing), 4, 11, TOP); R(28, 36 + by + max(0, swing), 4, 3, SKIN)
+    else:
+        R(9, 25 + by + max(0, swing), 4, 11, TOP); R(9, 36 + by + max(0, swing), 4, 3, SKIN)
+        R(28, 25 + by + max(0, -swing), 3, 11, TOP_SH); R(28, 36 + by + max(0, -swing), 3, 3, SKIN_SH)
+    # head
+    hy = 4 + by
+    R(18, hy + 18, 5, 3, SKIN_SH)
+    R(11, hy + 4, 19, 16, SKIN)
+    R(11, hy + 17, 19, 3, SKIN_SH)
+    if view == "front":
+        R(10, hy, 20, 7, HAIR)
+        R(12, hy - 1, 15, 1, HAIR)
+        R(10, hy + 6, 6, 10, HAIR)
+        R(16, hy + 6, 3, 2, HAIR); R(21, hy + 6, 4, 1, HAIR); R(26, hy + 6, 3, 2, HAIR)
+        R(13, hy + 1, 7, 1, HAIR_HI)
+        R(15, hy + 10, 2, 3, SKIN_SH)           # ear
+        R(20, hy + 10, 2, 4, EYE); R(26, hy + 10, 2, 4, EYE)
+        R(20, hy + 10, 1, 1, (255, 255, 255, 255)); R(26, hy + 10, 1, 1, (255, 255, 255, 255))
+        R(19, hy + 15, 2, 1, rgba("e89a88")); R(28, hy + 15, 2, 1, rgba("e89a88"))
+        R(24, hy + 16, 2, 1, SKIN_SH)
+        R(30, hy + 12, 1, 2, SKIN)
+    else:
+        R(10, hy, 20, 7, HAIR)
+        R(12, hy - 1, 15, 1, HAIR)
+        R(10, hy + 6, 18, 12, HAIR)
+        R(13, hy + 1, 7, 1, HAIR_HI)
+        R(14, hy + 7, 2, 7, HAIR_HI)
+        R(27, hy + 9, 2, 4, SKIN_SH)            # ear
+    return outline(im)
+
+
+def avatars():
+    for view in ("front", "back"):
+        for f in range(4):
+            save(avatar(view, f), "avatar_%s_%d" % (view, f), (20, 61))
+
+
+# ------------------------------------------------------------------ main
+
+def main():
+    os.makedirs(OUT, exist_ok=True)
+    bg_space()
+    bg_dusk()
+    sanctuary_room()
+    pond_island()
+    prop_chair()
+    prop_sofa()
+    prop_bookshelf()
+    prop_table()
+    prop_floor_lamp()
+    prop_pendant()
+    prop_plant()
+    prop_portal()
+    for v in range(3):
+        prop_tree(v)
+    prop_bench()
+    prop_lamp_post()
+    prop_reeds()
+    prop_rock()
+    avatars()
+    with open(os.path.join(OUT, "meta.json"), "w") as f:
+        json.dump(META, f, indent=1, sort_keys=True)
+    print("wrote", len(os.listdir(OUT)), "files to", OUT)
+
+
+if __name__ == "__main__":
+    main()

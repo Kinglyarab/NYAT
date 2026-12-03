@@ -1,5 +1,6 @@
 extends Control
-# HUD: Coins / Crowns / Tackle Bag (top-left), LOG button (top-right),
+# HUD: Coins / Crowns / Tackle Bag with the Collection Log button under it (top-right,
+# as in the concept renders),
 # interaction prompt (bottom-centre), toasts and the location banner.
 
 const UiDraw := preload("res://scripts/ui_draw.gd")
@@ -18,9 +19,9 @@ func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	GameState.changed.connect(queue_redraw)
 	log_btn = Button.new()
-	log_btn.text = "LOG"
+	log_btn.text = "Collection Log"
 	log_btn.focus_mode = Control.FOCUS_NONE
-	log_btn.add_theme_font_size_override("font_size", 12)
+	log_btn.add_theme_font_size_override("font_size", 11)
 	var sb := StyleBoxFlat.new()
 	sb.bg_color = UiDraw.BG
 	sb.border_color = UiDraw.TRIM
@@ -34,10 +35,10 @@ func _ready() -> void:
 	log_btn.add_theme_color_override("font_color", Color("f2e6c8"))
 	log_btn.anchor_left = 1.0
 	log_btn.anchor_right = 1.0
-	log_btn.offset_left = -62
+	log_btn.offset_left = -112
 	log_btn.offset_right = -8
-	log_btn.offset_top = 8
-	log_btn.offset_bottom = 34
+	log_btn.offset_top = 40
+	log_btn.offset_bottom = 64
 	log_btn.pressed.connect(func(): log_pressed.emit())
 	add_child(log_btn)
 
@@ -68,19 +69,20 @@ func _process(delta: float) -> void:
 	queue_redraw()
 
 func _draw() -> void:
-	# currencies
-	var r := Rect2(8, 8, 176, 26)
-	UiDraw.panel(self, r)
-	UiDraw.coin(self, Vector2(22, 21))
-	UiDraw.text(self, Vector2(32, 26), str(GameState.coins), 12, Color("f5d77a"))
-	UiDraw.crown(self, Vector2(80, 21))
-	UiDraw.text(self, Vector2(90, 26), str(GameState.crowns), 12, Color("d8c4ff"))
-	UiDraw.bag(self, Vector2(134, 22))
-	UiDraw.text(self, Vector2(144, 26), str(GameState.bag.size()), 12, Color("bfe8f2"))
+	# currencies (top-right)
 	var vs := get_viewport_rect().size
+	var x0 := vs.x - 8 - 176
+	var r := Rect2(x0, 8, 176, 26)
+	UiDraw.panel(self, r)
+	UiDraw.coin(self, Vector2(x0 + 14, 21))
+	UiDraw.text(self, Vector2(x0 + 24, 26), str(GameState.coins), 12, Color("f5d77a"))
+	UiDraw.crown(self, Vector2(x0 + 72, 21))
+	UiDraw.text(self, Vector2(x0 + 82, 26), str(GameState.crowns), 12, Color("d8c4ff"))
+	UiDraw.bag(self, Vector2(x0 + 126, 22))
+	UiDraw.text(self, Vector2(x0 + 136, 26), str(GameState.bag.size()), 12, Color("bfe8f2"))
 	var ll := InputMgr.log_label()
 	if ll != "":
-		UiDraw.text(self, Vector2(vs.x - 35, 46), ll, 9, Color(1, 1, 1, 0.6), true)
+		UiDraw.text(self, Vector2(vs.x - 124, 57), ll, 9, Color(1, 1, 1, 0.6), true)
 	# prompt
 	if prompt != "":
 		var font := ThemeDB.fallback_font

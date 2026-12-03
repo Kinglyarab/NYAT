@@ -37,31 +37,28 @@ var _rng := RandomNumberGenerator.new()
 
 func _ready() -> void:
 	_rng.randomize()
-	z_index = 2
+	z_index = 15
 
 func active() -> bool:
 	return state != S.IDLE
 
+# target is a grid point on the water
 func start(p: Node2D, w: Node2D, target: Vector2) -> void:
 	player = p
 	world = w
 	player.frozen = true
-	bobber_target = target
+	bobber_target = w.g2s(target)
 	bobber_pos = rod_tip()
 	state = S.CASTING
 	_t = 0.0
 	ui.show_state()
 
+func _side() -> float:
+	return -1.0 if player.facing in ["SW", "NW"] else 1.0
+
 func rod_tip() -> Vector2:
-	var f: Vector2 = player.facing
-	var tip := player.global_position + Vector2(0, -26)
-	if f == Vector2.UP:
-		tip += Vector2(8, -16)
-	elif f == Vector2.DOWN:
-		tip += Vector2(-10, 10)
-	else:
-		tip += Vector2(f.x * 22, -10)
-	return tip
+	var back: bool = player.facing in ["NE", "NW"]
+	return player.position + Vector2(_side() * (26 if back else 30), -58 if back else -44)
 
 func cancel(msg := "Reeled in") -> void:
 	if state == S.IDLE:
@@ -186,7 +183,7 @@ func _draw() -> void:
 	if state == S.IDLE or player == null:
 		return
 	var tip := rod_tip()
-	var hand := player.global_position + Vector2(player.facing.x * 8, -24)
+	var hand := player.position + Vector2(_side() * 10, -28)
 	draw_line(hand, tip, Color("6b4428"), 2.0)
 	draw_line(hand, hand.lerp(tip, 0.3), Color("3a2416"), 2.0)
 	# line with a little sag
@@ -206,7 +203,7 @@ func _draw() -> void:
 	draw_texture(tex, bobber_pos - Vector2(4, 6))
 	if state == S.HOOKED:
 		var bounce := absf(sin(clock * 10.0)) * 3.0
-		var ep := player.global_position + Vector2(10, -58 - bounce)
+		var ep := player.position + Vector2(-2, -76 - bounce)
 		draw_rect(Rect2(ep, Vector2(5, 12)), Color("1e1520"))
 		draw_rect(Rect2(ep + Vector2(1, 1), Vector2(3, 7)), Color("ffd84a"))
 		draw_rect(Rect2(ep + Vector2(1, 9), Vector2(3, 2)), Color("ffd84a"))
