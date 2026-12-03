@@ -6,15 +6,16 @@ extends "res://scripts/world_base.gd"
 
 var main: Node
 
-const POND_ID := "sunlit_park_pond"
+var pond_key := "sunlit_park_pond"   # id in data/fishing_drops.json
 var pond := [11.5, 7.6, 6.2, 4.3]     # cx, cy, rx, ry (grid)
+var pond_n := 3.0                     # superellipse exponent of the pond shape
 var piers: Array = []                 # Array of Rect2
 
 func pond_id() -> String:
-	return POND_ID
+	return pond_key
 
 func pond_d(g: Vector2) -> float:
-	var r := pow(pow(absf((g.x - pond[0]) / pond[2]), 3.0) + pow(absf((g.y - pond[1]) / pond[3]), 3.0), 1.0 / 3.0)
+	var r := pow(pow(absf((g.x - pond[0]) / pond[2]), pond_n) + pow(absf((g.y - pond[1]) / pond[3]), pond_n), 1.0 / pond_n)
 	return (1.0 - r) * pond[3]
 
 func on_pier(g: Vector2) -> bool:

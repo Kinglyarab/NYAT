@@ -10,6 +10,9 @@ var radius := 8.6
 var portal_sprites := {}
 var labels: Node2D
 
+# portal key -> location name, for tiers whose pond exists
+const POND_SCENES := {"t1": "pond", "t2": "grotto"}
+
 const PORTALS := {
 	"home": {"style": "", "title": "Your Sanctuary", "tier": 0},
 	"t1": {"style": "_t1", "title": "Tier 1  ·  Sunlit Park Pond", "tier": 1},
@@ -100,6 +103,8 @@ func _portal_prompt(key: String) -> Variant:
 				return "Enter Sunlit Park Pond (Tier 1)"
 		var t: int = PORTALS[key]["tier"]
 		if GameState.tier_unlocked(t):
+			if POND_SCENES.has(key):
+				return "Enter %s (Tier %d)" % [GameState.tier(t).get("pond_name", "?"), t]
 			return "%s (Tier %d) - opening soon" % [GameState.tier(t).get("pond_name", "?"), t]
 		return "Locked: %s" % _portal_status(key)
 
@@ -111,7 +116,7 @@ func _portal_status(key: String) -> String:
 	if req == null:
 		return "Unlock requirement TBD"
 	if GameState.tier_unlocked(t):
-		return "Unlocked  ·  pond opening in a future build"
+		return "Open" if POND_SCENES.has(key) else "Unlocked  ·  pond opening in a future build"
 	return "Needs %d Collection Log entries (%d/%d)" % [int(req), GameState.clog_total(), int(req)]
 
 func _use_portal(key: String) -> void:
@@ -122,7 +127,9 @@ func _use_portal(key: String) -> void:
 			main.go_to("pond", "portal")
 		_:
 			var t: int = PORTALS[key]["tier"]
-			if GameState.tier_unlocked(t):
+			if GameState.tier_unlocked(t) and POND_SCENES.has(key):
+				main.go_to(POND_SCENES[key], "portal")
+			elif GameState.tier_unlocked(t):
 				main.hud.toast("%s isn't built yet - it's next!" % GameState.tier(t).get("pond_name", "That pond"))
 			else:
 				main.hud.toast(_portal_status(key))

@@ -5,6 +5,7 @@ extends Node2D
 const SanctuaryScript := preload("res://scripts/sanctuary.gd")
 const PondScript := preload("res://scripts/pond.gd")
 const NexusScript := preload("res://scripts/nexus.gd")
+const GrottoScript := preload("res://scripts/grotto.gd")
 const StationUiScript := preload("res://scripts/station_ui.gd")
 const MarketUiScript := preload("res://scripts/market_ui.gd")
 const PlayerScript := preload("res://scripts/player.gd")
@@ -89,7 +90,7 @@ func _ready() -> void:
 	if offline > 0:
 		hud.toast("While you were away your stations made %d Coins" % offline)
 
-	var loc := GameState.location if GameState.location in ["sanctuary", "pond", "nexus"] else "sanctuary"
+	var loc := GameState.location if GameState.location in ["sanctuary", "pond", "nexus", "grotto"] else "sanctuary"
 	go_to(loc, "default", true)
 
 func go_to(loc: String, spawn: String, instant := false) -> void:
@@ -103,7 +104,7 @@ func go_to(loc: String, spawn: String, instant := false) -> void:
 	if world != null:
 		world.queue_free()
 		world = null
-	world = {"pond": PondScript, "nexus": NexusScript}.get(loc, SanctuaryScript).new()
+	world = {"pond": PondScript, "nexus": NexusScript, "grotto": GrottoScript}.get(loc, SanctuaryScript).new()
 	world.main = self
 	add_child(world)
 	move_child(world, 0)
@@ -129,6 +130,8 @@ func go_to(loc: String, spawn: String, instant := false) -> void:
 			hud.banner("Sunlit Park Pond", "Tier 1  ·  Basic fish  ·  rotates weekly")
 		"nexus":
 			hud.banner("The Social Nexus", "Portals to every pond  ·  Sell & Salvage")
+		"grotto":
+			hud.banner("Crystal Grotto", "Tier 2  ·  Basic & Exotic fish  ·  rotates biweekly")
 		_:
 			hud.banner("Your Sanctuary", "Your Quantum Synthesizer is humming.")
 	var tw2 := create_tween()
@@ -272,7 +275,7 @@ func toggle_log() -> void:
 		log_ui.close()
 		return
 	_open_modal(log_ui)
-	log_ui.open()
+	log_ui.open(world.pond_id() if world != null else "")
 
 func _on_log_closed() -> void:
 	if modal_open():

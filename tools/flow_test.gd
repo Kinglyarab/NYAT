@@ -99,12 +99,88 @@ func _ready() -> void:
 	var nx = main.world
 	_check(main.player.gpos.distance_to(nx.spawns["t1"]) < 0.5, "arrive in front of the Tier 1 portal")
 	_check(not GameState.tier_unlocked(2) or GameState.clog_total() >= 9, "Tier 2 stays locked below 9 log entries")
-	var saved_clog: Dictionary = GameState.clog.duplicate()
 	for id in GameState.ponds["sunlit_park_pond"]["fish"]:
 		GameState.clog[id] = 1
 	_check(GameState.tier_unlocked(2), "a full Tier 1 log unlocks Tier 2")
-	_check(not GameState.tier_unlocked(3), "Tier 3 stays locked (requirement TBD)")
-	GameState.clog = saved_clog
+	_check(not GameState.tier_unlocked(3), "Tier 3 stays locked below 18 entries")
+
+	# --- Tier 2: Crystal Grotto
+	main.player.place(nx.spawns["t2"])
+	main.player.face("NE")
+	await get_tree().process_frame
+	await _press()
+	await _sec(1.0)
+	_check(GameState.location == "grotto", "the Tier 2 portal opens the Crystal Grotto once unlocked")
+	var gw = main.world
+	var gp = main.player
+	gp.place(Vector2(9.45, 12.6))
+	await _hold(["move_right", "move_up"], 2.5)
+	_check(gw.on_pier(gp.gpos) and gp.gpos.y < 9.0, "walk out along the south walkway (at %s)" % gp.gpos)
+	gp.place(Vector2(16.4, 6.6))
+	await _hold(["move_left", "move_up"], 2.5)
+	_check(gw.on_pier(gp.gpos) and gp.gpos.x < 13.0, "walk out along the east walkway (at %s)" % gp.gpos)
+	gp.place(Vector2(9.45, 8.2))
+	gp.face("NE")
+	await get_tree().process_frame
+	_check(main._current_target() is Vector2, "can cast from the walkway")
+	await _press()
+	var g2 = main.fishing
+	while g2.state != g2.S.RHYTHM:
+		await get_tree().process_frame
+	_check(g2.holds_chance > 0.0 and g2.doubles_chance > 0.0, "the Grotto uses harder note patterns")
+	var saw_hold := false
+	var saw_pair := false
+	var let_go_tested := false
+	var bag0 := GameState.bag.size()
+	var guard := 0
+	while (not saw_hold or not saw_pair or not let_go_tested or g2.pulled < 3) and guard < 160:
+		guard += 1
+		if g2.state == g2.S.CARD:
+			await _sec(0.4)
+			await _press()
+			continue
+		if g2.state != g2.S.RHYTHM:
+			break
+		var n: Dictionary = g2.note(g2.next_note)
+		if n["kind"] == "hold":
+			saw_hold = true
+			if not let_go_tested and g2.pulled >= 1:
+				# press the head, then let go straight away
+				var k: int = g2.next_note
+				while g2.clock < n["t"] - 0.02:
+					await get_tree().process_frame
+				await _press()
+				await _sec(0.25)
+				_check(g2.judged.get(k, "") == "miss", "letting go of a hold note early is a miss")
+				let_go_tested = true
+				continue
+		if n["pair"]:
+			saw_pair = true
+		await _hit_next(g2)
+	_check(saw_hold and saw_pair, "charts include hold notes and double notes")
+	_check(g2.pulled >= 3 and GameState.bag.size() >= bag0 + 3, "full holds and doubles still pull fish (%d pulled)" % g2.pulled)
+	var t2_ids: Array = GameState.ponds["crystal_grotto"]["fish"]
+	var t2_hit := false
+	for id in GameState.bag:
+		if id in t2_ids:
+			t2_hit = true
+	_check(t2_hit, "Grotto catches come from the Tier 2 table")
+	g2.cancel()
+	await _sec(0.3)
+	main.toggle_log()
+	await _sec(0.2)
+	_check(main.log_ui.pond_id == "crystal_grotto", "the Collection Log opens on the pond you're at")
+	await _press("move_left")
+	_check(main.log_ui.pond_id == "sunlit_park_pond", "left switches log tabs")
+	await _press("cancel")
+	await _sec(0.2)
+	gp.place(gw.spawns["portal"])
+	gp.face("NE")
+	await get_tree().process_frame
+	await _press()
+	await _sec(1.0)
+	_check(GameState.location == "nexus", "the Grotto's portal returns to the Nexus")
+	nx = main.world
 
 	# --- Sell & Salvage
 	main.open_market()
@@ -192,7 +268,17 @@ func _hit_next(f) -> void:
 	var k: int = f.next_note
 	while f.state == f.S.RHYTHM and f.clock < f.note_time(k) - 0.02:
 		await get_tree().process_frame
-	if f.state == f.S.RHYTHM:
+	if f.state != f.S.RHYTHM:
+		return
+	var n: Dictionary = f.note(k)
+	if n["kind"] == "hold":
+		await get_tree().process_frame
+		Input.action_press("action")
+		while f.state == f.S.RHYTHM and f.clock < n["t"] + n["dur"] + 0.02:
+			await get_tree().process_frame
+		Input.action_release("action")
+		await get_tree().process_frame
+	else:
 		await _press()
 
 func _sec(s: float) -> void:

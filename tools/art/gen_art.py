@@ -1110,6 +1110,174 @@ def station_quantum():
         save(im, "station_quantum_%d" % f, (62, 126), footprint=[w, d], light=[tc[0], tc[1] - 18])
 
 
+
+# ------------------------------------------------------------------ Tier 2: Crystal Grotto
+
+def bg_cave():
+    w, h = 512, 512
+    y, x = np.mgrid[0:h, 0:w].astype(float)
+    a = blank(w, h)
+    a[:, :, :3] = mix(hexc("0c0a1a"), hexc("1a1230"), y / h)
+    n = np.sin(x * 0.03 + np.sin(y * 0.02) * 2) * np.sin(y * 0.025)
+    a[:, :, :3] = mix(a[:, :, :3], hexc("1f3048"), np.clip(n, 0, 1) * 0.4)
+    a[:, :, 3] = 255
+    r = np.random.default_rng(14)
+    for _ in range(120):
+        sx, sy = r.integers(0, w), r.integers(0, h)
+        c = [hexc("4fe8d8"), hexc("b48cff"), hexc("ff6ad5")][int(r.integers(0, 3))]
+        a[sy, sx, :3] = c * 0.7
+    save(to_img(a), "bg_cave")
+
+
+GROTTO = {"W": 18, "H": 15, "pond": [9.4, 6.6, 5.4, 3.7], "n": 2.6,
+          "piers": [[8.8, 7.9, 1.3, 4.3], [11.9, 5.95, 3.9, 1.3]]}
+
+
+def grotto_room():
+    W, H, WALL, PAD, BELOW = GROTTO["W"], GROTTO["H"], 130, 6, 24
+    cw, ch, ox, oy, sx, sy, gx, gy = room_grid(W, H, WALL, PAD, BELOW)
+    a = blank(cw, ch)
+    pcx, pcy, prx, pry = GROTTO["pond"]
+    n = GROTTO["n"]
+    pr = (np.abs((gx - pcx) / prx) ** n + np.abs((gy - pcy) / pry) ** n) ** (1 / n)
+    pd = (1 - pr) * pry
+    floor = (gx >= 0) & (gx < W) & (gy >= 0) & (gy < H)
+    water = floor & (pd > 0.3)
+    rim = floor & (pd > -0.3) & ~water
+    piers = np.zeros_like(floor)
+    for (x0, y0, w0, h0) in GROTTO["piers"]:
+        piers |= (gx >= x0) & (gx < x0 + w0) & (gy >= y0) & (gy < y0 + h0)
+    META["rooms"]["grotto"] = {"origin": [ox, oy], "size": [W, H], "pond": GROTTO["pond"], "n": n, "piers": GROTTO["piers"]}
+
+    # slate flagstones
+    fx, fy = gx * 1.6, gy * 1.6
+    si = np.floor(fx + (np.floor(fy) % 2) * 0.5)
+    sj = np.floor(fy)
+    base = mix(hexc("3a3a4e"), hexc("4a4a60"), h2(si, sj, 1.0))
+    gr = ((fx + (np.floor(fy) % 2) * 0.5 - si) < 0.06) | ((fy - sj) < 0.07)
+    col = np.where(gr[..., None], hexc("22222e"), base)
+    col = col + ((h2(np.floor(gx * 20), np.floor(gy * 20), 2.0) - 0.5) * 8)[..., None]
+    # glowing moss patches and crystal shards on the floor
+    moss = (np.sin(gx * 1.7) * np.sin(gy * 1.3 + 0.7) > 0.78) & (h2(np.floor(gx * 8), np.floor(gy * 8), 3.0) > 0.45)
+    col = np.where(moss[..., None], mix(hexc("2f6f6a"), hexc("4fb8a8"), h2(np.floor(gx * 8), np.floor(gy * 8), 4.0)), col)
+    shard = h2(np.floor(gx * 7), np.floor(gy * 7), 5.0) > 0.985
+    col = np.where(shard[..., None], hexc("8ff0f0"), col)
+    # wall contact shadow
+    col = col * (1 - np.clip(1 - np.minimum(gx, gy) / 1.6, 0, 1) * 0.4)[..., None]
+    # crystal rim around the water
+    rcol = mix(hexc("2a2a3a"), hexc("4a4a68"), h2(np.floor(gx * 12), np.floor(gy * 12), 6.0))
+    glint = h2(np.floor(gx * 10), np.floor(gy * 10), 7.0) > 0.9
+    rcol = np.where(glint[..., None], hexc("b48cff"), rcol)
+    col = np.where(rim[..., None], rcol, col)
+    # luminous water with caustics
+    depth = np.clip((pd - 0.3) / 2.4, 0, 1)
+    wcol = mix(hexc("3fd0d8"), hexc("1a3a6a"), depth)
+    ca = np.abs(np.sin(gx * 4.1 + np.sin(gy * 3.3) * 1.6) + np.sin(gy * 4.7 + np.sin(gx * 2.9) * 1.4))
+    wcol = mix(wcol, hexc("a8fff8"), np.clip(0.25 - ca, 0, 0.25) * 2.4)
+    wcol = np.where(((pd > 0.3) & (pd < 0.42))[..., None], hexc("b8fff8"), wcol)
+    col = np.where(water[..., None], wcol, col)
+    # stone walkways
+    pcol = mix(hexc("5a5a72"), hexc("6a6a84"), h2(np.floor(gx * 3), np.floor(gy * 3), 8.0))
+    pg = ((gx * 3 - np.floor(gx * 3)) < 0.06) | ((gy * 3 - np.floor(gy * 3)) < 0.06)
+    pcol = np.where(pg[..., None], hexc("2e2e40"), pcol)
+    col = np.where((piers & floor)[..., None], pcol, col)
+    a[floor, :3] = col[floor]
+    a[floor, 3] = 255
+    slab(a, floor, 18, lambda k: hexc("2a2838") * (1 - k / 40) if k > 2 else hexc("4a4a60"))
+
+    # rock walls with crystal veins
+    for side in ("L", "R"):
+        if side == "L":
+            along = -sx / 32
+            okx = (sx <= 0.5) & (along <= H)
+        else:
+            along = sx / 32
+            okx = (sx >= -0.5) & (along <= W)
+        v = np.abs(sx) / 2 - sy
+        m = okx & (v >= 0) & (v < WALL)
+        u = along * 35.8
+        strata = np.sin(v * 0.22 + np.sin(u * 0.05) * 2.5)
+        c = mix(hexc("2a2838"), hexc("3e3a52"), (strata * 0.5 + 0.5))
+        c = c + ((h2(np.floor(u / 3), np.floor(v / 3), 9.0) - 0.5) * 18)[..., None]
+        # irregular top edge so the cave doesn't look boxed in
+        top = WALL - 10 + np.sin(u * 0.09) * 6 + np.sin(u * 0.23) * 3
+        m = m & (v < top)
+        vein_line = np.abs(np.sin(u * 0.045 + v * 0.03) * 16 + 58 + np.sin(u * 0.17) * 5 - v) < 1.1
+        vein_mask = np.sin(u * 0.031 + 1.3) * np.sin(u * 0.013) > 0.25
+        vein = vein_line & vein_mask
+        c = np.where(vein[..., None], hexc("4fe8d8"), c)
+        # crystal clusters painted on the walls
+        for (pa, pv, cc) in ((3.0, 22, "4fe8d8"), (8.0, 40, "b48cff"), (12.8, 20, "ff6ad5"), (16.0, 34, "4fe8d8")):
+            if side == "L" and pa > H:
+                continue
+            for k in range(5):
+                cu = pa * 35.8 + (k - 2) * 9
+                ch_ = 22 + (k % 2) * 16 - abs(k - 2) * 4
+                cr = (np.abs(u - cu) < (6 - (v - pv) / ch_ * 6)) & (v >= pv) & (v < pv + ch_)
+                c = np.where(cr[..., None], hexc(cc), c)
+                hi = cr & (np.abs(u - cu + 1) < 1)
+                c = np.where(hi[..., None], hexc("ffffff"), c)
+        c = c * (1.0 if side == "R" else 0.8)
+        a[m, :3] = c[m]
+        a[m, 3] = 255
+    save(to_img(a), "room_grotto")
+    for f in range(3):
+        o = blank(cw, ch)
+        rr = np.random.default_rng(200 + f)
+        ys, xs = np.nonzero(water & (pd > 0.6))
+        idx = rr.choice(len(xs), size=min(120, len(xs)), replace=False)
+        for i in idx:
+            x0, y0 = xs[i], ys[i]
+            c = [(170, 255, 250), (220, 200, 255), (255, 210, 240)][int(rr.integers(0, 3))]
+            o[y0, x0:x0 + int(rr.integers(1, 4)), :3] = c
+            o[y0, x0:x0 + int(rr.integers(1, 4)), 3] = 220
+        save(to_img(o), "grotto_shimmer_%d" % f)
+
+
+def prop_crystal(v):
+    cols = [("4fe8d8", "2a9a9a", "c8fff8"), ("b48cff", "6a4ab0", "ece0ff"), ("ff6ad5", "a83a90", "ffd8f4")][v]
+    s = Spr(60, 80, 30, 72, 0.7, 0.7)
+    r = np.random.default_rng(60 + v)
+    shards = [(30, 0, 34, 7), (20, -6, 22, 5), (40, 5, 24, 5), (26, 8, 16, 4), (36, -3, 18, 4)]
+    s.ellipse(30, 70, 16, 5, rgba("2a2838"))
+    for (x, lean, hgt, hw) in shards:
+        base_y = 70
+        tip = (x + lean * 0.4, base_y - hgt * 1.6)
+        s.dr.polygon([(x - hw, base_y), (x + hw, base_y), (tip[0] + 1, tip[1]), (tip[0] - 1, tip[1])], fill=rgba(cols[0]))
+        s.dr.polygon([(x, base_y), (x + hw, base_y), (tip[0] + 1, tip[1])], fill=rgba(cols[1]))
+        s.dr.line([(x - hw + 2, base_y - 2), (tip[0] - 1, tip[1] + 3)], fill=rgba(cols[2]))
+    save(outline(s.img, rgba("1a1428")), "prop_crystal_%d" % v, (30, 72), footprint=[0.7, 0.7], light=[30, 40])
+
+
+def prop_mushrooms():
+    s = Spr(40, 34, 20, 28, 0.4, 0.4)
+    for (x, hgt, rr_, c) in ((12, 10, 6, "4fe8d8"), (22, 16, 8, "8ff0f0"), (30, 8, 5, "b48cff")):
+        s.rect(x - 1, 28 - hgt, 3, hgt, rgba("d8e0e8"))
+        s.ellipse(x, 28 - hgt, rr_, rr_ * 0.55, rgba(c))
+        s.ellipse(x - 2, 28 - hgt - 1, rr_ * 0.4, rr_ * 0.25, rgba("ffffff"))
+    save(outline(s.img, rgba("1a1428")), "prop_mushrooms", (20, 28), footprint=[0, 0], light=[20, 16])
+
+
+def prop_stalagmite():
+    s = Spr(36, 70, 18, 64, 0.5, 0.5)
+    s.dr.polygon([(4, 64), (32, 64), (20, 6), (16, 6)], fill=rgba("4a465e"))
+    s.dr.polygon([(18, 64), (32, 64), (20, 6)], fill=rgba("36324a"))
+    for y in range(14, 60, 9):
+        s.dr.line([(10 + (64 - y) * 0.0, y), (26, y + 2)], fill=rgba("5a5674"))
+    save(outline(s.img, rgba("1a1428")), "prop_stalagmite", (18, 64), footprint=[0.5, 0.5])
+
+
+def prop_crystal_lamp():
+    s = Spr(24, 92, 12, 86, 0.3, 0.3)
+    s.ellipse(12, 85, 6, 3, rgba("2a2838"))
+    s.rect(10, 22, 3, 63, rgba("3a3650"))
+    s.rect(10, 22, 1, 63, rgba("5a5674"))
+    s.dr.polygon([(12, 2), (18, 12), (12, 24), (6, 12)], fill=rgba("4fe8d8"))
+    s.dr.polygon([(12, 2), (18, 12), (12, 24)], fill=rgba("2a9a9a"))
+    s.dr.line([(9, 10), (12, 4)], fill=rgba("ffffff"))
+    save(outline(s.img, rgba("1a1428")), "prop_crystal_lamp", (12, 86), footprint=[0.3, 0.3], light=[12, 12])
+
+
 # ------------------------------------------------------------------ avatar
 
 SKIN, SKIN_SH = rgba("e3b08a"), rgba("c48c62")
@@ -1236,6 +1404,13 @@ def main():
     prop_fountain()
     prop_stall()
     station_quantum()
+    bg_cave()
+    grotto_room()
+    for v in range(3):
+        prop_crystal(v)
+    prop_mushrooms()
+    prop_stalagmite()
+    prop_crystal_lamp()
     chair_throne()
     chair_crescent()
     avatars()

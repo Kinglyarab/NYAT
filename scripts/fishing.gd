@@ -2,6 +2,9 @@ extends Node2D
 # Cosmic Fishing, rhythm style: cast -> short wait for a bite -> notes slide along a
 # bar at the bottom of the screen. Hit each note on the beat. Every 3 hits in a row
 # pulls one fish, and the beat keeps going so you keep pulling fish.
+# Notes come from a chart generated as the beat runs. Each pond sets how often
+# double notes (two taps half a beat apart) and hold notes (press and hold for a
+# beat) appear: data/fishing_drops.json -> ponds.<id>.rhythm. Tier 1 is all taps.
 # A miss only resets the count toward the next fish; nothing is ever lost.
 # A brand-new Collection Log entry pauses the beat and shows the full card;
 # everything else shows as a small preview box that fades (HUD).
@@ -35,6 +38,12 @@ var interval := 0.66
 var beat0 := 0.0              # clock time of note 0
 var judged := {}              # note index -> "perfect" | "good" | "miss"
 var next_note := 0            # first note not yet judged
+var notes: Array = []         # chart: [{t, kind: "tap"|"hold", dur, pair}]
+var _gen_beat := 0            # next beat the chart generator will fill
+var holding := -1             # index of the hold note being held, or -1
+var _hold_head := ""          # head judgement of the current hold
+var doubles_chance := 0.0
+var holds_chance := 0.0
 var progress := 0             # hits toward the next fish (0..2)
 var streak := 0
 var best_streak := 0
@@ -65,6 +74,9 @@ func start(p: Node2D, w: Node2D, target: Vector2) -> void:
 	_t = 0.0
 	pulled = 0
 	best_streak = 0
+	var rh: Dictionary = GameState.ponds.get(w.pond_id(), {}).get("rhythm", {})
+	doubles_chance = float(rh.get("doubles", 0.0))
+	holds_chance = float(rh.get("holds", 0.0))
 	Sfx.play("tick", 1.4)
 	ui.show_state()
 
@@ -86,13 +98,41 @@ func cancel(msg := "Reeled in") -> void:
 	queue_redraw()
 	finished.emit()
 
+func _ensure_notes(k: int) -> void:
+	while notes.size() <= k:
+		_gen_next()
+
+# Fills the chart one beat (or one pattern) at a time.
+func _gen_next() -> void:
+	var t := beat0 + _gen_beat * interval
+	var r := _rng.randf()
+	var last_special: bool = notes.size() > 0 and (notes.back()["kind"] == "hold" or notes.back()["pair"])
+	if _gen_beat >= 2 and not last_special and r < holds_chance:
+		notes.append({"t": t, "kind": "hold", "dur": interval, "pair": false})
+		_gen_beat += 2
+	elif _gen_beat >= 2 and not last_special and r < holds_chance + doubles_chance:
+		notes.append({"t": t, "kind": "tap", "dur": 0.0, "pair": true})
+		notes.append({"t": t + interval * 0.5, "kind": "tap", "dur": 0.0, "pair": true})
+		_gen_beat += 1
+	else:
+		notes.append({"t": t, "kind": "tap", "dur": 0.0, "pair": false})
+		_gen_beat += 1
+
 func note_time(k: int) -> float:
-	return beat0 + k * interval
+	_ensure_notes(k)
+	return notes[k]["t"]
+
+func note(k: int) -> Dictionary:
+	_ensure_notes(k)
+	return notes[k]
 
 func _begin_rhythm() -> void:
 	beat0 = clock + interval * COUNT_IN
 	judged = {}
+	notes = []
+	_gen_beat = 0
 	next_note = 0
+	holding = -1
 	progress = 0
 	misses_in_row = 0
 	_last_beat_sound = -int(COUNT_IN) - 1
@@ -108,6 +148,7 @@ func _process(delta: float) -> void:
 		l["t"] += delta
 	_leaps = _leaps.filter(func(l): return l["t"] < 0.6)
 	var pressed: bool = Input.is_action_just_pressed("action") or ui.consume_click()
+	var held: bool = Input.is_action_pressed("action") or ui.is_held()
 	if Input.is_action_just_pressed("cancel") and state != S.CARD:
 		cancel()
 		return
@@ -130,7 +171,7 @@ func _process(delta: float) -> void:
 				_begin_rhythm()
 				ui.show_state()
 		S.RHYTHM:
-			_update_rhythm(pressed)
+			_update_rhythm(pressed, held)
 		S.CARD:
 			bobber_pos = bobber_target
 			if pressed and _t > 0.35:
@@ -138,7 +179,7 @@ func _process(delta: float) -> void:
 				_begin_rhythm()
 	queue_redraw()
 
-func _update_rhythm(pressed: bool) -> void:
+func _update_rhythm(pressed: bool, held: bool) -> void:
 	# beat sounds (including the count-in) and bobber bounce
 	var beat_idx := int(floorf((clock - beat0) / interval + 0.0001))
 	if beat_idx > _last_beat_sound:
@@ -147,6 +188,24 @@ func _update_rhythm(pressed: bool) -> void:
 		InputMgr.vibrate(25)
 	var since := fposmod(clock - beat0, interval)
 	bobber_pos = bobber_target + Vector2(0, 3.0 * exp(-since * 10.0))
+	if holding >= 0:
+		bobber_pos += Vector2(sin(clock * 40.0) * 1.0, 2.0)
+	# a hold in progress: keep holding until its tail
+	if holding >= 0:
+		var hn := note(holding)
+		var tail: float = hn["t"] + hn["dur"]
+		if clock >= tail - 0.06:
+			var k := holding
+			holding = -1
+			_judge(k, _hold_head)
+			if state != S.RHYTHM:
+				return
+		elif not held and clock < tail - 0.12:
+			var k := holding
+			holding = -1
+			_judge(k, "miss", "Let go!")
+			if state != S.RHYTHM:
+				return
 	# notes that slid past the window
 	while clock > note_time(next_note) + WINDOW_GOOD:
 		if not judged.has(next_note):
@@ -160,7 +219,16 @@ func _update_rhythm(pressed: bool) -> void:
 	if absf(dt) <= WINDOW_GOOD:
 		var k := next_note
 		next_note += 1
-		_judge(k, "perfect" if absf(dt) <= WINDOW_PERFECT else "good")
+		var head := "perfect" if absf(dt) <= WINDOW_PERFECT else "good"
+		if note(k)["kind"] == "hold":
+			holding = k
+			_hold_head = head
+			judged[k] = "holding"
+			last_judgement = "Hold!"
+			judgement_t = 0.0
+			Sfx.play("hit", 0.8)
+		else:
+			_judge(k, head)
 	elif dt < 0 and -dt <= EARLY_GRACE:
 		var k := next_note
 		next_note += 1

@@ -8,49 +8,59 @@ var out := "/tmp/nyat_shots/"
 func _ready() -> void:
 	DirAccess.make_dir_recursive_absolute(out)
 	SaveSystem.wipe()
+	for id in GameState.ponds["sunlit_park_pond"]["fish"]:
+		GameState.clog[id] = 1
 	main = load("res://scenes/main.tscn").instantiate()
 	add_child(main)
-	await _wait(3.2)
-	var p = main.player
-	# station: earning, then jammed in Overdrive
-	var sid := "quantum_synthesizer"
-	GameState.tick_stations(150.0, true)
-	p.place(Vector2(8.2, 9.3))
-	p.face("NE")
 	await _wait(1.0)
-	await _shot("01_station_coins")
-	GameState.station_set_mode(sid, "overdrive")
-	GameState.tick_stations(200.0, true)
-	await _wait(1.2)
-	await _shot("02_station_jammed")
-	main.use_station(sid)
-	await _wait(0.3)
-	GameState.coins = 140
-	main.use_station(sid)
-	await _wait(0.5)
-	await _shot("03_station_panel")
-	main.station_ui.close()
-	# Nexus
-	main.go_to("nexus", "home")
-	await _wait(1.6)
-	p = main.player
-	p.place(Vector2(8.6, 6.8))
-	await _wait(1.2)
-	await _shot("04_nexus_portals")
-	p.place(Vector2(12.0, 13.4))
+	main.go_to("grotto", "portal")
+	await _wait(1.8)
+	var p = main.player
+	p.place(Vector2(6.5, 10.5))
 	p.face("NE")
-	await _wait(1.2)
-	await _shot("05_nexus_stall")
-	for id in ["pond_minnow", "pond_minnow", "bluegill", "golden_shiner", "spotted_bass", "lily_koi", "sunbeam_pike", "mystery_sunken_chest", "mud_carp"]:
-		GameState.bag.append(id)
-		GameState.clog[id] = 1
-	main.open_market()
-	await _wait(0.4)
-	await _shot("06_market")
-	main.market_ui.close()
-	main.go_to("nexus", "t1")
 	await _wait(1.6)
-	await _shot("07_nexus_t2_unlocked")
+	await _shot("01_grotto")
+	p.place(Vector2(9.45, 8.2))
+	p.face("NE")
+	await _wait(0.6)
+	await _shot("02_grotto_walkway")
+	main.touch.fishing_mode = true
+	main.fishing.start(p, main.world, p.front_point(2.2))
+	var f = main.fishing
+	f.holds_chance = 0.3
+	f.doubles_chance = 0.3
+	while f.state != f.S.RHYTHM:
+		await get_tree().process_frame
+	# wait until both a hold and a double are on the bar
+	var shot_bar := false
+	var guard := 0
+	while not shot_bar and guard < 600:
+		guard += 1
+		await get_tree().process_frame
+		var has_hold := false
+		var has_pair := false
+		for k in range(maxi(0, f.next_note - 1), f.next_note + 8):
+			var n: Dictionary = f.note(k)
+			if n["t"] - f.clock < 1.65 and n["t"] + n["dur"] - f.clock > -0.1:
+				has_hold = has_hold or n["kind"] == "hold"
+				has_pair = has_pair or n["pair"]
+		if has_hold and has_pair:
+			await _shot("03_rhythm_hold_double")
+			shot_bar = true
+	f.cancel("")
+	main.fishing_ui.show_catch("prismatic_arowana", true)
+	f.state = f.S.CARD
+	GameState.clog["prismatic_arowana"] = 1
+	await _wait(0.6)
+	await _shot("04_exotic_card")
+	main.fishing_ui.hide_card()
+	f.state = f.S.IDLE
+	p.frozen = false
+	for id in ["crystal_minnow", "glowfin_tetra", "prism_perch", "lantern_eel", "amethyst_angelfish", "geode_crab", "crystal_geode_chest", "mirror_koi", "aurora_betta"]:
+		GameState.clog[id] = 1
+	main.toggle_log()
+	await _wait(0.4)
+	await _shot("05_log_grotto")
 	get_tree().quit()
 
 func _wait(s: float) -> void:

@@ -10,6 +10,8 @@ const LEAD := 1.7            # seconds a note is visible before it reaches the h
 var fishing: Node   # fishing.gd
 var hud: Control
 var _click := false
+var _touches := {}      # touch index -> true while a finger is down (for hold notes)
+var _mouse_down := false
 var _card_id := ""
 var _card_t := 0.0
 var _card_on := false
@@ -30,6 +32,9 @@ func cancel_center() -> Vector2:
 	var b := bar_rect()
 	return Vector2(b.end.x - 10, b.position.y - 22)
 
+func is_held() -> bool:
+	return not _touches.is_empty() or _mouse_down
+
 func consume_click() -> bool:
 	var c := _click
 	_click = false
@@ -42,6 +47,9 @@ func preview(id: String) -> void:
 	hud.catch_preview(id)
 
 func show_state() -> void:
+	if fishing != null and fishing.state == fishing.S.CASTING:
+		_touches.clear()
+		_mouse_down = false
 	queue_redraw()
 
 func show_catch(id: String, _is_new: bool) -> void:
@@ -58,12 +66,20 @@ func _fishing_state() -> int:
 func _input(event: InputEvent) -> void:
 	if _fishing_state() == 0:
 		return
+	if event is InputEventScreenTouch and not event.pressed:
+		_touches.erase(event.index)
+		return
+	if event is InputEventMouseButton and not event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		_mouse_down = false
+		return
 	var pos := Vector2.INF
 	if event is InputEventScreenTouch and event.pressed:
 		pos = event.position
+		_touches[event.index] = true
 	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT \
 			and event.device != InputEvent.DEVICE_ID_EMULATION:
 		pos = event.position
+		_mouse_down = true
 	if pos == Vector2.INF:
 		return
 	if not _card_on and pos.distance_to(cancel_center()) <= 18.0:
@@ -122,28 +138,44 @@ func _draw_bar() -> void:
 	draw_circle(Vector2(hx, ty), zr + 3, Color(1, 0.85, 0.4, 0.15 + pulse * 0.25))
 	draw_arc(Vector2(hx, ty), zr, 0, TAU, 28, Color("ffd8a0"), 2.0)
 	# notes
-	var k: int = maxi(0, f.next_note - 2)
+	var k: int = maxi(0, f.next_note - 3)
 	while true:
-		var t: float = f.note_time(k) - clock
+		var n: Dictionary = f.note(k)
+		var t: float = n["t"] - clock
 		if t > LEAD:
 			break
 		var x := hx + t / LEAD * span
 		var res = f.judged.get(k, "")
-		if res == "":
+		var hold: bool = n["kind"] == "hold"
+		var tail_t: float = n["t"] + n["dur"] - clock
+		var tail_x := minf(hx + tail_t / LEAD * span, b.end.x - 10)
+		if hold and (res == "" or res == "holding"):
+			var hx0 := maxf(x, hx) if res == "holding" else x
+			if tail_x > hx0:
+				draw_rect(Rect2(hx0, ty - 5, tail_x - hx0, 10), Color(0, 0, 0, 0.45))
+				draw_rect(Rect2(hx0, ty - 4, tail_x - hx0, 8), Color("4fe8d8") if res == "holding" else Color("2fa8b8"))
+				draw_circle(Vector2(tail_x, ty), 5, Color("8ff0f0"))
+			if res == "":
+				draw_circle(Vector2(x, ty + 1), 10, Color(0, 0, 0, 0.5))
+				draw_circle(Vector2(x, ty), 9, Color("4fe8d8"))
+				draw_circle(Vector2(x - 2, ty - 2), 3, Color(1, 1, 1, 0.6))
+			else:
+				draw_arc(Vector2(hx, ty), 15.0 + sin(clock * 20.0) * 1.5, 0, TAU, 24, Color("8ff0f0"), 2.0)
+		elif res == "":
 			if t < -0.2:
 				k += 1
 				continue
-			var col := Color("ff6a5a")
-			var r := 8.0
+			var pair: bool = n["pair"]
+			var col := Color("ffb84a") if pair else Color("ff6a5a")
+			var r := 7.0 if pair else 8.0
 			draw_circle(Vector2(x, ty + 1), r + 1, Color(0, 0, 0, 0.5))
 			draw_circle(Vector2(x, ty), r, col)
 			draw_circle(Vector2(x - 2, ty - 2), 3, Color(1, 1, 1, 0.5))
-		elif res != "miss" and t > -0.3:
-			# a quick burst where the note was hit
+		elif res != "miss" and res != "holding" and t > -0.3:
 			var a := clampf(1.0 + t / 0.3, 0.0, 1.0)
 			draw_arc(Vector2(hx, ty), 14.0 + (1.0 - a) * 12.0, 0, TAU, 24, Color(0.5, 1, 0.6, a), 2.0)
 		k += 1
-		if k > f.next_note + 12:
+		if k > f.next_note + 14:
 			break
 	# progress pips toward the next fish
 	for i in f.NOTES_PER_FISH:
@@ -154,7 +186,7 @@ func _draw_bar() -> void:
 	# judgement + streak
 	if f.judgement_t < 0.5:
 		var a: float = 1.0 - f.judgement_t / 0.5
-		var jc: Color = Color("7dff8a") if f.last_judgement == "Perfect!" else (Color("ffe08a") if f.last_judgement == "Good" else Color("ff8a8a"))
+		var jc: Color = Color("7dff8a") if f.last_judgement == "Perfect!" else (Color("ffe08a") if f.last_judgement == "Good" else (Color("8ff0f0") if f.last_judgement == "Hold!" else Color("ff8a8a")))
 		jc.a = a
 		UiDraw.text(self, Vector2(hx, b.position.y - 26 - (1.0 - a) * 8.0), f.last_judgement, 13, jc, true)
 	if f.streak >= 3:
