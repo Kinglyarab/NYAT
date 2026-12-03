@@ -12,6 +12,9 @@ var crowns: int = 0
 var clog: Dictionary = {}       # fish_id -> times caught (the Collection Log)
 var bag: Array = []             # Tackle Bag: fresh catches not yet banked/sold
 var location: String = "sanctuary"
+var chairs_owned: Array = []
+var equipped_chair: String = "rickety_wooden_chair"
+var chair_db: Dictionary = {}
 var created_at: int = 0
 
 var fish_db: Dictionary = {}
@@ -43,9 +46,30 @@ func _load_data() -> void:
 	ponds = data.get("ponds", {})
 	tiers = data.get("tiers", {})
 	rarities = data.get("rarities", {})
+	var cf := FileAccess.open("res://data/chairs.json", FileAccess.READ)
+	if cf != null:
+		var cd = JSON.parse_string(cf.get_as_text())
+		if typeof(cd) == TYPE_DICTIONARY:
+			chair_db = cd.get("chairs", {})
+			chairs_owned = cd.get("starter_owned", []).duplicate()
 
 func fish(id: String) -> Dictionary:
 	return fish_db.get(id, {})
+
+func rarity_color_of(rarity: String) -> Color:
+	return Color(rarities.get(rarity, {}).get("color", "#ffffff"))
+
+func rarity_label_of(rarity: String) -> String:
+	return rarities.get(rarity, {}).get("label", rarity)
+
+func chair(id: String) -> Dictionary:
+	return chair_db.get(id, {})
+
+func equip_chair(id: String) -> void:
+	if id in chairs_owned:
+		equipped_chair = id
+		changed.emit()
+		SaveSystem.save_game()
 
 func rarity_color(id: String) -> Color:
 	var r: String = fish(id).get("rarity", "common")
@@ -59,7 +83,12 @@ func odds_text(id: String) -> String:
 	var f := fish(id)
 	if f.has("one_in"):
 		return "1 in %d" % int(f["one_in"])
-	return "Common"
+	return ""
+
+# "Rare · 1 in 120", or just "Common" when there are no listed odds
+func rarity_line(id: String) -> String:
+	var o := odds_text(id)
+	return rarity_label(id) if o == "" else "%s  ·  %s" % [rarity_label(id), o]
 
 # Rolls one catch. Rarest entries roll first ("1 in N" each); if none hit,
 # a common is picked by weight.

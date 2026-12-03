@@ -90,6 +90,46 @@
     61
    ]
   },
+  "chair_crescent_cloud": {
+   "anchor": [
+    40,
+    30
+   ],
+   "footprint": [
+    0.8,
+    0.8
+   ]
+  },
+  "chair_crescent_moon": {
+   "anchor": [
+    35,
+    50
+   ]
+  },
+  "chair_crescent_swing": {
+   "anchor": [
+    22,
+    0
+   ],
+   "seat": [
+    22,
+    62
+   ]
+  },
+  "chair_throne": {
+   "anchor": [
+    45,
+    118
+   ],
+   "footprint": [
+    0.85,
+    0.85
+   ],
+   "light": [
+    45,
+    20
+   ]
+  },
   "prop_bench": {
    "anchor": [
     50,

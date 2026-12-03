@@ -27,6 +27,11 @@ func _ready() -> void:
 func act_center() -> Vector2:
 	return get_viewport_rect().size + Vector2(-78, -78)
 
+func sit_center() -> Vector2:
+	return get_viewport_rect().size + Vector2(-150, -40)
+
+var sit_id := -1
+
 func _input(event: InputEvent) -> void:
 	if not enabled:
 		return
@@ -48,6 +53,9 @@ func _press(idx: int, pos: Vector2) -> void:
 	if act_id == -1 and pos.distance_to(act_center()) <= r:
 		act_id = idx
 		Input.action_press("action")
+	elif not fishing_mode and sit_id == -1 and pos.distance_to(sit_center()) <= 26.0:
+		sit_id = idx
+		Input.action_press("sit")
 	elif joy_id == -1 and pos.x < vs.x * 0.5 and pos.y > vs.y * 0.2:
 		joy_id = idx
 		joy_origin = pos
@@ -59,6 +67,9 @@ func _release(idx: int) -> void:
 	if idx == act_id:
 		act_id = -1
 		Input.action_release("action")
+	elif idx == sit_id:
+		sit_id = -1
+		Input.action_release("sit")
 	elif idx == joy_id:
 		joy_id = -1
 		_apply_joy()
@@ -92,6 +103,9 @@ func _reset() -> void:
 	if act_id != -1:
 		Input.action_release("action")
 	act_id = -1
+	if sit_id != -1:
+		Input.action_release("sit")
+	sit_id = -1
 	joy_id = -1
 	for a in ["move_left", "move_right", "move_up", "move_down"]:
 		Input.action_release(a)
@@ -122,6 +136,13 @@ func _draw() -> void:
 	draw_circle(c, ACT_R, Color("5a3a20") if not glow else Color("8a5a2a"))
 	draw_circle(c, ACT_R - 3, Color("d4a24c").darkened(0.25 if down else 0.0) if glow else Color("7a5a3a"))
 	draw_arc(c, ACT_R, 0, TAU, 40, Color("ffe0a0") if glow else Color(1, 1, 1, 0.4), 2.0)
+	var sc := sit_center()
+	draw_circle(sc + Vector2(0, 2), 20, Color(0, 0, 0, 0.35))
+	draw_circle(sc, 20, Color("3a2848") if sit_id == -1 else Color("5a4070"))
+	draw_arc(sc, 20, 0, TAU, 32, Color("b48cff"), 2.0)
+	var f2 := ThemeDB.fallback_font
+	var w2 := f2.get_string_size("SIT", HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x
+	draw_string(f2, sc + Vector2(-w2 / 2.0, 4), "SIT", HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color.WHITE)
 	var font := ThemeDB.fallback_font
 	var s := "ACTION"
 	var w := font.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x

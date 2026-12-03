@@ -743,6 +743,122 @@ def prop_rock():
     save(outline(s.img), "prop_rock", (20, 24), footprint=[0.5, 0.5])
 
 
+
+# ------------------------------------------------------------------ flex chairs
+# Sit-anywhere chairs. All face SE (sitter faces down-right); the game mirrors
+# them for SW. Anchor = front corner of the footprint, like props.
+
+def chair_throne():
+    w = d = 0.85
+    s = Spr(90, 130, 45, 118, w, d)
+    gold, gold_dk, red, red_dk = "e0b04a", "a8782a", "a3202f", "6e1420"
+    # dais
+    s.box(0, 0, w, d, 0, 5, "5a4a6a", top_k=0.2)
+    s.dr.line([s.P(0, d, 5), s.P(w, d, 5), s.P(w, 0, 5)], fill=rgba(gold), width=1)
+    # lion-paw legs
+    for (x, y) in ((0.12, 0.12), (w - 0.2, 0.12), (0.12, d - 0.2), (w - 0.2, d - 0.2)):
+        s.box(x, y, x + 0.08, y + 0.08, 5, 14, gold, edges=False)
+    # seat with skirt
+    s.box(0.06, 0.06, w - 0.04, d - 0.04, 14, 22, red)
+    s.dr.line([s.P(0.06, d - 0.04, 14), s.P(w - 0.04, d - 0.04, 14)], fill=rgba(gold), width=1)
+    s.dr.line([s.P(w - 0.04, d - 0.04, 14), s.P(w - 0.04, 0.06, 14)], fill=rgba(gold_dk), width=1)
+    # tall back (against gx = 0), gold frame with a velvet panel on its +gx face
+    s.box(0.0, 0.04, 0.16, d - 0.02, 22, 84, gold, right_k=-0.2)
+    s.poly([s.P(0.16, 0.14, 28), s.P(0.16, d - 0.12, 28), s.P(0.16, d - 0.12, 78), s.P(0.16, 0.14, 78)], shade(red, -0.05))
+    s.poly([s.P(0.16, 0.22, 34), s.P(0.16, d - 0.2, 34), s.P(0.16, d - 0.2, 72), s.P(0.16, 0.22, 72)], shade(red, 0.08))
+    # tufted buttons
+    for zz in (44, 56, 66):
+        for yy in (0.32, 0.5, 0.66):
+            x_, y_ = s.P(0.16, yy, zz)
+            s.rect(x_, y_, 1, 1, rgba(gold))
+    # crown crest on top of the back
+    cy0 = 84
+    base_l, base_r = 0.06, d - 0.06
+    pts = [s.P(0.08, base_l, cy0), s.P(0.08, base_l, cy0 + 14), s.P(0.08, 0.2, cy0 + 8),
+           s.P(0.08, 0.3, cy0 + 20), s.P(0.08, 0.4, cy0 + 9), s.P(0.08, d / 2, cy0 + 24),
+           s.P(0.08, d - 0.4, cy0 + 9), s.P(0.08, d - 0.3, cy0 + 20), s.P(0.08, d - 0.2, cy0 + 8),
+           s.P(0.08, base_r, cy0 + 14), s.P(0.08, base_r, cy0)]
+    s.poly(pts, rgba(gold))
+    s.dr.line(pts, fill=rgba("fff0a8"), width=1)
+    for (yy, zz, c) in ((0.3, 20, "4fa8f0"), (d / 2, 24, "ff3b5c"), (d - 0.3, 20, "4fa8f0")):
+        x_, y_ = s.P(0.08, yy, cy0 + zz)
+        s.ellipse(x_, y_, 2, 2, rgba(c))
+    x_, y_ = s.P(0.08, d / 2, cy0 + 6)
+    s.ellipse(x_, y_, 3, 2, rgba("ff3b5c"))
+    # armrests
+    for (y0, y1) in ((0.04, 0.16), (d - 0.14, d - 0.02)):
+        s.box(0.16, y0, w - 0.06, y1, 22, 34, gold)
+        s.box(0.16, y0, w - 0.06, y1, 34, 37, red)
+        x_, y_ = s.P(w - 0.06, (y0 + y1) / 2, 32)
+        s.ellipse(x_, y_, 3, 3, rgba(gold))
+    save(outline(s.img), "chair_throne", (45, 118), footprint=[w, d], light=[45, 20])
+
+
+def chair_crescent():
+    """Crescent Dream Swing: a sleepy crescent moon floats overhead, a rope swing hangs
+    from its tips, and a nebula cloud drifts underneath. Three layers so the game can
+    sway the swing and animate effects."""
+    # moon (pivot = point between the tips, where the ropes hang from)
+    m = Image.new("RGBA", (70, 64), (0, 0, 0, 0))
+    a = np.array(m).astype(float)
+    y, x = np.mgrid[0:64, 0:70].astype(float)
+    cx, cy, R = 35, 30, 24
+    outer = (x - cx) ** 2 + (y - cy) ** 2 < R * R
+    inner = (x - cx) ** 2 + (y - cy + 13) ** 2 < (R - 3) ** 2
+    moon = outer & ~inner
+    col = mix(hexc("fff6c8"), hexc("f2c24a"), np.clip((y - 10) / 44, 0, 1))
+    a[moon, :3] = col[moon]
+    a[moon, 3] = 255
+    rim = moon & ((x - cx) ** 2 + (y - cy) ** 2 > (R - 3) ** 2)
+    a[rim, :3] = hexc("e0a030")
+    halo = ~moon & ((x - cx) ** 2 + (y - cy) ** 2 < (R + 6) ** 2) & ~inner
+    a[halo, :3] = hexc("ffe9a0")
+    a[halo, 3] = np.maximum(a[halo, 3], 70)
+    im = Image.fromarray(a.astype(np.uint8))
+    dr = ImageDraw.Draw(im)
+    # sleepy face on the lower curve
+    dr.arc([28, 40, 34, 45], 0, 180, fill=rgba("8a5a20"))
+    dr.arc([38, 40, 44, 45], 0, 180, fill=rgba("8a5a20"))
+    dr.point([(30, 48), (42, 48)], fill=rgba("f2a07a"))
+    dr.point([(35, 50), (36, 50)], fill=rgba("8a5a20"))
+    # nightcap on one tip
+    dr.polygon([(9, 18), (20, 8), (4, 2)], fill=rgba("4a3a9a"))
+    dr.ellipse([1, 0, 6, 5], fill=rgba("ffffff"))
+    im = outline(im, rgba("3a2a1a"))
+    save(im, "chair_crescent_moon", (35, 50))   # anchor = where the ropes hang from
+    # swing: ropes from the pivot down to a plank seat (pivot at top centre)
+    L = 62
+    sw = Image.new("RGBA", (44, L + 14), (0, 0, 0, 0))
+    d2 = ImageDraw.Draw(sw)
+    d2.line([(8, 0), (6, L)], fill=rgba("d8c49a"), width=1)
+    d2.line([(36, 0), (38, L)], fill=rgba("d8c49a"), width=1)
+    for yy in range(4, L, 6):
+        d2.point([(8 - yy * 2 / L, yy), (36 + yy * 2 / L, yy)], fill=rgba("a8946a"))
+    d2.rectangle([2, L, 41, L + 4], fill=rgba("b48cff"))
+    d2.rectangle([2, L, 41, L], fill=rgba("e0d0ff"))
+    d2.rectangle([2, L + 4, 41, L + 5], fill=rgba("6a4aa8"))
+    for i in range(5):
+        d2.point([(6 + i * 8, L + 2)], fill=rgba("fff6c8"))
+    sw = outline(sw)
+    save(sw, "chair_crescent_swing", (22, 0), seat=[22, L])
+    # nebula cloud at the floor
+    c = Image.new("RGBA", (80, 34), (0, 0, 0, 0))
+    d3 = ImageDraw.Draw(c)
+    puffs = [(20, 20, 14, 9), (40, 16, 18, 11), (60, 20, 14, 9), (32, 24, 14, 7), (50, 24, 14, 7)]
+    for (px, py, rx, ry) in puffs:
+        d3.ellipse([px - rx, py - ry, px + rx, py + ry], fill=rgba("7a5ac8"))
+    for (px, py, rx, ry) in puffs:
+        d3.ellipse([px - rx + 2, py - ry, px + rx - 3, py + ry - 4], fill=rgba("b48cff"))
+    for (px, py, rx, ry) in puffs[:3]:
+        d3.ellipse([px - rx * 0.5, py - ry + 1, px + rx * 0.2, py - ry * 0.2], fill=rgba("ffd0f6"))
+    r = np.random.default_rng(12)
+    for _ in range(8):
+        px, py = int(r.integers(10, 70)), int(r.integers(8, 28))
+        d3.point([(px, py)], fill=rgba("ffffff"))
+    c = outline(c, rgba("2a1a4a"))
+    save(c, "chair_crescent_cloud", (40, 30), footprint=[0.8, 0.8])
+
+
 # ------------------------------------------------------------------ avatar
 
 SKIN, SKIN_SH = rgba("e3b08a"), rgba("c48c62")
@@ -863,6 +979,8 @@ def main():
     prop_lamp_post()
     prop_reeds()
     prop_rock()
+    chair_throne()
+    chair_crescent()
     avatars()
     with open(os.path.join(OUT, "meta.json"), "w") as f:
         json.dump(META, f, indent=1, sort_keys=True)

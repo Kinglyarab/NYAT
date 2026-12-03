@@ -13,6 +13,9 @@ var _banner := ""
 var _banner_sub := ""
 var _banner_t := 99.0
 var log_btn: Button
+var chairs_btn: Button
+signal chairs_pressed
+var _previews: Array = []        # [{id, t}] small fading catch boxes (top-left)
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -41,6 +44,12 @@ func _ready() -> void:
 	log_btn.offset_bottom = 64
 	log_btn.pressed.connect(func(): log_pressed.emit())
 	add_child(log_btn)
+	chairs_btn = log_btn.duplicate(0) as Button
+	chairs_btn.text = "Chairs"
+	chairs_btn.offset_top = 70
+	chairs_btn.offset_bottom = 94
+	chairs_btn.pressed.connect(func(): chairs_pressed.emit())
+	add_child(chairs_btn)
 
 func set_prompt(p: String) -> void:
 	if p != prompt:
@@ -56,6 +65,11 @@ func toast(msg: String) -> void:
 	if _toasts.size() > 3:
 		_toasts.pop_front()
 
+func catch_preview(id: String) -> void:
+	_previews.append({"id": id, "t": 0.0})
+	if _previews.size() > 4:
+		_previews.pop_front()
+
 func banner(title: String, sub: String) -> void:
 	_banner = title
 	_banner_sub = sub
@@ -66,7 +80,15 @@ func _process(delta: float) -> void:
 	for t in _toasts:
 		t["t"] += delta
 	_toasts = _toasts.filter(func(t): return t["t"] < 2.4)
+	for p in _previews:
+		p["t"] += delta
+	_previews = _previews.filter(func(p): return p["t"] < 3.0)
 	queue_redraw()
+
+func modulate_preview(r: Rect2, col: Color, a: float) -> void:
+	draw_rect(r.grow(2), Color(UiDraw.INK.r, UiDraw.INK.g, UiDraw.INK.b, a))
+	draw_rect(r, Color(UiDraw.BG.r, UiDraw.BG.g, UiDraw.BG.b, 0.92 * a))
+	draw_rect(r, Color(col.r, col.g, col.b, a), false, 1.0)
 
 func _draw() -> void:
 	# currencies (top-right)
@@ -83,6 +105,24 @@ func _draw() -> void:
 	var ll := InputMgr.log_label()
 	if ll != "":
 		UiDraw.text(self, Vector2(vs.x - 124, 57), ll, 9, Color(1, 1, 1, 0.6), true)
+	var cl := InputMgr.chairs_label()
+	if cl != "":
+		UiDraw.text(self, Vector2(vs.x - 124, 87), cl, 9, Color(1, 1, 1, 0.6), true)
+	# catch previews (top-left), newest at the top
+	var py := 10.0
+	for i in range(_previews.size() - 1, -1, -1):
+		var p: Dictionary = _previews[i]
+		var id: String = p["id"]
+		var a := clampf(minf(p["t"] / 0.15, (3.0 - p["t"]) / 0.6), 0.0, 1.0)
+		var slide := (1.0 - clampf(p["t"] / 0.15, 0.0, 1.0)) * -20.0
+		var box := Rect2(10 + slide, py, 150, 34)
+		var col := GameState.rarity_color(id)
+		modulate_preview(box, col, a)
+		var icon := PixelArt.fish_icon(id)
+		draw_texture(icon, box.position + Vector2(6, 17 - icon.get_height() / 2.0), Color(1, 1, 1, a))
+		UiDraw.text(self, box.position + Vector2(44, 15), GameState.fish(id).get("name", "?"), 11, Color(col.r, col.g, col.b, a))
+		UiDraw.text(self, box.position + Vector2(44, 28), GameState.rarity_line(id), 9, Color(1, 1, 1, 0.7 * a))
+		py += 40
 	# prompt
 	if prompt != "":
 		var font := ThemeDB.fallback_font

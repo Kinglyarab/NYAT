@@ -33,13 +33,22 @@ func in_area(g: Vector2) -> bool:
 	var r := pow(pow(absf((g.x - cx) / (size.x / 2.0 - 0.4)), 4.0) + pow(absf((g.y - cy) / (size.y / 2.0 - 0.4)), 4.0), 0.25)
 	return r < 1.0 - wob * 0.03 - 0.05
 
+# Standing on a pier: keep clear of its long edges but allow walking on and off
+# at the shore end. The water end is blocked because the next step is water.
+func on_pier_deck(g: Vector2) -> bool:
+	for p in piers:
+		var r := p as Rect2
+		var m := 0.18
+		var deck := Rect2(r.position + Vector2(m, 0), r.size - Vector2(m * 2, 0)) if r.size.y > r.size.x \
+			else Rect2(r.position + Vector2(0, m), r.size - Vector2(0, m * 2))
+		if deck.has_point(g):
+			return true
+	return false
+
 func walkable(g: Vector2) -> bool:
+	if on_pier_deck(g):
+		return true
 	if on_pier(g):
-		# stay on the planks
-		for p in piers:
-			var pr := (p as Rect2).grow(-0.18)
-			if pr.has_point(g):
-				return true
 		return false
 	return super.walkable(g)
 

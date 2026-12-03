@@ -15,6 +15,7 @@ SaveSystem="*res://scripts/save_system.gd"
 InputMgr="*res://scripts/input_manager.gd"
 PixelArt="*res://scripts/pixel_art.gd"
 Art="*res://scripts/art.gd"
+Sfx="*res://scripts/sfx.gd"
 
 [display]
 

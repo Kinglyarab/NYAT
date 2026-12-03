@@ -17,6 +17,8 @@ func save_game() -> void:
 		"clog": GameState.clog,
 		"bag": GameState.bag,
 		"location": GameState.location,
+		"chairs_owned": GameState.chairs_owned,
+		"equipped_chair": GameState.equipped_chair,
 	}
 	var f := FileAccess.open(PATH, FileAccess.WRITE)
 	if f == null:
@@ -49,6 +51,12 @@ func load_game() -> bool:
 		if GameState.fish_db.has(id):
 			bag.append(id)
 	GameState.bag = bag
+	for c in data.get("chairs_owned", []):
+		if GameState.chair_db.has(c) and not (c in GameState.chairs_owned):
+			GameState.chairs_owned.append(c)
+	var eq := str(data.get("equipped_chair", GameState.equipped_chair))
+	if eq in GameState.chairs_owned:
+		GameState.equipped_chair = eq
 	loaded = true
 	GameState.changed.emit()
 	return true

@@ -1,0 +1,9 @@
+{
+  "_notes": "Flex chairs: press X (controller X, touch SIT) to sit anywhere in the equipped chair. seat_raise lifts the avatar (px) to sit on the seat. kind 'static' = one sprite; 'crescent' = animated swing with effects (flex_chair.gd).",
+  "chairs": {
+    "rickety_wooden_chair": { "name": "Rickety Wooden Chair", "rarity": "common", "kind": "static", "art": "prop_chair", "seat_raise": 9, "blurb": "The free starter chair. Creaks, but it's yours." },
+    "royal_crown_throne": { "name": "Royal Crown Throne", "rarity": "rare", "kind": "static", "art": "chair_throne", "seat_raise": 15, "blurb": "Velvet, gold and a crown that sits higher than yours." },
+    "crescent_dream_swing": { "name": "Crescent Dream Swing", "rarity": "ultra_rare", "kind": "crescent", "seat_raise": 14, "blurb": "A sleepy moon rocks you on a starlight swing over a little nebula." }
+  },
+  "starter_owned": ["rickety_wooden_chair", "royal_crown_throne", "crescent_dream_swing"]
+}

@@ -17,6 +17,9 @@ var gpos := Vector2.ZERO
 var facing := "SE"
 var frozen := false
 var sitting := false
+var seat_kind := ""        # "furniture" or "flex"
+var seat_raise := 5.0
+signal stood_up
 var _vel := Vector2.ZERO    # screen-space velocity
 var _anim_t := 0.0
 var _frame := 0
@@ -104,14 +107,16 @@ func _update_sprite() -> void:
 	if sprite.flip_h:
 		sprite.offset.x = -(sprite.texture.get_width() - a.x)
 	if sitting:
-		sprite.offset.y -= 5
+		sprite.offset.y -= seat_raise
 
 func face(dir: String) -> void:
 	facing = dir
 	_update_sprite()
 
-func sit_on(g: Vector2, dir := "SE") -> void:
+func sit_on(g: Vector2, dir := "SE", raise := 5.0, kind := "furniture") -> void:
 	sitting = true
+	seat_kind = kind
+	seat_raise = raise
 	_vel = Vector2.ZERO
 	place(g)
 	facing = dir
@@ -120,6 +125,13 @@ func sit_on(g: Vector2, dir := "SE") -> void:
 
 func stand_up() -> void:
 	sitting = false
+	sprite.position = Vector2.ZERO
+	var kind := seat_kind
+	seat_kind = ""
+	if kind == "flex":
+		_update_sprite()
+		stood_up.emit()
+		return
 	# step off the seat toward where the seat faces
 	var step := gpos + facing_vec() * 0.6
 	if world.walkable(step):
@@ -130,6 +142,7 @@ func stand_up() -> void:
 				place(gpos + d * 0.6)
 				break
 	_update_sprite()
+	stood_up.emit()
 
 # Grid point in front of the avatar, used for interactions and casting.
 func front_point(dist: float = 0.7) -> Vector2:

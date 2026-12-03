@@ -1,28 +1,34 @@
 extends Control
-# The big pulsing fishing button and the catch card.
-# Same spot as the touch ACTION button so the thumb never moves. Keyboard/controller
-# players see it too, as the visual beat indicator.
+# Rhythm fishing UI: the note bar along the bottom of the screen and the full catch
+# card (shown only for brand-new Collection Log entries).
+# Touch: tap anywhere to hit a note (except the X). Keyboard: Space. Controller: A.
 
 const UiDraw := preload("res://scripts/ui_draw.gd")
+
+const LEAD := 1.7            # seconds a note is visible before it reaches the hit zone
 
 var fishing: Node   # fishing.gd
 var hud: Control
 var _click := false
 var _card_id := ""
-var _card_new := false
 var _card_t := 0.0
-
-const BTN_R := 46.0
+var _card_on := false
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
-func btn_center() -> Vector2:
-	return get_viewport_rect().size + Vector2(-78, -78)
+func bar_rect() -> Rect2:
+	var vs := get_viewport_rect().size
+	var w := minf(vs.x - 32, 460)
+	return Rect2(vs.x / 2.0 - w / 2.0, vs.y - 52, w, 36)
+
+func hit_x() -> float:
+	return bar_rect().position.x + 40
 
 func cancel_center() -> Vector2:
-	return btn_center() + Vector2(-82, 22)
+	var b := bar_rect()
+	return Vector2(b.end.x - 10, b.position.y - 22)
 
 func consume_click() -> bool:
 	var c := _click
@@ -32,44 +38,41 @@ func consume_click() -> bool:
 func toast(msg: String) -> void:
 	hud.toast(msg)
 
+func preview(id: String) -> void:
+	hud.catch_preview(id)
+
 func show_state() -> void:
 	queue_redraw()
 
-func show_catch(id: String, is_new: bool) -> void:
+func show_catch(id: String, _is_new: bool) -> void:
 	_card_id = id
-	_card_new = is_new
 	_card_t = 0.0
+	_card_on = true
+
+func hide_card() -> void:
+	_card_on = false
 
 func _fishing_state() -> int:
 	return fishing.state if fishing != null else 0
 
 func _input(event: InputEvent) -> void:
-	var st := _fishing_state()
-	if st == 0:
+	if _fishing_state() == 0:
 		return
 	var pos := Vector2.INF
 	if event is InputEventScreenTouch and event.pressed:
 		pos = event.position
-		if st == fishing.S.CAUGHT:
-			_click = true
-			return
-		if pos.distance_to(cancel_center()) <= 22.0:
-			fishing.cancel()
-			get_viewport().set_input_as_handled()
-		return
-	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
-		if event.device == InputEvent.DEVICE_ID_EMULATION:
-			return
+	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT \
+			and event.device != InputEvent.DEVICE_ID_EMULATION:
 		pos = event.position
-		if st == fishing.S.CAUGHT:
-			_click = true
-		elif pos.distance_to(btn_center()) <= BTN_R + 8:
-			_click = true
-		elif pos.distance_to(cancel_center()) <= 20.0:
-			fishing.cancel()
+	if pos == Vector2.INF:
+		return
+	if not _card_on and pos.distance_to(cancel_center()) <= 18.0:
+		fishing.cancel()
+	else:
+		_click = true
 
 func _process(delta: float) -> void:
-	if _fishing_state() != 0:
+	if _fishing_state() != 0 or _card_on:
 		_card_t += delta
 		queue_redraw()
 	elif visible:
@@ -79,89 +82,106 @@ func _draw() -> void:
 	var st := _fishing_state()
 	if st == 0:
 		return
-	var font := ThemeDB.fallback_font
-	if st == fishing.S.CAUGHT:
-		_draw_card(font)
+	if st == fishing.S.CASTING or st == fishing.S.WAITING:
+		var b := bar_rect()
+		UiDraw.panel(self, b)
+		var dots := ".".repeat(1 + int(fishing.clock * 3.0) % 3)
+		UiDraw.text(self, b.get_center() + Vector2(0, 5), "Waiting for a bite" + dots, 12, Color(1, 1, 1, 0.85), true)
+		_draw_cancel()
 		return
-	var c := btn_center()
-	var t: float = fishing.clock
-	if fishing.miss_flash > 0.0:
-		c.x += sin(t * 60.0) * 3.0
-	var label := InputMgr.action_label()
-	if label == "":
-		label = "TAP"
-	match st:
-		fishing.S.CASTING, fishing.S.WAITING:
-			var r := BTN_R + sin(t * 2.5) * 1.5
-			draw_circle(c + Vector2(0, 3), r, Color(0, 0, 0, 0.35))
-			draw_circle(c, r, Color("2c3550"))
-			draw_circle(c, r - 4, Color("3e4c72"))
-			draw_arc(c, r, 0, TAU, 48, Color("8fa3d0"), 2.0)
-			_text(font, c + Vector2(0, 5), "WAIT", 16, Color("c8d4f0"))
-			_text(font, c + Vector2(0, -BTN_R - 14), "Watch the bobber...", 11, Color(1, 1, 1, 0.9))
-		fishing.S.HOOKED:
-			var prog: float = fishing.beat_progress()
-			var ring_r := BTN_R + 4 + (1.0 - prog) * 46.0
-			draw_arc(c, ring_r, 0, TAU, 56, Color(1, 0.95, 0.8, 0.35 + prog * 0.6), 3.0)
-			var base := Color("b8322a")
-			if fishing.beat_flash > 0.0:
-				base = Color("ff5a44")
-			draw_circle(c + Vector2(0, 3), BTN_R, Color(0, 0, 0, 0.35))
-			draw_circle(c, BTN_R, base.darkened(0.25))
-			draw_circle(c, BTN_R - 4, base)
-			draw_circle(c + Vector2(-10, -12), 10, Color(1, 1, 1, 0.12))
-			var border := Color("ffd8a0")
-			if fishing.hit_flash > 0.0:
-				border = Color("7dff8a")
-			elif fishing.miss_flash > 0.0:
-				border = Color("ffffff")
-			draw_arc(c, BTN_R, 0, TAU, 56, border, 3.0)
-			_text(font, c + Vector2(0, 6), label, 18 if label.length() <= 3 else 14, Color.WHITE)
-			for i in 3:
-				var pc := c + Vector2((i - 1) * 22, -BTN_R - 16)
-				draw_circle(pc, 7, Color("1e1520"))
-				draw_circle(pc, 5, Color("ffd84a") if i < fishing.hits else Color("4a3a50"))
-			_text(font, c + Vector2(0, -BTN_R - 32), "Tap on the beat  (%s)" % fishing.tempo_name, 11, Color(1, 1, 1, 0.95))
-	# cancel
+	if st == fishing.S.RHYTHM:
+		_draw_bar()
+		_draw_cancel()
+	if _card_on:
+		_draw_card()
+
+func _draw_cancel() -> void:
 	var cc := cancel_center()
-	draw_circle(cc, 15, Color(0, 0, 0, 0.45))
-	draw_arc(cc, 15, 0, TAU, 24, Color(1, 1, 1, 0.6), 1.5)
-	_text(font, cc + Vector2(0, 5), "X", 13, Color(1, 1, 1, 0.85))
+	draw_circle(cc, 13, Color(0, 0, 0, 0.5))
+	draw_arc(cc, 13, 0, TAU, 24, Color(1, 1, 1, 0.6), 1.5)
+	UiDraw.text(self, cc + Vector2(0, 5), "X", 12, Color(1, 1, 1, 0.85), true)
 	var cl := InputMgr.cancel_label()
 	if cl != "":
-		_text(font, cc + Vector2(0, 28), cl, 9, Color(1, 1, 1, 0.7))
+		UiDraw.text(self, cc + Vector2(-24, 5), cl, 9, Color(1, 1, 1, 0.6), true)
 
-func _draw_card(font: Font) -> void:
+func _draw_bar() -> void:
+	var b := bar_rect()
+	var f = fishing
+	var clock: float = f.clock
+	var since := fposmod(clock - f.beat0, f.interval)
+	var pulse := exp(-since * 9.0)
+	UiDraw.panel(self, b)
+	# track
+	var ty := b.get_center().y
+	draw_rect(Rect2(b.position.x + 8, ty - 1, b.size.x - 16, 2), Color(1, 1, 1, 0.12))
+	# beat lines drifting with the notes
+	var hx := hit_x()
+	var span := b.end.x - 10 - hx
+	# hit zone
+	var zr := 13.0 + pulse * 3.0
+	draw_circle(Vector2(hx, ty), zr + 3, Color(1, 0.85, 0.4, 0.15 + pulse * 0.25))
+	draw_arc(Vector2(hx, ty), zr, 0, TAU, 28, Color("ffd8a0"), 2.0)
+	# notes
+	var k: int = maxi(0, f.next_note - 2)
+	while true:
+		var t: float = f.note_time(k) - clock
+		if t > LEAD:
+			break
+		var x := hx + t / LEAD * span
+		var res = f.judged.get(k, "")
+		if res == "":
+			if t < -0.2:
+				k += 1
+				continue
+			var col := Color("ff6a5a")
+			var r := 8.0
+			draw_circle(Vector2(x, ty + 1), r + 1, Color(0, 0, 0, 0.5))
+			draw_circle(Vector2(x, ty), r, col)
+			draw_circle(Vector2(x - 2, ty - 2), 3, Color(1, 1, 1, 0.5))
+		elif res != "miss" and t > -0.3:
+			# a quick burst where the note was hit
+			var a := clampf(1.0 + t / 0.3, 0.0, 1.0)
+			draw_arc(Vector2(hx, ty), 14.0 + (1.0 - a) * 12.0, 0, TAU, 24, Color(0.5, 1, 0.6, a), 2.0)
+		k += 1
+		if k > f.next_note + 12:
+			break
+	# progress pips toward the next fish
+	for i in f.NOTES_PER_FISH:
+		var pc := Vector2(b.position.x + 22 + i * 16, b.position.y - 10)
+		draw_circle(pc, 6, UiDraw.INK)
+		draw_circle(pc, 4.5, Color("ffd84a") if i < f.progress else Color("4a3a50"))
+	UiDraw.text(self, Vector2(b.position.x + 22 + 3 * 16, b.position.y - 6), "next fish", 9, Color(1, 1, 1, 0.6))
+	# judgement + streak
+	if f.judgement_t < 0.5:
+		var a: float = 1.0 - f.judgement_t / 0.5
+		var jc: Color = Color("7dff8a") if f.last_judgement == "Perfect!" else (Color("ffe08a") if f.last_judgement == "Good" else Color("ff8a8a"))
+		jc.a = a
+		UiDraw.text(self, Vector2(hx, b.position.y - 26 - (1.0 - a) * 8.0), f.last_judgement, 13, jc, true)
+	if f.streak >= 3:
+		UiDraw.text(self, Vector2(b.get_center().x, b.position.y - 6), "Streak x%d" % f.streak, 11, Color("f5d77a"), true)
+	UiDraw.text(self, Vector2(b.end.x - 100, b.position.y - 6), "%s · %d caught" % [f.tempo_name, f.pulled], 9, Color(1, 1, 1, 0.6), true)
+
+func _draw_card() -> void:
 	var vs := get_viewport_rect().size
 	draw_rect(Rect2(Vector2.ZERO, vs), Color(0, 0, 0, 0.35))
 	var k := clampf(_card_t / 0.18, 0.0, 1.0)
 	var sz := Vector2(240, 150) * (0.85 + 0.15 * k)
 	var r := Rect2(vs / 2.0 - sz / 2.0, sz)
 	var col := GameState.rarity_color(_card_id)
-	var rar: String = GameState.fish(_card_id).get("rarity", "common")
-	if rar != "common":
-		for i in 12:
-			var a := _card_t * 0.6 + i * TAU / 12.0
-			var p1 := vs / 2.0 + Vector2(cos(a), sin(a)) * 60.0
-			var p2 := vs / 2.0 + Vector2(cos(a), sin(a)) * 170.0
-			draw_line(p1, p2, Color(col.r, col.g, col.b, 0.18), 10.0)
+	for i in 12:
+		var a := _card_t * 0.6 + i * TAU / 12.0
+		var p1 := vs / 2.0 + Vector2(cos(a), sin(a)) * 60.0
+		var p2 := vs / 2.0 + Vector2(cos(a), sin(a)) * 170.0
+		draw_line(p1, p2, Color(col.r, col.g, col.b, 0.18), 10.0)
 	UiDraw.panel(self, r, col)
 	var icon := PixelArt.fish_icon(_card_id)
 	var isz := Vector2(icon.get_width(), icon.get_height()) * 3.0
 	draw_texture_rect(icon, Rect2(Vector2(vs.x / 2.0 - isz.x / 2.0, r.position.y + 14), isz), false)
 	var y := r.position.y + 14 + isz.y + 18
-	_text(font, Vector2(vs.x / 2.0, y), GameState.fish(_card_id).get("name", "?"), 16, col)
-	_text(font, Vector2(vs.x / 2.0, y + 16), "%s  ·  %s" % [GameState.rarity_label(_card_id), GameState.odds_text(_card_id)], 11, Color(1, 1, 1, 0.85))
-	if _card_new:
-		var pulse := 0.75 + 0.25 * sin(_card_t * 6.0)
-		_text(font, Vector2(vs.x / 2.0, y + 32), "NEW COLLECTION LOG ENTRY!", 11, Color(1.0, 0.85, 0.3, pulse))
-	else:
-		_text(font, Vector2(vs.x / 2.0, y + 32), "Caught x%d" % int(GameState.clog.get(_card_id, 0)), 11, Color(1, 1, 1, 0.7))
-	var cont := "Tap to continue" if InputMgr.is_touch() else "%s to continue" % InputMgr.action_label()
-	if _card_t > 0.3:
-		_text(font, Vector2(vs.x / 2.0, r.end.y + 16), cont, 10, Color(1, 1, 1, 0.75))
-
-func _text(font: Font, center_baseline: Vector2, s: String, size: int, col: Color) -> void:
-	var w := font.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
-	draw_string(font, center_baseline + Vector2(-w / 2.0 + 1, 1), s, HORIZONTAL_ALIGNMENT_LEFT, -1, size, Color(0, 0, 0, 0.6 * col.a))
-	draw_string(font, center_baseline - Vector2(w / 2.0, 0), s, HORIZONTAL_ALIGNMENT_LEFT, -1, size, col)
+	UiDraw.text(self, Vector2(vs.x / 2.0, y), GameState.fish(_card_id).get("name", "?"), 16, col, true)
+	UiDraw.text(self, Vector2(vs.x / 2.0, y + 16), GameState.rarity_line(_card_id), 11, Color(1, 1, 1, 0.85), true)
+	var pulse := 0.75 + 0.25 * sin(_card_t * 6.0)
+	UiDraw.text(self, Vector2(vs.x / 2.0, y + 32), "NEW COLLECTION LOG ENTRY!", 11, Color(1.0, 0.85, 0.3, pulse), true)
+	var cont := "Tap to keep fishing" if InputMgr.is_touch() else "%s to keep fishing" % InputMgr.action_label()
+	if _card_t > 0.35:
+		UiDraw.text(self, Vector2(vs.x / 2.0, r.end.y + 16), cont, 10, Color(1, 1, 1, 0.75), true)

@@ -10,6 +10,8 @@ const HudScript := preload("res://scripts/hud.gd")
 const TouchScript := preload("res://scripts/touch_controls.gd")
 const FishingUiScript := preload("res://scripts/fishing_ui.gd")
 const LogScript := preload("res://scripts/collection_log_ui.gd")
+const ChairMenuScript := preload("res://scripts/chair_menu_ui.gd")
+const FlexChairScript := preload("res://scripts/flex_chair.gd")
 
 var world: Node2D
 var player: Node2D
@@ -20,6 +22,8 @@ var hud: Control
 var touch: Control
 var fishing_ui: Control
 var log_ui: Control
+var chair_ui: Control
+var flex_chair: Node2D
 var fade: ColorRect
 var busy := false
 var _cam_pos := Vector2.ZERO
@@ -52,6 +56,8 @@ func _ready() -> void:
 	ui.add_child(fishing_ui)
 	log_ui = LogScript.new()
 	ui.add_child(log_ui)
+	chair_ui = ChairMenuScript.new()
+	ui.add_child(chair_ui)
 	fade = ColorRect.new()
 	fade.color = Color(0.05, 0.03, 0.08, 1)
 	fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -60,6 +66,9 @@ func _ready() -> void:
 
 	hud.log_pressed.connect(toggle_log)
 	log_ui.closed.connect(_on_log_closed)
+	hud.chairs_pressed.connect(toggle_chairs)
+	chair_ui.closed.connect(_on_log_closed)
+	chair_ui.equipped.connect(_on_chair_equipped)
 	GameState.caught.connect(_on_caught)
 
 	var loc := GameState.location if GameState.location in ["sanctuary", "pond"] else "sanctuary"
@@ -86,6 +95,8 @@ func go_to(loc: String, spawn: String, instant := false) -> void:
 	player.world = world
 	world.objects.add_child(player)
 	player.place(world.spawns.get(spawn, world.spawns.get("default", Vector2(2, 2))))
+	player.stood_up.connect(_remove_flex_chair)
+	flex_chair = null
 	player.face("SE")
 	fishing = FishingScript.new()
 	fishing.ui = fishing_ui
@@ -122,7 +133,7 @@ func _process(delta: float) -> void:
 		return
 	_cam_pos = _cam_pos.lerp(_cam_target(), 1.0 - exp(-delta * 6.0))
 	camera.global_position = _cam_pos.round()
-	if busy or log_ui.visible or fishing.active():
+	if busy or log_ui.visible or chair_ui.visible or fishing.active():
 		hud.set_prompt("")
 		touch.prompt_active = false
 		return
@@ -139,6 +150,15 @@ func _process(delta: float) -> void:
 	touch.prompt_active = target != null
 	if Input.is_action_just_pressed("log"):
 		toggle_log()
+		return
+	if Input.is_action_just_pressed("chairs"):
+		toggle_chairs()
+		return
+	if Input.is_action_just_pressed("sit"):
+		if player.sitting:
+			player.stand_up()
+		else:
+			sit_in_chair()
 		return
 	if Input.is_action_just_pressed("action") and target != null:
 		if target is Dictionary:
@@ -161,12 +181,53 @@ func _current_target() -> Variant:
 				return p
 	return null
 
+# Sit anywhere in the equipped flex chair.
+func sit_in_chair() -> void:
+	if player.sitting or fishing.active():
+		return
+	var id := GameState.equipped_chair
+	var c := GameState.chair(id)
+	if c.is_empty():
+		return
+	if player.facing in ["NE", "NW"]:
+		player.face("SE" if player.facing == "NE" else "SW")
+	flex_chair = FlexChairScript.new()
+	world.objects.add_child(flex_chair)
+	flex_chair.setup(id, player)
+	player.sit_on(player.gpos, player.facing, float(c.get("seat_raise", 8)), "flex")
+	Sfx.play("sit")
+
+func _remove_flex_chair() -> void:
+	if flex_chair != null and is_instance_valid(flex_chair):
+		flex_chair.queue_free()
+	flex_chair = null
+
+func _on_chair_equipped(_id: String) -> void:
+	# already sitting in a flex chair: swap it in place
+	if player.sitting and player.seat_kind == "flex":
+		player.stand_up()
+		sit_in_chair()
+
+func toggle_chairs() -> void:
+	if fishing != null and fishing.active():
+		return
+	if chair_ui.visible:
+		chair_ui.close()
+		return
+	if log_ui.visible:
+		log_ui.close()
+	chair_ui.open()
+	player.frozen = true
+	touch.enabled = false
+
 func toggle_log() -> void:
 	if fishing != null and fishing.active():
 		return
 	if log_ui.visible:
 		log_ui.close()
 		return
+	if chair_ui.visible:
+		chair_ui.close()
 	log_ui.open()
 	player.frozen = true
 	touch.enabled = false

@@ -1,7 +1,7 @@
 # N.Y.A.T (Not Your Average Tycoon) — Development Handoff
 
-- **Version:** 0.51 (Isometric Rebuild of the Walk & Fish Slice)
-- **Last Updated:** December 2, 2026
+- **Version:** 0.52 (Rhythm Fishing, Flex Chairs, Pier Fix)
+- **Last Updated:** December 3, 2026
 - **Target Platform:** Cross-platform 2.5D top-down pixel art (iOS/Android phones, iPad/tablets, Desktop/Steam)
 - **Repo:** github.com/kinglyarab/nyat — playable web build at kinglyarab.github.io/NYAT
 - **Workflow:** Claude builds in Godot 4.3 (GDScript); every push to `main` auto-exports a web build to GitHub Pages; the owner plays it on iPad.
@@ -23,7 +23,9 @@
 | Avatar (4 diagonal facings, walk cycle, sit, single outfit layer) | Done (placeholder art) | `scripts/player.gd` |
 | Pond portal → Tier 1 pond (Sunlit Park Pond, floating island, 2 piers) | Done | `scripts/pond.gd` |
 | Placeholder art generator (Python, bakes PNGs + anchors) | Done | `tools/art/gen_art.py` → `assets/art/` |
-| 3-pulse fishing with big pulsing button | Done | `scripts/fishing.gd` |
+| Rhythm fishing (note bar, continuous beat, fish every 3 hits, preview boxes, new-entry card) | Done | `scripts/fishing.gd`, `scripts/fishing_ui.gd`, `scripts/hud.gd` |
+| Flex chairs: sit anywhere (X), 3 chairs, chair picker | Done | `scripts/flex_chair.gd`, `scripts/chair_menu_ui.gd`, `data/chairs.json` |
+| Synthesized placeholder sounds (beat, hits, catch, new entry, sit) | Done | `scripts/sfx.gd` |
 | Collection Log (per-pond tab, T1 only) | Done | `scripts/collection_log_ui.gd` |
 | Tackle Bag (temporary catch storage) | Done (basic) | `scripts/game_state.gd` |
 | Save / load (versioned JSON) | Done | `scripts/save_system.gd` |
@@ -33,10 +35,10 @@
 **Art status:** the slice is isometric, matching the concept renders' angle. Rooms, props and the avatar are placeholder PNGs baked by `tools/art/gen_art.py` (with anchors in `assets/art/meta.json`); fish icons, the bobber and light textures are still drawn at runtime in `scripts/pixel_art.gd`. The placeholder art is well below the detail target in Section 4A and will be replaced file by file.
 
 **Controls in the slice:**
-- Touch: left thumb = floating joystick; bottom-right = big **ACTION** button (interact / cast / reel); top-right = **Collection Log** button.
+- Touch: left thumb = floating joystick; bottom-right = big **ACTION** button (interact / cast); **SIT** button left of it; top-right = **Collection Log** and **Chairs** buttons. While fishing, tap anywhere to hit a note (the small X stops fishing).
 - Movement is screen-relative: pushing up walks up the screen (diagonally across the grid). The avatar always faces one of the four diagonals.
-- Keyboard: Arrows or WASD move; **Space** (or Enter/E) = action; **L** (or Tab) = Collection Log; **Esc** = close.
-- Controller: Left stick / D-pad move; **A** = action; **Y** = Collection Log; **B** = close.
+- Keyboard: Arrows or WASD move; **Space** (or Enter/E) = action / hit note; **X** = sit / stand; **C** = Chairs; **L** (or Tab) = Collection Log; **Esc** = close / stop fishing.
+- Controller: Left stick / D-pad move; **A** = action / hit note; **X** = sit / stand; **Select** = Chairs; **Y** = Collection Log; **B** = close / stop fishing.
 
 ---
 
@@ -80,7 +82,9 @@
 
 ### Cosmic Fishing mechanic
 - **Design goal:** relaxed, chat-friendly grinding; a missed timing check never loses a rare.
-- **Primary control — the big pulsing button:** when fishing, a large on-screen button is the main input. On a bite it pulses through 3 steady beats at a randomized tempo (slow / medium / fast) with ring and colour indicators; tap on each beat. Spacebar / click / controller A do the same on desktop and controller. Missing a beat just restarts the 3-pulse sequence on the same hooked fish.
+- **Rhythm game (v0.52, replaces the 3-pulse button):** cast, wait a moment for a bite, then notes slide right-to-left along a bar at the bottom of the screen toward a hit zone, one note per beat with a beat sound. Hit each note as it reaches the zone (tap anywhere / Space / A). Judgements: Perfect (±0.06s), Good (±0.15s), Miss; a tap up to 0.32s early counts as an "Early" miss, taps far from any note are ignored.
+- **Continuous pulling:** every **3 hits in a row** pulls one fish, and the beat keeps going, so a player in rhythm keeps pulling fish every 3 beats. A miss only resets the count toward the next fish. After 8 missed notes in a row the fish drift off and the line reels in. Each cast picks a tempo: slow 0.84s, medium 0.66s, fast 0.52s per beat.
+- **Catch feedback:** a regular catch shows a small preview box (icon, name, rarity, odds) top-left that fades after ~3s, plus a fish leaping from the bobber to the player. Only a **brand-new Collection Log entry** pauses the beat and shows the full catch card; tapping resumes the beat after a 2-beat count-in.
 - **Haptics are a bonus layer, not required:** synced vibration on native mobile builds for eyes-free play. The game must be fully playable from visuals + audio alone (Safari web builds have no vibration).
 - **Auto-Fish:** slower AFK mode with a daily time budget (TBD) that resets daily on server time.
 
@@ -90,7 +94,8 @@
 - **Storage split:** unlimited Main Storage Vault (cosmetics, chairs, pets, furniture, seeds, display specimens) + Temporary Catch Storage (Tackle Bag/Cooler, Coins-upgradeable, capacity TBD) for fresh catches during runs.
 - **Tradeable container catches:** Mystery Sunken Chests / Cosmic Giftboxes — open for pond-specific furniture/cosmetic rolls, or trade sealed.
 - **Botanical gardens:** expand plots via Coins; rotating trader seeds from fast starters to 7-day Exotics and 28–30-day Mythics; daily tending (water, weed, clear spores) shaves flat time (TBD) and never kills neglected plants. Seeds and grown plants are tradeable.
-- **5-slot cosmetics, pets & flex chairs:** proportionate 2.5D sprites (no chibi), optional light thematic buffs (TBD), Rare+ follower pets with VFX (e.g. Baby Cerberus fire footprints), MapleStory-style "Sit" anywhere.
+- **5-slot cosmetics, pets & flex chairs:** proportionate 2.5D sprites (no chibi), optional light thematic buffs (TBD), Rare+ follower pets with VFX (e.g. Baby Cerberus fire footprints), MapleStory-style "Sit" anywhere: press **X** (touch **SIT**) to sit in the equipped flex chair wherever you stand; moving or X again stands up.
+- **Flex chairs in the build (v0.52, test set, all owned):** **Rickety Wooden Chair** (Common, free starter), **Royal Crown Throne** (Rare: gold frame, red tufted velvet, crown crest with gems, dais), **Crescent Dream Swing** (Ultra-Rare with effects: a sleepy crescent moon in a nightcap floats overhead, a rope swing hangs from it and gently sways the sitter, a nebula cloud drifts underneath, plus sparkles, three orbiting stars, a soft violet glow and occasional shooting stars). Chair picker via the **Chairs** button / C. Chair data lives in `data/chairs.json`; chairs face the camera (SE or SW).
 
 ### Sanctuary chaos, prestige & offline recap
 - **Station chaos:** offline-safe (pauses offline and in the Nexus), no destruction or theft. Chill Mode (100% baseline, no upkeep) vs. Overdrive (bonus % and chaos cadence TBD); walk-up 1-tap fixes give bonus Coins + "Smooth Sailing"; adjacency synergies + patrolling Quirk-Technician NPCs.
@@ -159,10 +164,13 @@ scripts/
   sanctuary.gd      starter room
   pond.gd           Tier 1 pond
   player.gd         avatar movement + facing
-  fishing.gd        cast / bite / 3-pulse / catch flow
+  fishing.gd        cast / bite / rhythm notes / pulls; draws rod, line, bobber, leaping fish
   touch_controls.gd joystick + ACTION + LOG buttons
   hud.gd            Coins/Crowns, prompts, toasts
-  fishing_ui.gd     big pulsing fishing button + catch card
+  fishing_ui.gd     rhythm note bar + new-entry catch card
+  flex_chair.gd     sit-anywhere chair under the avatar (static or animated Crescent swing)
+  chair_menu_ui.gd  chair picker
+  sfx.gd           (autoload Sfx)        synthesized placeholder sounds
   collection_log_ui.gd
   ui_draw.gd        shared pixel-style panel/text/icon drawing
 tools/              dev-only, excluded from export
@@ -174,7 +182,7 @@ HANDOFF.md
 
 ### Phased roadmap
 - **Phase 1 (MVP core, single-player):** tycoon stations, fishing RNG loop, Collection Log, displays/gardens, lighting, save/load.
-  - 1a — **Walk & Fish Slice** (in progress): room, avatar, adaptive input, T1 pond, 3-pulse fishing, Clog, save.
+  - 1a — **Walk & Fish Slice** (in progress): room, avatar, adaptive input, T1 pond, rhythm fishing, Clog, flex chairs, save.
   - 1b — first station + Chill/Overdrive + 1-tap fix; Coins and selling.
   - 1c — garden plot + seeds; display pedestals.
   - 1d — onboarding + archetypes; prestige.
@@ -232,7 +240,10 @@ Updates and replaces the earlier written T3 visual notes.
 - **(v0.49) Crown sinks:** 2% trade tax (tunable), Crowns Gacha, Booth Plot fee (proposed).
 - **(v0.49) Daily salvage limit**, resets on server time.
 - **(v0.49) Server time** for all timed systems in the live game.
-- **(v0.49) Fishing input:** big pulsing on-screen button is primary; haptics optional.
+- **(v0.52) Fishing is a rhythm game:** note bar along the bottom, hit on the beat, one fish per 3 consecutive hits, beat continues (supersedes the v0.49 pulsing button). Haptics stay optional.
+- **(v0.52) Catch feedback:** small fading preview box for regular catches; the full card only for brand-new Collection Log entries.
+- **(v0.52) Sit with X:** sit anywhere in the equipped flex chair. Three test chairs (Common, Rare, Ultra-Rare with effects).
+- **(v0.49) Fishing input:** ~~big pulsing on-screen button~~ (superseded v0.52); haptics optional.
 - **(v0.49) Tiles:** 32×32.
 - **(v0.51) Projection: isometric**, the same angle as the concept renders, for every space. 64×32 diamond tiles.
 - **(v0.51) HUD position:** Coins / Crowns / Tackle Bag panel and Collection Log button top-right, as in the T3 render.
@@ -260,7 +271,10 @@ Updates and replaces the earlier written T3 visual notes.
 - **Pages setting:** the repo's Settings → Pages → Source must be "GitHub Actions".
 
 - **Testing locally:** `godot --headless --path . res://tools/flow_test.tscn` must print `FLOW TEST PASSED`. In tests, await `process_frame` before `Input.action_press`, or the press lands after nodes have processed and is missed.
-- **Fishing timing lives in `fishing.gd`:** tempos (slow 0.95s / medium 0.72s / fast 0.55s per beat), hit window = 27% of the beat (0.15–0.22s), first beat 1.6 beats after the bite.
+- **Fishing timing lives in `fishing.gd`:** `TEMPOS`, `WINDOW_GOOD`, `WINDOW_PERFECT`, `EARLY_GRACE`, `NOTES_PER_FISH`, `GIVE_UP_MISSES`, `COUNT_IN`; note travel time is `LEAD` in `fishing_ui.gd`. Web builds add some input latency, so keep the Good window generous.
+- **Fish rate vs. odds (flag for the economy pass):** perfect play pulls a fish every ~1.6–2.5s, so the T1 1-in-500 ceiling arrives in roughly 15–20 minutes of steady play. Fine for T1, but T2/T3 odds and Coin values must be tuned against this rate.
+- **Piers:** collision keeps the player off a pier's long edges but leaves the shore end open (`on_pier_deck` in `pond.gd`). The flow test walks onto both piers from the shore.
+- **Flex chairs sort just behind the avatar** (node placed 1px higher) so the avatar always draws on top; the Crescent swing moves the avatar's sprite (not its position) to follow the seat.
 
 - **Art pipeline:** edit `tools/art/gen_art.py`, run `python3 tools/art/gen_art.py`, commit the PNGs. Every sprite's anchor/footprint/light lives in `assets/art/meta.json`; when real art replaces a PNG, keep or update its entry. `tools/art/` has a `.gdignore`.
 - **Pond shape lives in two places:** `pond_island()` in the generator and `pond.gd` (`in_area`, `pond_d`, piers). Pond and pier numbers are passed through `meta.json`, but the island outline formula is duplicated: change both together or collision won't match the art.
@@ -274,6 +288,8 @@ Updates and replaces the earlier written T3 visual notes.
 - **v0.50 (Nov 27, 2026):** added both concept renders to `docs/references/` and wrote Section 4A Art Direction (projection, lighting, palette, sanctuary zones, T3 pond layout and crowd density). Restored the T3 visual notes the v0.49 rewrite had dropped, now expanded in 4A. Flagged the isometric-vs-top-down projection and the art pipeline as open decisions. Added `docs/.gdignore` so reference images aren't imported into the game.
 
 - **v0.51 (Dec 2, 2026):** rebuilt the Walk & Fish Slice in **isometric** (owner approved, same angle as the renders). New grid-space engine (movement, sliding collision, footprint-centre y-sorting, overhead layer), 4-facing avatar with walk and sit, isometric sanctuary (brick and panel walls, porthole to the Nexus, cosmic window, neon sign, pendant lamps, bookshelf, sofa, rug, rickety chair, portal) and Sunlit Park Pond as a floating park island at golden hour with two piers. Added the Python placeholder art generator and `Art` autoload. HUD moved top-right. Flow test extended (can't walk into the pond).
+
+- **v0.52 (Dec 3, 2026):** fixed piers (couldn't walk onto them from the shore). Fishing rebuilt as a rhythm game: sliding notes on a bottom bar, beat sounds, Perfect/Good/Miss/Early judgements, a fish every 3 hits in a row with the beat continuing, fading preview boxes for regular catches and the full card only for new Collection Log entries. Added sit-anywhere flex chairs on X with three test chairs (Rickety Wooden Chair, Royal Crown Throne, Crescent Dream Swing with effects), a chair picker, a touch SIT button and synthesized placeholder sounds. Flow test now covers piers, rhythm fishing and chairs (20 checks).
 
 ## 8. Original Phase 1 Starter Prompt (reference)
 The full Phase 1 scope from the pre-Claude brainstorm, kept for reference. It is being built incrementally (see roadmap 1a–1d) rather than in one pass.

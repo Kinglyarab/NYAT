@@ -91,7 +91,7 @@ func _draw() -> void:
 		else:
 			draw_texture_rect(icon, Rect2(ip, isz), false, Color(0, 0, 0, 0.55))
 			UiDraw.text(self, Vector2(cx + cw / 2.0, cy + ch - 16), "???", 9, Color(1, 1, 1, 0.4), true)
-			UiDraw.text(self, Vector2(cx + cw / 2.0, cy + ch - 5), GameState.odds_text(id), 9, Color(1, 1, 1, 0.3), true)
+			UiDraw.text(self, Vector2(cx + cw / 2.0, cy + ch - 5), GameState.rarity_line(id), 9, Color(1, 1, 1, 0.3), true)
 	# footer
 	var t2 = GameState.tiers.get("2", {}).get("clog_required", null)
 	var t2s := "TBD" if t2 == null else str(t2)
