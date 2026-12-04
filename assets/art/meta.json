@@ -1,5 +1,47 @@
 {
  "rooms": {
+  "agency_0": {
+   "door": [
+    0.5,
+    6.5
+   ],
+   "origin": [
+    262,
+    126
+   ],
+   "size": [
+    10,
+    8
+   ]
+  },
+  "agency_1": {
+   "door": [
+    0.5,
+    8.5
+   ],
+   "origin": [
+    326,
+    126
+   ],
+   "size": [
+    14,
+    10
+   ]
+  },
+  "agency_2": {
+   "door": [
+    0.5,
+    10.5
+   ],
+   "origin": [
+    390,
+    126
+   ],
+   "size": [
+    18,
+    12
+   ]
+  },
   "grotto": {
    "n": 2.6,
    "origin": [
@@ -200,6 +242,150 @@
    "light": [
     45,
     20
+   ]
+  },
+  "client_0_back_0": {
+   "anchor": [
+    20,
+    61
+   ]
+  },
+  "client_0_back_1": {
+   "anchor": [
+    20,
+    61
+   ]
+  },
+  "client_0_back_2": {
+   "anchor": [
+    20,
+    61
+   ]
+  },
+  "client_0_front_0": {
+   "anchor": [
+    20,
+    61
+   ]
+  },
+  "client_0_front_1": {
+   "anchor": [
+    20,
+    61
+   ]
+  },
+  "client_0_front_2": {
+   "anchor": [
+    20,
+    61
+   ]
+  },
+  "client_1_back_0": {
+   "anchor": [
+    20,
+    61
+   ]
+  },
+  "client_1_back_1": {
+   "anchor": [
+    20,
+    61
+   ]
+  },
+  "client_1_back_2": {
+   "anchor": [
+    20,
+    61
+   ]
+  },
+  "client_1_front_0": {
+   "anchor": [
+    20,
+    61
+   ]
+  },
+  "client_1_front_1": {
+   "anchor": [
+    20,
+    61
+   ]
+  },
+  "client_1_front_2": {
+   "anchor": [
+    20,
+    61
+   ]
+  },
+  "client_2_back_0": {
+   "anchor": [
+    20,
+    61
+   ]
+  },
+  "client_2_back_1": {
+   "anchor": [
+    20,
+    61
+   ]
+  },
+  "client_2_back_2": {
+   "anchor": [
+    20,
+    61
+   ]
+  },
+  "client_2_front_0": {
+   "anchor": [
+    20,
+    61
+   ]
+  },
+  "client_2_front_1": {
+   "anchor": [
+    20,
+    61
+   ]
+  },
+  "client_2_front_2": {
+   "anchor": [
+    20,
+    61
+   ]
+  },
+  "client_3_back_0": {
+   "anchor": [
+    20,
+    61
+   ]
+  },
+  "client_3_back_1": {
+   "anchor": [
+    20,
+    61
+   ]
+  },
+  "client_3_back_2": {
+   "anchor": [
+    20,
+    61
+   ]
+  },
+  "client_3_front_0": {
+   "anchor": [
+    20,
+    61
+   ]
+  },
+  "client_3_front_1": {
+   "anchor": [
+    20,
+    61
+   ]
+  },
+  "client_3_front_2": {
+   "anchor": [
+    20,
+    61
    ]
   },
   "npc_merchant": {
@@ -466,6 +652,90 @@
    ]
   },
   "prop_portal_5": {
+   "anchor": [
+    64,
+    118
+   ],
+   "footprint": [
+    1.3,
+    0.45
+   ],
+   "light": [
+    58,
+    52
+   ]
+  },
+  "prop_portal_biz_0": {
+   "anchor": [
+    64,
+    118
+   ],
+   "footprint": [
+    1.3,
+    0.45
+   ],
+   "light": [
+    58,
+    52
+   ]
+  },
+  "prop_portal_biz_1": {
+   "anchor": [
+    64,
+    118
+   ],
+   "footprint": [
+    1.3,
+    0.45
+   ],
+   "light": [
+    58,
+    52
+   ]
+  },
+  "prop_portal_biz_2": {
+   "anchor": [
+    64,
+    118
+   ],
+   "footprint": [
+    1.3,
+    0.45
+   ],
+   "light": [
+    58,
+    52
+   ]
+  },
+  "prop_portal_biz_3": {
+   "anchor": [
+    64,
+    118
+   ],
+   "footprint": [
+    1.3,
+    0.45
+   ],
+   "light": [
+    58,
+    52
+   ]
+  },
+  "prop_portal_biz_4": {
+   "anchor": [
+    64,
+    118
+   ],
+   "footprint": [
+    1.3,
+    0.45
+   ],
+   "light": [
+    58,
+    52
+   ]
+  },
+  "prop_portal_biz_5": {
    "anchor": [
     64,
     118
@@ -821,6 +1091,62 @@
     0.8
    ]
   },
+  "station_pylon_0": {
+   "anchor": [
+    30,
+    110
+   ],
+   "footprint": [
+    0.6,
+    0.6
+   ],
+   "light": [
+    30,
+    26
+   ]
+  },
+  "station_pylon_1": {
+   "anchor": [
+    30,
+    110
+   ],
+   "footprint": [
+    0.6,
+    0.6
+   ],
+   "light": [
+    30,
+    26
+   ]
+  },
+  "station_pylon_2": {
+   "anchor": [
+    30,
+    110
+   ],
+   "footprint": [
+    0.6,
+    0.6
+   ],
+   "light": [
+    30,
+    26
+   ]
+  },
+  "station_pylon_3": {
+   "anchor": [
+    30,
+    110
+   ],
+   "footprint": [
+    0.6,
+    0.6
+   ],
+   "light": [
+    30,
+    26
+   ]
+  },
   "station_quantum_0": {
    "anchor": [
     62,
@@ -875,6 +1201,118 @@
    "light": [
     44,
     38
+   ]
+  },
+  "station_reception_0": {
+   "anchor": [
+    62,
+    98
+   ],
+   "footprint": [
+    1.6,
+    0.8
+   ],
+   "light": [
+    50,
+    46
+   ]
+  },
+  "station_reception_1": {
+   "anchor": [
+    62,
+    98
+   ],
+   "footprint": [
+    1.6,
+    0.8
+   ],
+   "light": [
+    50,
+    46
+   ]
+  },
+  "station_reception_2": {
+   "anchor": [
+    62,
+    98
+   ],
+   "footprint": [
+    1.6,
+    0.8
+   ],
+   "light": [
+    50,
+    46
+   ]
+  },
+  "station_reception_3": {
+   "anchor": [
+    62,
+    98
+   ],
+   "footprint": [
+    1.6,
+    0.8
+   ],
+   "light": [
+    50,
+    46
+   ]
+  },
+  "station_slime_0": {
+   "anchor": [
+    54,
+    138
+   ],
+   "footprint": [
+    1.2,
+    1.2
+   ],
+   "light": [
+    54,
+    78
+   ]
+  },
+  "station_slime_1": {
+   "anchor": [
+    54,
+    138
+   ],
+   "footprint": [
+    1.2,
+    1.2
+   ],
+   "light": [
+    54,
+    78
+   ]
+  },
+  "station_slime_2": {
+   "anchor": [
+    54,
+    138
+   ],
+   "footprint": [
+    1.2,
+    1.2
+   ],
+   "light": [
+    54,
+    78
+   ]
+  },
+  "station_slime_3": {
+   "anchor": [
+    54,
+    138
+   ],
+   "footprint": [
+    1.2,
+    1.2
+   ],
+   "light": [
+    54,
+    78
    ]
   }
  }

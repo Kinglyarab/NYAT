@@ -1,5 +1,5 @@
 {
-  "_notes": "EVERY NUMBER HERE IS A PLACEHOLDER for the economy balance pass. Coins are non-tradeable; Crowns are created ONLY by salvage, capped per UTC day. Station costs grow with level squared (no exponential idle inflation).",
+  "_notes": "EVERY NUMBER HERE IS A PLACEHOLDER for the economy balance pass. Coins are non-tradeable; Crowns are created ONLY by salvage, capped per UTC day. Station costs grow with level squared (no exponential idle inflation). Stations are typed (stations.<type>); the player owns instances placed on the Tycoon Floor grid. 'role': intake (clients check in), service (clients get a job done and pay), support (no clients; boosts neighbours).",
   "sell_coins": {
     "common": 2,
     "uncommon": 15,
@@ -30,20 +30,199 @@
     }
   },
   "stations": {
-    "quantum_synthesizer": {
-      "name": "Quantum Synthesizer",
-      "art": "station_quantum",
-      "coins_per_min": 12,
-      "per_level_bonus": 0.5,
+    "reception_desk": {
       "max_level": 10,
       "upgrade_cost_base": 60,
+      "per_level_bonus": 0.5,
       "buffer_minutes": 30,
       "overdrive_bonus": 0.6,
-      "chaos_per_min_overdrive": 34,
+      "overdrive_speed": 1.5,
       "fix_bonus_minutes": 3,
       "smooth_sailing_minutes": 2,
       "smooth_sailing_bonus": 0.25,
-      "offline_cap_hours": 8
+      "offline_cap_hours": 8,
+      "name": "Intake Desk",
+      "art": "station_reception",
+      "role": "intake",
+      "price": 300,
+      "max_count": 2,
+      "coins_per_min": 4,
+      "intake_fee": 3,
+      "service_secs": 2.4,
+      "chaos_per_min_overdrive": 30,
+      "jam": {
+        "id": "paperwork",
+        "name": "Paperwork Avalanche",
+        "fix": "Shove the forms back in the cabinet"
+      },
+      "milestones": {
+        "5": {
+          "id": "fast_track",
+          "name": "Fast Track",
+          "text": "Check-ins take half the time"
+        },
+        "10": {
+          "id": "vip_desk",
+          "name": "VIP Desk",
+          "text": "15% of clients are VIPs who pay triple"
+        }
+      },
+      "blurb": "Clients check in here first. No desk, no business."
+    },
+    "quantum_synthesizer": {
+      "max_level": 10,
+      "upgrade_cost_base": 60,
+      "per_level_bonus": 0.5,
+      "buffer_minutes": 30,
+      "overdrive_bonus": 0.6,
+      "overdrive_speed": 1.5,
+      "fix_bonus_minutes": 3,
+      "smooth_sailing_minutes": 2,
+      "smooth_sailing_bonus": 0.25,
+      "offline_cap_hours": 8,
+      "name": "Quantum Synthesizer",
+      "art": "station_quantum",
+      "role": "service",
+      "job": "quantum",
+      "price": 600,
+      "max_count": 3,
+      "coins_per_min": 12,
+      "client_fee": 14,
+      "service_secs": 4.5,
+      "chaos_per_min_overdrive": 34,
+      "jam": {
+        "id": "phase_desync",
+        "name": "Phase Desync",
+        "fix": "Whack the phase dial back into sync"
+      },
+      "milestones": {
+        "5": {
+          "id": "twin_chambers",
+          "name": "Twin Chambers",
+          "text": "Serves two clients at once"
+        },
+        "10": {
+          "id": "self_stabilizing",
+          "name": "Self-Stabilizing",
+          "text": "Jams clear themselves after 45s"
+        }
+      },
+      "blurb": "Stabilizes quantum anomalies. Clients with blue jobs."
+    },
+    "slime_vat": {
+      "max_level": 10,
+      "upgrade_cost_base": 60,
+      "per_level_bonus": 0.5,
+      "buffer_minutes": 30,
+      "overdrive_bonus": 0.6,
+      "overdrive_speed": 1.5,
+      "fix_bonus_minutes": 3,
+      "smooth_sailing_minutes": 2,
+      "smooth_sailing_bonus": 0.25,
+      "offline_cap_hours": 8,
+      "name": "Slime Containment Vat",
+      "art": "station_slime",
+      "role": "service",
+      "job": "slime",
+      "price": 450,
+      "max_count": 3,
+      "coins_per_min": 9,
+      "client_fee": 22,
+      "service_secs": 6.5,
+      "chaos_per_min_overdrive": 38,
+      "jam": {
+        "id": "slime_overflow",
+        "name": "Slime Overflow",
+        "fix": "Mop the overflow back into the vat"
+      },
+      "milestones": {
+        "5": {
+          "id": "deep_vat",
+          "name": "Deep Vat",
+          "text": "Double Coin storage"
+        },
+        "10": {
+          "id": "slime_siphon",
+          "name": "Slime Siphon",
+          "text": "Client fees +50%"
+        }
+      },
+      "blurb": "Contains rogue cosmic slime. Clients with green jobs."
+    },
+    "containment_pylon": {
+      "max_level": 1,
+      "upgrade_cost_base": 60,
+      "per_level_bonus": 0.5,
+      "buffer_minutes": 30,
+      "overdrive_bonus": 0.6,
+      "overdrive_speed": 1.5,
+      "fix_bonus_minutes": 3,
+      "smooth_sailing_minutes": 2,
+      "smooth_sailing_bonus": 0.25,
+      "offline_cap_hours": 8,
+      "name": "Containment Pylon",
+      "art": "station_pylon",
+      "role": "support",
+      "price": 250,
+      "max_count": 4,
+      "coins_per_min": 0,
+      "aura": {
+        "chaos_mult": 0.6
+      },
+      "blurb": "No clients. Neighbouring stations build chaos 40% slower."
+    }
+  },
+  "synergies": [
+    {
+      "a": "quantum_synthesizer",
+      "b": "slime_vat",
+      "name": "Coolant Loop",
+      "fee_bonus": 0.15,
+      "text": "+15% client fees"
+    }
+  ],
+  "tycoon": {
+    "floor_sizes": [
+      [
+        10,
+        8
+      ],
+      [
+        14,
+        10
+      ],
+      [
+        18,
+        12
+      ]
+    ],
+    "expansion_costs": [
+      0,
+      1500,
+      6000
+    ],
+    "hype_start": 20,
+    "hype_served": 3,
+    "hype_walkout": -6,
+    "arrival_secs_low_hype": 13,
+    "arrival_secs_high_hype": 4,
+    "patience_secs": 45,
+    "max_clients": [
+      4,
+      6,
+      8
+    ],
+    "vip_chance": 0.15,
+    "vip_mult": 3,
+    "starter": {
+      "reception_desk": [
+        1.4,
+        2.4
+      ],
+      "quantum_synthesizer": [
+        5.2,
+        0.6
+      ]
     }
   }
 }

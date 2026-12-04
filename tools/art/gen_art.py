@@ -644,6 +644,7 @@ PORTAL_STYLES = {
     "_t1": (["1f4f3a", "2f7a52", "4fb878", "8fe0a0", "e0ffd8", "4fb878"], "9a8c6a", "c0b088"),       # sunlit pond (green)
     "_t2": (["1a2a5a", "2f5fa8", "4fc3e8", "a8f0ff", "ffffff", "8a6ad8"], "7a8ca8", "a8bcd4"),       # crystal (ice blue)
     "_t3": (["2a0a3a", "8a2a8a", "e04ab0", "ffb84a", "fff0c0", "6a3ad0"], "c8a050", "f0d080"),       # cosmic (magenta/gold)
+    "_biz": (["3a1a08", "8a3a10", "e07a20", "ffc84a", "fff4c8", "c85a18"], "5a6070", "8a92a8"),       # tycoon floor (amber, steel ring)
 }
 
 
@@ -1278,6 +1279,229 @@ def prop_crystal_lamp():
     save(outline(s.img, rgba("1a1428")), "prop_crystal_lamp", (12, 86), footprint=[0.3, 0.3], light=[12, 12])
 
 
+
+# ------------------------------------------------------------------ Tycoon Floor: Chaos Management Agency
+
+TYCOON_SIZES = [(10, 8), (14, 10), (18, 12)]
+
+
+def agency_room(idx):
+    W, H = TYCOON_SIZES[idx]
+    WALL, PAD, BELOW = 120, 6, 18
+    cw, ch, ox, oy, sx, sy, gx, gy = room_grid(W, H, WALL, PAD, BELOW)
+    a = blank(cw, ch)
+    floor = (gx >= 0) & (gx < W) & (gy >= 0) & (gy < H)
+    # polished concrete tiles
+    ti, tj = np.floor(gx), np.floor(gy)
+    base = mix(hexc("5a5e6a"), hexc("666a78"), h2(ti, tj, 1.0))
+    base = base + ((h2(np.floor(gx * 16), np.floor(gy * 16), 2.0) - 0.5) * 8)[..., None]
+    grout = ((gx - ti) < 0.03) | ((gy - tj) < 0.03)
+    col = np.where(grout[..., None], hexc("3e424c"), base)
+    # hazard border
+    edge = np.minimum(np.minimum(gx, gy), np.minimum(W - gx, H - gy))
+    stripe = (np.floor((gx + gy) * 3) % 2 == 0)
+    haz = (edge < 0.22) & ~((gx < 1.6) & (gy > H - 2.4))
+    col = np.where((haz & stripe)[..., None], hexc("e0b020"), col)
+    col = np.where((haz & ~stripe)[..., None], hexc("2a2a30"), col)
+    # client walkway from the door, painted lane
+    lane = (gy > H - 2.0) & (gy < H - 1.0) & (np.abs((gx * 4) % 1 - 0.5) < 0.18) & (gx > 1.6) & (gx < W - 0.6)
+    col = np.where(lane[..., None], hexc("8ab8e8"), col)
+    # door mat
+    mat = (gx < 1.3) & (gx > 0.1) & (gy > H - 2.2) & (gy < H - 0.6)
+    col = np.where(mat[..., None], mix(hexc("2a3a5a"), hexc("344a6e"), (np.floor(gy * 6) % 2)), col)
+    col = col * (1 - np.clip(1 - np.minimum(gx, gy) / 1.4, 0, 1) * 0.3)[..., None]
+    a[floor, :3] = col[floor]
+    a[floor, 3] = 255
+    slab(a, floor, 14, lambda k: hexc("2a2c34") * (1 - k / 30) if k > 2 else hexc("8a8e9a"))
+    sign = render_text("CHAOS MANAGEMENT AGENCY", 1)
+    warn = render_text("! CHAOS !", 1)
+    for side in ("L", "R"):
+        if side == "L":
+            along = -sx / 32
+            okx = (sx <= 0.5) & (along <= H)
+        else:
+            along = sx / 32
+            okx = (sx >= -0.5) & (along <= W)
+        v = np.abs(sx) / 2 - sy
+        m = okx & (v >= 0) & (v < WALL)
+        u = along * 35.8
+        c = np.zeros(v.shape + (3,))
+        c[:] = hexc("3a3e4c")
+        pw = 36.0
+        pu = u - np.floor(u / pw) * pw
+        c = np.where(((pu < 1.2) | (pu > pw - 1.2))[..., None], hexc("2a2e38"), c)
+        c = np.where(((v > 40) & (v < 42))[..., None], hexc("5a6070"), c)
+        # hazard skirting
+        sk = v < 10
+        st2 = np.floor((u + v) / 5) % 2 == 0
+        c = np.where((sk & st2)[..., None], hexc("e0b020"), c)
+        c = np.where((sk & ~st2)[..., None], hexc("2a2a30"), c)
+        # top trim with warning lights
+        c = np.where((v > WALL - 6)[..., None], hexc("2a2e38"), c)
+        lamp = (v > WALL - 5) & (v < WALL - 2) & ((u % 48) < 4)
+        c = np.where(lamp[..., None], hexc("ff8a3a"), c)
+        if side == "R":
+            # containment windows showing swirling chaos
+            for wc in [x * 4.2 + 2.6 for x in range(int(W / 4.2))]:
+                if wc + 1.4 > W:
+                    continue
+                win = (np.abs(along - wc) < 1.3) & (v > 44) & (v < 88)
+                fr = win & ((np.abs(along - wc) > 1.18) | (v < 47) | (v > 85))
+                sw = np.sin(along * 7 + v * 0.2) * np.cos(v * 0.11 - along * 3)
+                cc = mix(hexc("1a0e30"), hexc("7b4fd0"), np.clip(sw, 0, 1))
+                cc = mix(cc, hexc("e04ab0"), np.clip(-sw - 0.4, 0, 1))
+                c = np.where(win[..., None], cc, c)
+                c = np.where(fr[..., None], hexc("8a92a8"), c)
+            # agency sign
+            su0 = 0.9 * 35.8
+            uu = (u - su0).astype(int)
+            vv = (110 - v).astype(int)
+            ok = (uu >= 0) & (uu < sign.shape[1]) & (vv >= 0) & (vv < sign.shape[0])
+            hit = np.zeros_like(ok)
+            hit[ok] = sign[vv[ok], uu[ok]]
+            plate = (u > su0 - 4) & (u < su0 + sign.shape[1] + 4) & (v > 97) & (v < 112)
+            c = np.where(plate[..., None], hexc("1e2230"), c)
+            c = np.where((hit & plate)[..., None], hexc("ffc84a"), c)
+        else:
+            # monitors with waveforms
+            for mc in (2.0, 4.6):
+                if mc + 1.2 > H - 2.6:
+                    continue
+                mon = (np.abs(along - mc) < 1.0) & (v > 56) & (v < 86)
+                fr = mon & ((np.abs(along - mc) > 0.9) | (v < 59) | (v > 83))
+                wave = np.abs(v - (71 + np.sin(along * 14 + mc) * 6)) < 1.2
+                cc = np.where(wave[..., None], hexc("4fe8d8"), hexc("0f1a2a"))
+                c = np.where(mon[..., None], cc, c)
+                c = np.where(fr[..., None], hexc("1e2230"), c)
+            # warning sign
+            su0 = (H - 4.4) * 35.8 if H > 8 else 6.0 * 35.8
+            uu = (su0 + warn.shape[1] - u).astype(int)
+            vv = (90 - v).astype(int)
+            ok = (uu >= 0) & (uu < warn.shape[1]) & (vv >= 0) & (vv < warn.shape[0])
+            hit = np.zeros_like(ok)
+            hit[ok] = warn[vv[ok], uu[ok]]
+            plate = (u > su0 - 3) & (u < su0 + warn.shape[1] + 3) & (v > 78) & (v < 92)
+            c = np.where(plate[..., None], hexc("e0b020"), c)
+            c = np.where((hit & plate)[..., None], hexc("1e1520"), c)
+            # the client door near the front of the left wall
+            door = (along > H - 2.3) & (along < H - 0.7) & (v < 70)
+            dfr = door & ((along < H - 2.2) | (along > H - 0.8) | (v > 66))
+            dc = mix(hexc("5a7aa8"), hexc("8ab8e8"), np.clip((v - 10) / 60, 0, 1))
+            c = np.where(door[..., None], dc, c)
+            c = np.where((door & (np.abs(along - (H - 1.5)) < 0.03))[..., None], hexc("2a2e38"), c)
+            c = np.where(dfr[..., None], hexc("8a92a8"), c)
+            exit_sign = (along > H - 1.9) & (along < H - 1.1) & (v > 73) & (v < 79)
+            c = np.where(exit_sign[..., None], hexc("4fe86a"), c)
+        c = c * (1.0 if side == "R" else 0.82)
+        a[m, :3] = c[m]
+        a[m, 3] = 255
+    corner = (np.abs(sx) < 1) & (sy < 0) & (sy > -WALL)
+    a[corner, :3] = hexc("1e2230")
+    save(to_img(a), "room_agency_%d" % idx)
+    META["rooms"]["agency_%d" % idx] = {"origin": [ox, oy], "size": [W, H], "door": [0.5, H - 1.5]}
+
+
+def station_reception():
+    w, d = 1.6, 0.8
+    for f in range(4):
+        s = Spr(130, 110, 62, 98, w, d)
+        s.box(0, 0.2, w, d, 0, 24, "3e4a5e")
+        s.box(0, 0.18, w, d + 0.02, 24, 27, "c8ccd8")
+        s.poly([s.P(0.1, d + 0.02, 4), s.P(w - 0.1, d + 0.02, 4), s.P(w - 0.1, d + 0.02, 20), s.P(0.1, d + 0.02, 20)], rgba("2e3848"))
+        # INTAKE stripe on the front
+        x0, y0 = s.P(0.3, d + 0.02, 15)
+        txt = render_text("INTAKE", 1)
+        for yy in range(txt.shape[0]):
+            for xx in range(txt.shape[1]):
+                if txt[yy, xx]:
+                    s.img.putpixel((x0 + xx + int(xx * 0.0), y0 + yy - 6 + xx // 2), rgba("ffc84a"))
+        # monitor
+        s.box(0.55, 0.3, 0.95, 0.38, 27, 46, "1e2230")
+        mx, my = s.P(0.75, 0.38, 37)
+        s.rect(mx - 9, my - 6, 16, 10, rgba("4fe8d8") if f != 3 else rgba("8ff0f0"))
+        for i in range(3):
+            s.rect(mx - 7, my - 4 + i * 3, 4 + ((i + f) % 3) * 3, 1, rgba("0f1a2a"))
+        # paper stacks
+        for (px, h) in ((0.2, 6 + f % 2), (1.25, 9), (1.4, 4)):
+            s.box(px, 0.3, px + 0.18, 0.52, 27, 27 + h, "f2f0ea", top_k=0.0)
+        # ticket dispenser
+        s.box(1.0, 0.25, 1.15, 0.38, 27, 38, "c8463c")
+        im = outline(s.img)
+        save(im, "station_reception_%d" % f, (62, 98), footprint=[w, d], light=[62 - 12, 98 - 52])
+
+
+def station_slime():
+    w, d = 1.2, 1.2
+    for f in range(4):
+        s = Spr(110, 150, 54, 138, w, d)
+        s.box(0, 0, w, d, 0, 10, "3a3e4e")
+        for i in range(0, 12, 2):
+            x_, y_ = s.P(w, i / 10.0, 4)
+            s.rect(x_ - 1, y_ - 3, 2, 3, rgba("e0b020"))
+        c0 = s.P(w / 2, d / 2, 10)
+        rx, ry = 34, 17
+        top = 70
+        level = top - 18 + int(2 * math.sin(f * math.pi / 2))
+        s.ellipse(c0[0], c0[1], rx, ry, rgba("2e3040"))
+        # slime body
+        s.rect(c0[0] - rx + 3, c0[1] - level, (rx - 3) * 2 + 1, level, rgba("4fc84a"))
+        s.ellipse(c0[0], c0[1] - level, rx - 3, ry - 2, rgba("8fe878"))
+        s.rect(c0[0] - rx + 6, c0[1] - level, 6, level, rgba("7fe06a"))
+        rr = np.random.default_rng(80)
+        for b in range(9):
+            bx = c0[0] - rx + 8 + int(rr.integers(0, rx * 2 - 16))
+            by = c0[1] - ((int(rr.integers(4, level)) + f * 6) % level)
+            s.ellipse(bx, by, 2, 2, rgba("c8ffb0"))
+        # glass highlight and rim
+        s.rect(c0[0] + rx - 10, c0[1] - top, 3, top - 4, rgba("e0fff0"))
+        s.ellipse(c0[0], c0[1] - top, rx, ry, rgba("8a92a8"))
+        s.ellipse(c0[0], c0[1] - top - 2, rx - 4, ry - 3, rgba("aab2c8"))
+        # pipe and warning label
+        s.box(0.95, 0.1, 1.08, 0.24, 10, 96, "8a92a8", edges=False)
+        x_, y_ = s.P(w / 2, d, 30)
+        s.rect(x_ - 9, y_ - 5, 18, 8, rgba("e0b020"))
+        s.rect(x_ - 2, y_ - 3, 3, 3, rgba("1e1520"))
+        im = outline(s.img)
+        save(im, "station_slime_%d" % f, (54, 138), footprint=[w, d], light=[54, 138 - 60])
+
+
+def station_pylon():
+    w = d = 0.6
+    for f in range(4):
+        s = Spr(60, 120, 30, 110, w, d)
+        s.box(0, 0, w, d, 0, 8, "3a3e4e")
+        s.box(0.2, 0.2, 0.4, 0.4, 8, 80, "5a6478")
+        x_, y_ = s.P(0.3, 0.3, 84)
+        s.ellipse(x_, y_ - 2, 6, 6, rgba("b48cff"))
+        s.ellipse(x_, y_ - 3, 3, 3, rgba("f0e8ff"))
+        for k in range(3):
+            z = 26 + k * 18 + (f * 4) % 18
+            cx_, cy_ = s.P(0.3, 0.3, z)
+            s.dr.ellipse([cx_ - 18, cy_ - 7, cx_ + 18, cy_ + 7], outline=rgba("8a6ad8"), width=2)
+        im = outline(s.img)
+        save(im, "station_pylon_%d" % f, (30, 110), footprint=[w, d], light=[30, 26])
+
+
+CLIENT_PALETTES = [
+    # hair, hair_hi, top, top_sh, top_hi, skin, skin_sh, pants, pants_sh
+    ("2a1a10", "4a3020", "c8463c", "9a2a24", "e86a5a", "f0c8a0", "d0a07a", "3a3a4a", "2a2a3a"),
+    ("e8c860", "fff0a0", "4f8a5a", "3a6a44", "6fae7a", "e3b08a", "c48c62", "4a3a2a", "3a2a1a"),
+    ("8a3a8a", "aa5aaa", "e0b020", "b08818", "f8d860", "8a5a3a", "6a3a22", "2a2e44", "1e2234"),
+    ("3a3a3a", "5a5a5a", "f2f0ea", "c8c4b8", "ffffff", "c48c62", "a06a44", "5a3a6a", "4a2a5a"),
+]
+
+
+def clients():
+    global HAIR, HAIR_HI, TOP, TOP_SH, TOP_HI, SKIN, SKIN_SH, PANTS, PANTS_SH
+    saved = (HAIR, HAIR_HI, TOP, TOP_SH, TOP_HI, SKIN, SKIN_SH, PANTS, PANTS_SH)
+    for i, pal in enumerate(CLIENT_PALETTES):
+        HAIR, HAIR_HI, TOP, TOP_SH, TOP_HI, SKIN, SKIN_SH, PANTS, PANTS_SH = [rgba(c) for c in pal]
+        for view in ("front", "back"):
+            for f in range(3):
+                save(avatar(view, f), "client_%d_%s_%d" % (i, view, f), (20, 61))
+    HAIR, HAIR_HI, TOP, TOP_SH, TOP_HI, SKIN, SKIN_SH, PANTS, PANTS_SH = saved
+
+
 # ------------------------------------------------------------------ avatar
 
 SKIN, SKIN_SH = rgba("e3b08a"), rgba("c48c62")
@@ -1404,6 +1628,11 @@ def main():
     prop_fountain()
     prop_stall()
     station_quantum()
+    for i in range(len(TYCOON_SIZES)):
+        agency_room(i)
+    station_reception()
+    station_slime()
+    station_pylon()
     bg_cave()
     grotto_room()
     for v in range(3):
@@ -1415,6 +1644,7 @@ def main():
     chair_crescent()
     avatars()
     npc_merchant()
+    clients()
     with open(os.path.join(OUT, "meta.json"), "w") as f:
         json.dump(META, f, indent=1, sort_keys=True)
     print("wrote", len(os.listdir(OUT)), "files to", OUT)

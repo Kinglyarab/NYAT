@@ -1,6 +1,6 @@
 # N.Y.A.T (Not Your Average Tycoon) — Development Handoff
 
-- **Version:** 0.56 (Movement Feel, Pier Side Entry, Wider Camera)
+- **Version:** 0.60 (Tycoon Floor: Chaos Management Agency)
 - **Last Updated:** December 3, 2026
 - **Target Platform:** Cross-platform 2.5D top-down pixel art (iOS/Android phones, iPad/tablets, Desktop/Steam)
 - **Repo:** github.com/kinglyarab/nyat — playable web build at kinglyarab.github.io/NYAT
@@ -14,7 +14,7 @@
 
 **Current milestone: Phase 1b (first station + economy).** The Walk & Fish Slice is done (owner tested on iPad: fishing feels good, full T1 log completed).
 
-**World map:** Sanctuary ⇄ Social Nexus ⇄ Tier 1 pond / Tier 2 pond. The sanctuary's portal and every pond's return portal lead to the Nexus. Tier 2 (Crystal Grotto) unlocks at 9 Collection Log entries (a full Tier 1 log). Tier 3 (Celestial Cloud Sea) unlocks at 18 entries, but its pond isn't built yet.
+**World map:** Tycoon Floor ⇄ Sanctuary ⇄ Social Nexus ⇄ Tier 1 pond / Tier 2 pond. The sanctuary has two portals: violet to the Nexus, amber to your Tycoon Floor. The sanctuary's portal and every pond's return portal lead to the Nexus. Tier 2 (Crystal Grotto) unlocks at 9 Collection Log entries (a full Tier 1 log). Tier 3 (Celestial Cloud Sea) unlocks at 18 entries, but its pond isn't built yet.
 
 | System | Status | Where |
 |---|---|---|
@@ -33,7 +33,12 @@
 | Rhythm patterns per pond: double notes + hold notes | Done (Grotto only; T1 stays all taps) | `scripts/fishing.gd`, `scripts/fishing_ui.gd` |
 | Collection Log tabs per pond | Done | `scripts/collection_log_ui.gd` |
 | Sell & Salvage stand (Coins / capped Crowns) | Done | `scripts/market_ui.gd`, `data/economy.json` |
-| First tycoon station: Quantum Synthesizer (Chill/Overdrive, jams, 1-tap fix, Smooth Sailing, upgrades, offline Chill earnings) | Done | `scripts/station.gd`, `scripts/station_ui.gd`, `scripts/game_state.gd` |
+| **Tycoon Floor** (separate business area reached from the sanctuary's amber portal) | Done | `scripts/tycoon.gd` |
+| Archetype pick on first visit (Chaos Management Agency built; 4 others "coming soon") | Done | `scripts/archetype_ui.gd` |
+| Agency stations: Intake Desk, Quantum Synthesizer, Slime Containment Vat, Containment Pylon | Done | `data/economy.json`, `scripts/station.gd` |
+| Living business: clients walk in, check in, queue, get served, pay, leave; patience + walk-outs; Hype drives arrivals | Done | `scripts/tycoon.gd`, `scripts/client.gd` |
+| Build mode: buy / place / move stations on a free grid, synergy preview, path-safe placement, floor expansions | Done | `scripts/build_ui.gd` |
+| Station-specific jams (sparks / slime puddle / paperwork), milestone upgrades at Lv 5 and 10, adjacency synergies | Done | `scripts/game_state.gd`, `scripts/station.gd`, `scripts/station_ui.gd` |
 | Collection Log (per-pond tab, T1 only) | Done | `scripts/collection_log_ui.gd` |
 | Tackle Bag (temporary catch storage) | Done (basic) | `scripts/game_state.gd` |
 | Save / load (versioned JSON) | Done | `scripts/save_system.gd` |
@@ -44,6 +49,7 @@
 
 **Controls in the slice:**
 - Station: walk up and press ACTION. Jammed = instant 1-tap fix; otherwise the panel opens and collects its Coins. Stand: walk up to the counter in the Nexus.
+- Build mode (Tycoon Floor only): **B** / controller **LB** / the **Build** button. Touch: tap a shop card, tap the floor to position, tap **Place**; tap a placed station to pick it up and move it. Keyboard/controller: **1–4** pick a shop item, arrows move the cursor, Space/A picks up or places, Esc/B cancels or leaves.
 - Touch: left thumb = floating joystick; bottom-right = big **ACTION** button (interact / cast); **SIT** button left of it; top-right = **Collection Log** and **Chairs** buttons. While fishing, tap anywhere to hit a note (the small X stops fishing).
 - Movement is screen-relative, and **diagonal input follows the floor grid** (v0.56): up+right walks straight along a grid axis, the way piers, walls and rugs run; pure up/down/left/right move straight on screen. Constant 100 px/s on screen. Acceleration is near-instant and stopping is immediate (no ice-skating). The avatar always faces one of the four diagonals.
 - **Camera:** zoom 0.7 (v0.56; `CAMERA_ZOOM` in `main.gd`), so the whole sanctuary fits on an iPad screen. Pixel scaling is fractional at this zoom; acceptable with the current placeholder art, revisit with final art.
@@ -110,7 +116,7 @@
 - **Flex chairs in the build (v0.52, test set, all owned):** **Rickety Wooden Chair** (Common, free starter), **Royal Crown Throne** (Rare: gold frame, red tufted velvet, crown crest with gems, dais), **Crescent Dream Swing** (Ultra-Rare with effects: a sleepy crescent moon in a nightcap floats overhead, a rope swing hangs from it and gently sways the sitter, a nebula cloud drifts underneath, plus sparkles, three orbiting stars, a soft violet glow and occasional shooting stars). Chair picker via the **Chairs** button / C. Chair data lives in `data/chairs.json`; chairs face the camera (SE or SW).
 
 ### Sanctuary chaos, prestige & offline recap
-- **Station chaos (implemented v0.53):** chaos and Overdrive only run while the player is in the sanctuary; away (Nexus, ponds, offline) stations earn at Chill rate with no chaos. A full chaos meter jams the station (earns nothing, sparks/smoke/red light/alarm bubble) until the 1-tap fix. No destruction or theft.
+- **Station chaos (implemented v0.53, moved to the Tycoon Floor v0.60):** chaos and Overdrive only run while the player is on the Tycoon Floor (and not in build mode); away (Nexus, ponds, offline) stations earn at Chill rate with no chaos. A full chaos meter jams the station (earns nothing, sparks/smoke/red light/alarm bubble) until the 1-tap fix. No destruction or theft.
 - **Station chaos (design):** offline-safe (pauses offline and in the Nexus), no destruction or theft. Chill Mode (100% baseline, no upkeep) vs. Overdrive (bonus % and chaos cadence TBD); walk-up 1-tap fixes give bonus Coins + "Smooth Sailing"; adjacency synergies + patrolling Quirk-Technician NPCs.
 - **Dynamic events & special visitors:** temporary boosts and Hype surges; never inject Crowns.
 - **Prestige ("Pivot & Rebrand"):** resets stations, garden plot slots/levels and unspent Coins; grants permanent Meta-Perks; keep or change archetype. Preserves decor, furniture, trophies, grown plants, seeds, Crowns, cosmetics, chairs, pets and Clogs. Hard-blocks if unharvested grown plants remain; warns if seeds are mid-growth.
@@ -143,7 +149,14 @@
 - **Implemented placeholders (v0.53, all in `data/economy.json`, all TBD for the balance pass):**
   - Sell for Coins by rarity: Common 2, Uncommon 15, Rare 60, Ultra-Rare 250, Exotic 600 (Mystery Sunken Chest 40, Crystal Geode Chest 150, Prismatic Arowana 3000).
   - Salvage for Crowns by rarity: Common 0 (can't be salvaged), Uncommon 1, Rare 4, Ultra-Rare 15, Exotic 20 (chests 3 / 8, Prismatic Arowana 40). **Daily salvage cap: 100 Crowns per UTC day** (raised from 40 in v0.55). Salvage stops before an item would go over the cap.
-  - Quantum Synthesizer: 12 Coins/min at Lv 1, +50% base per level, max Lv 10, upgrade cost 60 × level², storage = 30 min of base output, Overdrive +60% and 34 chaos/min (jams after ~3 min), fix bonus = 3 min of output, Smooth Sailing +25% for 2 min, offline Chill earnings capped at 8 h (and by storage).
+  - Shared station rules: +50% base per level, max Lv 10, upgrade cost 60 × level², storage = 30 min of passive output, Overdrive = +60% passive and 1.5× faster jobs but builds chaos, fix bonus = 3 min of output, Smooth Sailing +25% fees/passive for 2 min, offline Chill earnings capped at 8 h (and by storage).
+  - **Intake Desk** (intake): 3 Coins per check-in, 2.4s per client, 4 Coins/min passive, first one free, second 600; jam: Paperwork Avalanche. Lv 5 Fast Track (check-ins twice as fast), Lv 10 VIP Desk (15% of clients are VIPs who pay 3× at their job).
+  - **Quantum Synthesizer** (service, blue jobs): 14 Coins per client, 4.5s, 12 Coins/min passive, 600 / 1200 / 1800; jam: Phase Desync. Lv 5 Twin Chambers (serves 2 at once), Lv 10 Self-Stabilizing (jams clear after 45s).
+  - **Slime Containment Vat** (service, green jobs): 22 Coins per client, 6.5s, 9 Coins/min passive, 450 / 900 / 1350; jam: Slime Overflow. Lv 5 Deep Vat (double storage), Lv 10 Slime Siphon (+50% fees).
+  - **Containment Pylon** (support): 250 / 500 / …, max 4, no clients; neighbouring stations build chaos 40% slower (Containment Field).
+  - **Synergy:** Quantum Synthesizer next to a Slime Vat = **Coolant Loop** (+15% client fees on both). "Next to" = footprints within 0.6 tiles.
+  - **Clients & Hype:** Hype 0–100 (starts 20): +3 per finished job, −6 per walk-out. Arrivals every 13s at 0 Hype down to 4s at 100. Max clients on the floor 4 / 6 / 8 by floor size. Patience 45s per stage (drains 1.5× at a jammed station).
+  - **Floor expansions:** 10×8 (start) → 14×10 for 1,500 → 18×12 for 6,000.
   - **Rates to watch:** active fishing (~2 Coins per common every ~2s) out-earns a Lv 1 station roughly 5×. That matches "modest passive baseline, active play rewarded", but check it in the balance pass.
 - **Anti-RMT (planned):** trade restrictions on brand-new accounts (exact rules TBD).
 - **Non-linear upgrades:** every 5th/10th station upgrade changes behaviour/synergies. Offline Chill Mode cap (hours TBD).
@@ -185,8 +198,12 @@ scripts/
   fishing.gd        cast / bite / rhythm notes / pulls; draws rod, line, bobber, leaping fish
   grotto.gd         Tier 2 pond (extends pond.gd: same pond/pier logic, cave room)
   nexus.gd          Social Nexus: tier portals (positions from meta.json), fountain, stand
-  station.gd        station visuals (frames, coin badge, Overdrive/jam lights, sparks, smoke)
-  station_ui.gd     station panel (collect on open, Chill/Overdrive, upgrade)
+  tycoon.gd         Tycoon Floor: stations on the grid, AStarGrid2D pathing, client queues/service/payments, popups
+  client.gd         one client NPC (walks, queues, job orb, patience bar, hearts / angry bubble)
+  build_ui.gd       build mode (shop bar, cursor, ghost + synergy lines, expand)
+  archetype_ui.gd   business picker on first visit
+  station.gd        station visuals (frames, coin badge, Overdrive/jam lights, per-type jam effects)
+  station_ui.gd     station panel (collect on open, client stats, synergies, milestones, Chill/Overdrive, upgrade)
   market_ui.gd      Sell & Salvage panel
   modal_ui.gd       base for button panels (tap/click, direction-key navigation)
   touch_controls.gd joystick + ACTION + LOG buttons
@@ -209,7 +226,9 @@ HANDOFF.md
   - 1a — **Walk & Fish Slice** (in progress): room, avatar, adaptive input, T1 pond, rhythm fishing, Clog, flex chairs, save.
   - 1b — first station + Chill/Overdrive + 1-tap fix; Coins and selling. **Done v0.53**, plus the Social Nexus and the Sell & Salvage stand.
   - Tier 2 pond (Crystal Grotto) done v0.54.
-  - Next candidates: Tier 3 pond (Celestial Cloud Sea, per the concept render), display pedestals, more stations / archetype choice, Main Storage Vault, Sanctuary Gazette for offline earnings, pond theme rotations.
+  - **v0.60: Tycoon Floor built** for the Chaos Management Agency (see Section 3 numbers and the Build Status table).
+  - Next tycoon candidates: Quirk-Technician NPCs that patrol and fix jams, pop-up dilemmas and special visitors, the Sanctuary Gazette (offline recap), Prestige ("Pivot & Rebrand"), the other four archetypes using the agency as the template, wall/floor decor for the floor.
+  - Other candidates: sanctuary build mode (decor, game furniture, displays), Tier 3 pond, Main Storage Vault, pond theme rotations.
   - 1c — garden plot + seeds; display pedestals.
   - 1d — onboarding + archetypes; prestige.
 - **Phase 2 (async social & cosmetics):** friend visiting, async trading, tiered outfits, VFX pets.
@@ -278,7 +297,11 @@ Updates and replaces the earlier written T3 visual notes.
 - **(v0.55) Daily salvage cap raised to 100 Crowns** (owner call). Safe while there's no trading, since Crowns can't be spent yet. **Revisit in the balance pass before trading goes live:** total Crowns created per day = players × cap, so the cap must be weighed against the Crown sinks (2% trade tax, Crowns Gacha, booth fees), none of which exist yet. Option to consider then: diminishing salvage returns instead of a hard cap.
 - **(v0.54) Tier 3 unlock:** 18 Collection Log entries (all 9 of Tier 1 + 9 of Tier 2's 12).
 - **(v0.54) Harder tiers get harder note patterns** (doubles and holds), configured per pond.
-- **(v0.53) Sell & Salvage stand lives in the Nexus;** first station (Quantum Synthesizer) lives in the sanctuary.
+- **(v0.53) Sell & Salvage stand lives in the Nexus.**
+- **(v0.60) The tycoon has its own floor.** Each sanctuary has an amber portal to a separate Tycoon Floor; the sanctuary itself becomes a blank-canvas hangout (decor, game furniture, chat, loot displays). The Quantum Synthesizer moved to the Tycoon Floor.
+- **(v0.60) First archetype: Chaos Management Agency,** built fully as the template for the other four.
+- **(v0.60) Free grid placement** of stations with adjacency synergies (not fixed slots).
+- **(v0.60) Living business:** NPC clients arrive, queue, get served and pay; jams and waiting cost patience and Hype.
 - **(v0.49) Engine/deploy:** Godot 4.3, GL Compatibility, auto web export to GitHub Pages; first build is the Walk & Fish Slice rather than the whole Phase 1 prompt at once.
 
 ### Open — needs owner decision
@@ -314,7 +337,11 @@ Updates and replaces the earlier written T3 visual notes.
 
 - **Adding a pond:** add its fish and a `ponds.<id>` entry (with `rhythm`) to `data/fishing_drops.json`, give the tier a `pond_id`, generate its room in the art generator (pond/pier numbers go to `meta.json`), make a scene script extending `pond.gd` that sets `pond_key`, and register it in `main.gd` (location map) and `nexus.gd` (`POND_SCENES`).
 - **Rhythm chart:** `fishing.gd` builds notes lazily (`note(k)`, `note_time(k)`); a hold skips the next beat, and specials never come back to back. The UI and the flow test read the same chart.
-- **Station numbers live in GameState, visuals in `station.gd`.** `GameState.tick_stations(dt, present)` runs every frame from `main.gd`; `present` is true only in the sanctuary. Offline time is credited once at startup by `apply_offline()` using each station's `last_unix`.
+- **Stations are typed instances.** `GameState.stations` maps an instance id (`quantum_synthesizer_1`) to its state, including `type` and `pos` (back corner on the floor grid). Type definitions live in `data/economy.json` → `stations`. Save format v2; `SaveSystem._migrate` moves v1 saves (one untyped station) onto the floor.
+- **Placement rules:** `GameState.can_place` (on the floor, no overlap, clear of the client door and the portal home), then `tycoon.candidate_ok` also requires every client spot to stay reachable from the door (AStarGrid2D at half-tile cells).
+- **Client spots:** each station's service spot is just in front of its lit (+gy) face; Twin Chambers adds a second. Queues extend away from that spot.
+- **Clients only run on the Tycoon Floor.** Away from it, stations still earn passive Coins (Chill rate) but there's no client income.
+- **Station numbers live in GameState, visuals in `station.gd`.** `GameState.tick_stations(dt, present)` runs every frame from `main.gd`; `present` is true only on the Tycoon Floor outside build mode. Offline time is credited once at startup by `apply_offline()` using each station's `last_unix`.
 - **Crowns are created in exactly one function: `GameState.salvage()`.** Keep it that way (single faucet).
 - **Nexus portal positions** come from `NEXUS_PORTALS` in the art generator via `meta.json`, so the floor's blue spokes always point at the portals.
 - **Interactable prompts** may be a String or a Callable returning a String (used for live prompts like "collect 34 Coins").
@@ -336,6 +363,8 @@ Updates and replaces the earlier written T3 visual notes.
 
 - **v0.55 (Dec 4, 2026):** daily salvage cap raised from 40 to 100 Crowns; flow test updated.
 - **v0.56 (Dec 4, 2026):** owner feedback: movement felt icy, piers couldn't be entered from the side, camera too close. Movement now accelerates and stops almost instantly, and diagonal input follows the floor grid. Piers can be stepped onto from the side where they sit on land. Camera zoomed out to 0.7. Flow test adds side-entry and no-sliding checks (59 checks).
+
+- **v0.60 (Dec 4, 2026):** owner direction: focus on the tycoon. Built a separate **Tycoon Floor** (amber portal in the sanctuary) with an archetype picker and a fully working **Chaos Management Agency**: Intake Desk, Quantum Synthesizer, Slime Containment Vat, Containment Pylon; NPC clients who check in, queue, get served and pay, with patience, walk-outs, VIPs and Hype-driven arrivals; station-specific jams (Phase Desync sparks, Slime Overflow puddle, Paperwork Avalanche); Lv 5 / Lv 10 milestone upgrades; Coolant Loop synergy and Containment Field aura; build mode with a shop, ghost preview, synergy lines, path-safe placement and moving; floor expansions (10×8 → 14×10 → 18×12). The sanctuary is now the hangout space. New agency art (three floor sizes, three stations, four client looks, amber portal). Save format v2 with migration. Flow test now has 82 checks.
 
 ## 8. Original Phase 1 Starter Prompt (reference)
 The full Phase 1 scope from the pre-Claude brainstorm, kept for reference. It is being built incrementally (see roadmap 1a–1d) rather than in one pass.

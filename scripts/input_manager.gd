@@ -78,6 +78,14 @@ func chairs_label() -> String:
 			return "C"
 	return "Select"
 
+func build_label() -> String:
+	match mode:
+		Mode.TOUCH:
+			return ""
+		Mode.KEYBOARD:
+			return "B"
+	return "LB"
+
 func cancel_label() -> String:
 	match mode:
 		Mode.TOUCH:
@@ -92,7 +100,7 @@ func vibrate(ms: int) -> void:
 		Input.vibrate_handheld(ms)
 
 func _setup_actions() -> void:
-	var acts := ["move_left", "move_right", "move_up", "move_down", "action", "log", "cancel", "sit", "chairs"]
+	var acts := ["move_left", "move_right", "move_up", "move_down", "action", "log", "cancel", "sit", "chairs", "build"]
 	for a in acts:
 		if InputMap.has_action(a):
 			InputMap.erase_action(a)
@@ -106,6 +114,7 @@ func _setup_actions() -> void:
 	_key("cancel", KEY_ESCAPE)
 	_key("sit", KEY_X)
 	_key("chairs", KEY_C)
+	_key("build", KEY_B)
 	_btn("move_left", JOY_BUTTON_DPAD_LEFT)
 	_btn("move_right", JOY_BUTTON_DPAD_RIGHT)
 	_btn("move_up", JOY_BUTTON_DPAD_UP)
@@ -115,6 +124,7 @@ func _setup_actions() -> void:
 	_btn("cancel", JOY_BUTTON_B)
 	_btn("sit", JOY_BUTTON_X)
 	_btn("chairs", JOY_BUTTON_BACK)
+	_btn("build", JOY_BUTTON_LEFT_SHOULDER)
 	_axis("move_left", JOY_AXIS_LEFT_X, -1.0)
 	_axis("move_right", JOY_AXIS_LEFT_X, 1.0)
 	_axis("move_up", JOY_AXIS_LEFT_Y, -1.0)

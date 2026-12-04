@@ -8,59 +8,55 @@ var out := "/tmp/nyat_shots/"
 func _ready() -> void:
 	DirAccess.make_dir_recursive_absolute(out)
 	SaveSystem.wipe()
-	for id in GameState.ponds["sunlit_park_pond"]["fish"]:
-		GameState.clog[id] = 1
 	main = load("res://scenes/main.tscn").instantiate()
 	add_child(main)
-	await _wait(1.0)
-	main.go_to("grotto", "portal")
-	await _wait(1.8)
-	var p = main.player
-	p.place(Vector2(6.5, 10.5))
-	p.face("NE")
+	await _wait(3.0)
+	main.player.place(main.world.spawns["agency"] + Vector2(-0.6, 0.4))
+	main.player.face("NE")
+	await _wait(0.8)
+	await _shot("01_sanctuary_amber_portal")
+	main.go_to("tycoon", "portal")
 	await _wait(1.6)
-	await _shot("01_grotto")
-	p.place(Vector2(9.45, 8.2))
-	p.face("NE")
-	await _wait(0.6)
-	await _shot("02_grotto_walkway")
-	main.touch.fishing_mode = true
-	main.fishing.start(p, main.world, p.front_point(2.2))
-	var f = main.fishing
-	f.holds_chance = 0.3
-	f.doubles_chance = 0.3
-	while f.state != f.S.RHYTHM:
-		await get_tree().process_frame
-	# wait until both a hold and a double are on the bar
-	var shot_bar := false
-	var guard := 0
-	while not shot_bar and guard < 600:
-		guard += 1
-		await get_tree().process_frame
-		var has_hold := false
-		var has_pair := false
-		for k in range(maxi(0, f.next_note - 1), f.next_note + 8):
-			var n: Dictionary = f.note(k)
-			if n["t"] - f.clock < 1.65 and n["t"] + n["dur"] - f.clock > -0.1:
-				has_hold = has_hold or n["kind"] == "hold"
-				has_pair = has_pair or n["pair"]
-		if has_hold and has_pair:
-			await _shot("03_rhythm_hold_double")
-			shot_bar = true
-	f.cancel("")
-	main.fishing_ui.show_catch("prismatic_arowana", true)
-	f.state = f.S.CARD
-	GameState.clog["prismatic_arowana"] = 1
-	await _wait(0.6)
-	await _shot("04_exotic_card")
-	main.fishing_ui.hide_card()
-	f.state = f.S.IDLE
-	p.frozen = false
-	for id in ["crystal_minnow", "glowfin_tetra", "prism_perch", "lantern_eel", "amethyst_angelfish", "geode_crab", "crystal_geode_chest", "mirror_koi", "aurora_betta"]:
-		GameState.clog[id] = 1
-	main.toggle_log()
+	await _shot("02_archetype_pick")
+	main.arch_ui.press(0)
 	await _wait(0.4)
-	await _shot("05_log_grotto")
+	GameState.coins = 4000
+	var w = main.world
+	GameState.buy_station("slime_vat", Vector2(3.8, 0.4))
+	GameState.buy_station("containment_pylon", Vector2(7.0, 2.6))
+	w.refresh_stations()
+	GameState.tycoon["hype"] = 80.0
+	main.player.place(Vector2(6.6, 4.2))
+	main.player.face("NW")
+	Engine.time_scale = 3.0
+	for i in 4:
+		w.spawn_client()
+		await _wait(0.6)
+	await _wait(6.0)
+	Engine.time_scale = 1.0
+	await _wait(0.2)
+	await _shot("03_agency_clients")
+	GameState.station_set_mode("slime_vat_1", "overdrive")
+	GameState.stations["slime_vat_1"]["jammed"] = true
+	GameState.stations["slime_vat_1"]["jammed_at"] = GameState.now_unix() - 10
+	GameState.stations["reception_desk_1"]["jammed"] = true
+	await _wait(1.0)
+	await _shot("04_jams")
+	GameState.stations["slime_vat_1"]["jammed"] = false
+	GameState.stations["reception_desk_1"]["jammed"] = false
+	main.use_station("quantum_synthesizer_1")
+	await _wait(0.5)
+	await _shot("05_station_panel")
+	main.station_ui.close()
+	main.toggle_build()
+	await _wait(0.8)
+	main.build_ui.start_buy("quantum_synthesizer")
+	main.build_ui.cursor = Vector2(5.4, 4.6)
+	await _wait(0.6)
+	await _shot("06_build_mode_ghost")
+	main.build_ui.cursor = Vector2(5.0, 2.2)
+	await _wait(0.4)
+	await _shot("07_build_mode_synergy")
 	get_tree().quit()
 
 func _wait(s: float) -> void:

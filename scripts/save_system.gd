@@ -3,7 +3,7 @@ extends Node
 # To change the save format: bump VERSION and add a step in _migrate().
 
 const PATH := "user://nyat_save.json"
-const VERSION := 1
+const VERSION := 2
 
 var loaded := false
 
@@ -20,6 +20,7 @@ func save_game() -> void:
 		"chairs_owned": GameState.chairs_owned,
 		"equipped_chair": GameState.equipped_chair,
 		"stations": GameState.stations,
+		"tycoon": GameState.tycoon,
 		"salvage_day": GameState.salvage_day,
 		"salvage_today": GameState.salvage_today,
 	}
@@ -61,15 +62,27 @@ func load_game() -> bool:
 	if eq in GameState.chairs_owned:
 		GameState.equipped_chair = eq
 	var sts: Dictionary = data.get("stations", {})
-	for sid in GameState.stations:
-		if sts.has(sid) and typeof(sts[sid]) == TYPE_DICTIONARY:
-			var st: Dictionary = GameState._new_station()
-			for k in st:
-				if sts[sid].has(k):
-					st[k] = sts[sid][k]
-			st["level"] = int(st["level"])
-			st["jammed"] = bool(st["jammed"])
-			GameState.stations[sid] = st
+	GameState.stations = {}
+	for sid in sts:
+		var src = sts[sid]
+		if typeof(src) != TYPE_DICTIONARY:
+			continue
+		var type: String = src.get("type", sid)
+		if GameState.type_def(type).is_empty():
+			continue
+		var st: Dictionary = GameState._new_station(type)
+		for k in st:
+			if src.has(k):
+				st[k] = src[k]
+		st["level"] = int(st["level"])
+		st["jammed"] = bool(st["jammed"])
+		GameState.stations[sid] = st
+	var ty: Dictionary = data.get("tycoon", {})
+	for k in GameState.tycoon:
+		if ty.has(k):
+			GameState.tycoon[k] = ty[k]
+	GameState.tycoon["floor"] = int(GameState.tycoon["floor"])
+	GameState.tycoon["hype"] = float(GameState.tycoon["hype"])
 	GameState.salvage_day = int(data.get("salvage_day", -1))
 	GameState.salvage_today = int(data.get("salvage_today", 0))
 	loaded = true
@@ -78,10 +91,19 @@ func load_game() -> bool:
 
 func _migrate(data: Dictionary) -> Dictionary:
 	var v := int(data.get("version", 1))
-	# Example for later:
-	# if v == 1:
-	#     data["new_field"] = default
-	#     v = 2
+	if v == 1:
+		# v1 kept one station keyed by its type with no position; it moves to the
+		# Tycoon Floor as an instance at the starter spot.
+		var old: Dictionary = data.get("stations", {})
+		var moved := {}
+		for key in old:
+			var st: Dictionary = old[key]
+			st["type"] = key
+			var sp: Array = GameState.economy.get("tycoon", {}).get("starter", {}).get(key, [4, 2])
+			st["pos"] = sp
+			moved[key + "_1"] = st
+		data["stations"] = moved
+		v = 2
 	data["version"] = v
 	return data
 

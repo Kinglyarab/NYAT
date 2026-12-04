@@ -224,45 +224,136 @@ func _ready() -> void:
 	await _sec(1.0)
 	_check(GameState.location == "sanctuary", "home portal leads to the sanctuary")
 
-	# --- the Quantum Synthesizer
-	var sid := "quantum_synthesizer"
-	var st: Dictionary = GameState.stations[sid]
-	st["buffer"] = 0.0
-	GameState.station_set_mode(sid, "chill")
-	GameState.tick_stations(60.0, true)
-	_check(absf(float(st["buffer"]) - 12.0) < 0.5, "Chill makes 12 Coins a minute at level 1 (%.1f)" % st["buffer"])
-	GameState.station_set_mode(sid, "overdrive")
-	GameState.tick_stations(60.0, true)
-	_check(float(st["buffer"]) > 30.0 and float(st["chaos"]) > 30.0, "Overdrive earns more and builds chaos")
-	GameState.tick_stations(60.0, false)
-	_check(float(st["chaos"]) < 100.0 and not st["jammed"], "chaos pauses while you're away")
-	GameState.tick_stations(200.0, true)
-	_check(st["jammed"], "too much chaos jams the station")
-	var b0 := float(st["buffer"])
-	GameState.tick_stations(60.0, true)
-	_check(float(st["buffer"]) == b0, "a jammed station makes nothing")
-	var c1 := GameState.coins
-	main.use_station(sid)
-	_check(not st["jammed"] and GameState.coins > c1 and GameState.now_unix() < int(st["smooth_until"]), "the 1-tap fix clears the jam, pays a bonus, starts Smooth Sailing")
-	await _sec(0.2)
-	var c2 := GameState.coins
-	main.use_station(sid)
-	await _sec(0.2)
-	_check(main.station_ui.visible and GameState.coins > c2 and int(st["buffer"]) == 0, "opening the panel collects the Coins")
-	GameState.coins = 10000
-	_check(GameState.station_upgrade(sid) and int(st["level"]) == 2, "upgrading raises the level")
-	await _press("cancel")
-	await _sec(0.2)
-	st["buffer"] = 0.0
-	st["last_unix"] = GameState.now_unix() - 3600
-	var off := GameState.apply_offline(sid)
-	_check(off == GameState.station_buffer_cap(sid), "an hour away fills storage up to its cap (%d)" % off)
-	# the station via the ACTION button
-	main.player.place(Vector2(9.25, 8.9))
+	# --- the Tycoon Floor: Chaos Management Agency
+	var sw = main.world
+	_check(sw.spawns.has("agency"), "the sanctuary has a portal to the Tycoon Floor")
+	main.player.place(sw.spawns["agency"])
 	main.player.face("NE")
 	await get_tree().process_frame
-	var tgt = main._current_target()
-	_check(tgt is Dictionary and str(tgt["prompt"].call()).begins_with("Quantum"), "walking up to the station shows its prompt")
+	await _press()
+	await _sec(1.2)
+	_check(GameState.location == "tycoon", "the amber portal opens the Tycoon Floor")
+	_check(main.arch_ui.visible, "first visit asks you to choose a business")
+	main.arch_ui.press(0)
+	await _sec(0.3)
+	_check(GameState.tycoon["archetype"] == "chaos_agency" and GameState.owned_count("reception_desk") == 1 and GameState.owned_count("quantum_synthesizer") == 1, "choosing the agency sets up an Intake Desk and a Quantum Synthesizer")
+	var tw = main.world
+	_check(tw.station_sprites.size() == 2, "both stations appear on the floor")
+	var sid := "quantum_synthesizer_1"
+	var desk := "reception_desk_1"
+	var st: Dictionary = GameState.stations[sid]
+	# passive production and chaos (present = on the Tycoon Floor)
+	st["buffer"] = 0.0
+	GameState.tick_stations(60.0, true)
+	_check(absf(float(st["buffer"]) - 12.0) < 0.5, "Chill makes 12 passive Coins a minute at level 1 (%.1f)" % st["buffer"])
+	GameState.station_set_mode(sid, "overdrive")
+	GameState.tick_stations(60.0, false)
+	_check(float(st["chaos"]) == 0.0, "chaos pauses while you're away")
+	GameState.tick_stations(200.0, true)
+	_check(st["jammed"], "Overdrive chaos jams the station")
+	var c1 := GameState.coins
+	main.use_station(sid)
+	_check(not st["jammed"] and GameState.coins > c1, "the 1-tap fix clears the jam and pays a bonus")
+	GameState.station_set_mode(sid, "chill")
+	# clients
+	Engine.time_scale = 4.0
+	GameState.tycoon["hype"] = 60.0
+	var served0 := int(GameState.tycoon["served"])
+	var coins0 := GameState.coins
+	tw.spawn_client()
+	var waited := 0.0
+	while int(GameState.tycoon["served"]) < served0 + 2 and waited < 40.0:
+		await _sec(0.5)
+		waited += 0.5
+	_check(int(GameState.tycoon["served"]) >= served0 + 2, "a client checks in at the desk and gets served at the machine")
+	_check(GameState.coins > coins0, "clients pay Coins (%d)" % (GameState.coins - coins0))
+	_check(float(GameState.tycoon["hype"]) > 60.0, "served clients raise Hype")
+	# a jam stalls service
+	tw.clear_clients()
+	st["jammed"] = true
+	var cj = tw.spawn_client()
+	cj.state = cj.S.TO_JOB
+	cj.job = "quantum"
+	waited = 0.0
+	while not cj.serving and waited < 20.0:
+		await _sec(0.25)
+		waited += 0.25
+	await _sec(1.0)
+	_check(cj.serving and cj.progress == 0.0, "a jammed station can't serve its client")
+	var pat: float = cj.patience
+	await _sec(1.0)
+	_check(cj.patience < pat, "waiting at a jammed station drains patience")
+	main.use_station(sid)
+	await _sec(1.0)
+	_check(cj.progress > 0.0 or cj.state == cj.S.LEAVING, "fixing the jam resumes service")
+	# walk-outs cost Hype
+	tw.clear_clients()
+	var cw = tw.spawn_client()
+	cw.patience = 0.5
+	var hype0 := float(GameState.tycoon["hype"])
+	await _sec(1.0)
+	_check(float(GameState.tycoon["hype"]) < hype0 and (not is_instance_valid(cw) or cw.state == cw.S.LEAVING), "a client who runs out of patience walks out and Hype drops")
+	Engine.time_scale = 1.0
+	tw.clear_clients()
+
+	# --- build mode: buy, place, synergy, invalid spots, move
+	GameState.coins = 5000
+	main.toggle_build()
+	await _sec(0.3)
+	_check(main.build_ui.visible and tw.paused_for_build, "B opens build mode and pauses clients")
+	_check(not tw.candidate_ok("slime_vat", Vector2(5.4, 0.8)), "can't place on top of another station")
+	_check(not tw.candidate_ok("slime_vat", Vector2(0.3, GameState.floor_size().y - 2.0)), "can't block the client door")
+	_check(not tw.candidate_ok("slime_vat", Vector2(9.5, 3.0)), "can't place off the floor")
+	main.build_ui.start_buy("slime_vat")
+	main.build_ui.cursor = Vector2(3.8, 0.4) + GameState.type_footprint("slime_vat") / 2.0
+	var fee_before := GameState.client_fee(sid)
+	main.build_ui.place()
+	await get_tree().process_frame
+	var vat := "slime_vat_1"
+	_check(GameState.stations.has(vat) and GameState.coins == 5000 - 450, "buying a Slime Vat places it and charges 450")
+	var syn_names: Array = GameState.synergies(sid).map(func(x): return x["name"])
+	_check("Coolant Loop" in syn_names, "Quantum Synthesizer next to a Slime Vat forms a Coolant Loop")
+	_check(GameState.client_fee(sid) > fee_before, "the synergy raises client fees (%d -> %d)" % [fee_before, GameState.client_fee(sid)])
+	main.build_ui.pick_up(vat)
+	main.build_ui.cursor = Vector2(4.0, 5.0) + GameState.type_footprint("slime_vat") / 2.0
+	main.build_ui.place()
+	_check(GameState.station_pos(vat).distance_to(Vector2(4.0, 5.0)) < 0.3, "picking up and placing moves a station")
+	_check(not ("Coolant Loop" in GameState.synergies(sid).map(func(x): return x["name"])), "moving it away breaks the synergy")
+	main.build_ui.start_buy("containment_pylon")
+	main.build_ui.cursor = Vector2(5.95, 2.4)
+	main.build_ui.place()
+	_check(not GameState.stations.has("containment_pylon_1") or tw.layout_ok(), "placements never cut clients off from a station")
+	await _press("cancel")
+	await _sec(0.3)
+	_check(not main.build_ui.visible and not tw.paused_for_build, "Esc leaves build mode")
+	# milestones
+	GameState.stations[sid]["level"] = 5
+	_check(GameState.station_capacity(sid) == 2, "Lv 5 Twin Chambers serves two clients at once")
+	GameState.stations[desk]["level"] = 5
+	var ss := GameState.service_secs(desk)
+	_check(absf(ss - 1.2) < 0.05, "Lv 5 Fast Track halves check-in time (%.2fs)" % ss)
+	# expansion
+	GameState.coins = 2000
+	main.toggle_build()
+	await _sec(0.3)
+	main.build_ui.expand()
+	await _sec(1.5)
+	_check(int(GameState.tycoon["floor"]) == 1 and GameState.floor_size() == Vector2(14, 10), "expanding grows the floor to 14x10")
+	_check(GameState.location == "tycoon" and main.world.station_sprites.size() == GameState.stations.size(), "stations survive the expansion")
+	if main.build_ui.visible:
+		main.build_ui.close()
+	await _sec(0.3)
+	# offline earnings
+	var q: Dictionary = GameState.stations[sid]
+	q["buffer"] = 0.0
+	q["jammed"] = false
+	q["last_unix"] = GameState.now_unix() - 3600
+	var off := GameState.apply_offline(sid)
+	_check(off == GameState.station_buffer_cap(sid), "an hour away fills storage up to its cap (%d)" % off)
+	# save migration from the v1 format (one station keyed by type, no position)
+	var v1 := {"version": 1, "stations": {"quantum_synthesizer": {"level": 3, "mode": "chill", "buffer": 5.0, "chaos": 0.0, "jammed": false, "smooth_until": 0, "last_unix": 0}}}
+	var v2: Dictionary = SaveSystem._migrate(v1)
+	_check(v2["stations"].has("quantum_synthesizer_1") and v2["stations"]["quantum_synthesizer_1"]["type"] == "quantum_synthesizer" and int(v2["stations"]["quantum_synthesizer_1"]["level"]) == 3, "old saves move their station onto the Tycoon Floor")
 
 	# --- save round-trip
 	var n := GameState.clog.size()
@@ -271,7 +362,8 @@ func _ready() -> void:
 	SaveSystem.load_game()
 	_check(GameState.clog.size() == n, "save/load keeps the Collection Log")
 	_check(GameState.equipped_chair == "crescent_dream_swing", "save/load keeps the equipped chair")
-	_check(int(GameState.stations["quantum_synthesizer"]["level"]) == 2, "save/load keeps the station level")
+	_check(int(GameState.stations["quantum_synthesizer_1"]["level"]) == 5 and GameState.stations.has("slime_vat_1"), "save/load keeps stations, levels and placements")
+	_check(int(GameState.tycoon["floor"]) == 1 and GameState.tycoon["archetype"] == "chaos_agency", "save/load keeps the business and floor size")
 	_check(GameState.salvage_left() == 0, "save/load keeps today's salvage tally")
 	if not _failed:
 		print("FLOW TEST PASSED")

@@ -14,7 +14,9 @@ var _banner_sub := ""
 var _banner_t := 99.0
 var log_btn: Button
 var chairs_btn: Button
+var build_btn: Button
 signal chairs_pressed
+signal build_pressed
 var _previews: Array = []        # [{id, t}] small fading catch boxes (top-left)
 
 func _ready() -> void:
@@ -50,6 +52,13 @@ func _ready() -> void:
 	chairs_btn.offset_bottom = 94
 	chairs_btn.pressed.connect(func(): chairs_pressed.emit())
 	add_child(chairs_btn)
+	build_btn = log_btn.duplicate(0) as Button
+	build_btn.text = "Build"
+	build_btn.offset_top = 100
+	build_btn.offset_bottom = 124
+	build_btn.pressed.connect(func(): build_pressed.emit())
+	add_child(build_btn)
+	GameState.tycoon_changed.connect(queue_redraw)
 
 func set_prompt(p: String) -> void:
 	if p != prompt:
@@ -108,6 +117,18 @@ func _draw() -> void:
 	var cl := InputMgr.chairs_label()
 	if cl != "":
 		UiDraw.text(self, Vector2(vs.x - 124, 87), cl, 9, Color(1, 1, 1, 0.6), true)
+	var on_floor: bool = GameState.location == "tycoon" and GameState.tycoon["archetype"] != ""
+	build_btn.visible = on_floor
+	if on_floor:
+		var bl := InputMgr.build_label()
+		if bl != "":
+			UiDraw.text(self, Vector2(vs.x - 124, 117), bl, 9, Color(1, 1, 1, 0.6), true)
+		# agency status: Hype and clients served
+		var hr := Rect2(8, 8, 170, 34)
+		UiDraw.panel(self, hr)
+		UiDraw.text(self, hr.position + Vector2(8, 14), "Hype", 10, Color("ff9a4a"))
+		UiDraw.meter(self, Rect2(hr.position.x + 40, hr.position.y + 6, 120, 8), float(GameState.tycoon["hype"]) / 100.0, Color("ff9a4a"))
+		UiDraw.text(self, hr.position + Vector2(8, 28), "Clients served: %d" % int(GameState.tycoon.get("served", 0)), 9, Color(1, 1, 1, 0.7))
 	# catch previews (top-left), newest at the top
 	var py := 10.0
 	for i in range(_previews.size() - 1, -1, -1):

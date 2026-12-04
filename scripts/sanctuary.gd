@@ -1,11 +1,10 @@
 extends "res://scripts/world_base.gd"
 # Starter sanctuary (isometric). Brick-and-panel walls with a porthole onto the
 # Social Nexus, a cosmic window, neon sign, pendant lamps, the Rickety Wooden Chair
-# the Nexus Portal and the first tycoon station (Quantum Synthesizer).
+# the Nexus Portal and the portal to your Tycoon Floor. This room is your hangout:
+# decor, game furniture and displays (build mode for it comes later).
 
 var main: Node
-var station_nodes: Array = []
-const StationScript := preload("res://scripts/station.gd")
 
 func build() -> void:
 	bg_name = "bg_space"
@@ -35,21 +34,18 @@ func build() -> void:
 	add_interactable(Rect2(portal_g + Vector2(0, pfp.y), Vector2(pfp.x, 0.6)), "Enter the Nexus Portal",
 		func(): main.go_to("nexus", "home"))
 
-	# first tycoon station
-	var st_g := Vector2(8.5, 7.3)
-	var st_spr := add_prop("station_quantum_0", st_g)
-	var station := StationScript.new()
-	add_child(station)
-	station.setup("quantum_synthesizer", st_spr, self)
-	station_nodes.append(station)
-	var sfp := Art.footprint("station_quantum_0")
-	add_interactable(Rect2(st_g, sfp).grow(0.3), func() -> String:
-		var st: Dictionary = GameState.stations["quantum_synthesizer"]
-		if st["jammed"]:
-			return "Fix the jammed Quantum Synthesizer!"
-		var n := int(st["buffer"])
-		return "Quantum Synthesizer" + ("  ·  collect %d Coins" % n if n > 0 else ""),
-		func(): main.use_station("quantum_synthesizer"))
+	# portal to the Tycoon Floor (your business); the sanctuary itself is your hangout
+	var biz_g := Vector2(8.6, 7.3)
+	var bframes := []
+	for i in 6:
+		bframes.append(Art.tex("prop_portal_biz_%d" % i))
+	var biz := add_prop("prop_portal_biz_0", biz_g, true, "prop_portal_0")
+	animate(biz, bframes, 8.0)
+	add_interactable(Rect2(biz_g + Vector2(0, pfp.y), Vector2(pfp.x, 0.6)), func() -> String:
+		return "Enter your Agency" if GameState.tycoon["archetype"] != "" else "Open your business",
+		func(): main.go_to("tycoon", "portal"))
+	spawns["agency"] = biz_g + Vector2(pfp.x / 2.0, pfp.y + 0.7)
+	light_at(biz, Color(1.0, 0.6, 0.25), 0.9, 0.7)
 
 	var pendants := []
 	for g in [Vector2(4.6, 2.8), Vector2(7.6, 6.2), Vector2(2.6, 7.6)]:

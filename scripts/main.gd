@@ -6,6 +6,9 @@ const SanctuaryScript := preload("res://scripts/sanctuary.gd")
 const PondScript := preload("res://scripts/pond.gd")
 const NexusScript := preload("res://scripts/nexus.gd")
 const GrottoScript := preload("res://scripts/grotto.gd")
+const TycoonScript := preload("res://scripts/tycoon.gd")
+const BuildUiScript := preload("res://scripts/build_ui.gd")
+const ArchetypeUiScript := preload("res://scripts/archetype_ui.gd")
 const StationUiScript := preload("res://scripts/station_ui.gd")
 const MarketUiScript := preload("res://scripts/market_ui.gd")
 const PlayerScript := preload("res://scripts/player.gd")
@@ -29,6 +32,8 @@ var log_ui: Control
 var chair_ui: Control
 var station_ui: Control
 var market_ui: Control
+var build_ui: Control
+var arch_ui: Control
 var flex_chair: Node2D
 var fade: ColorRect
 var busy := false
@@ -70,6 +75,10 @@ func _ready() -> void:
 	ui.add_child(station_ui)
 	market_ui = MarketUiScript.new()
 	ui.add_child(market_ui)
+	build_ui = BuildUiScript.new()
+	ui.add_child(build_ui)
+	arch_ui = ArchetypeUiScript.new()
+	ui.add_child(arch_ui)
 	fade = ColorRect.new()
 	fade.color = Color(0.05, 0.03, 0.08, 1)
 	fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -83,6 +92,10 @@ func _ready() -> void:
 	chair_ui.equipped.connect(_on_chair_equipped)
 	station_ui.closed.connect(_on_log_closed)
 	market_ui.closed.connect(_on_log_closed)
+	build_ui.closed.connect(_on_build_closed)
+	arch_ui.closed.connect(_on_log_closed)
+	arch_ui.chosen.connect(_on_archetype_chosen)
+	hud.build_pressed.connect(toggle_build)
 	GameState.caught.connect(_on_caught)
 
 	# stations kept earning (in Chill) while you were away
@@ -92,7 +105,7 @@ func _ready() -> void:
 	if offline > 0:
 		hud.toast("While you were away your stations made %d Coins" % offline)
 
-	var loc := GameState.location if GameState.location in ["sanctuary", "pond", "nexus", "grotto"] else "sanctuary"
+	var loc := GameState.location if GameState.location in ["sanctuary", "pond", "nexus", "grotto", "tycoon"] else "sanctuary"
 	go_to(loc, "default", true)
 
 func go_to(loc: String, spawn: String, instant := false) -> void:
@@ -106,7 +119,9 @@ func go_to(loc: String, spawn: String, instant := false) -> void:
 	if world != null:
 		world.queue_free()
 		world = null
-	world = {"pond": PondScript, "nexus": NexusScript, "grotto": GrottoScript}.get(loc, SanctuaryScript).new()
+	if build_ui.visible:
+		build_ui.close()
+	world = {"pond": PondScript, "nexus": NexusScript, "grotto": GrottoScript, "tycoon": TycoonScript}.get(loc, SanctuaryScript).new()
 	world.main = self
 	add_child(world)
 	move_child(world, 0)
@@ -134,12 +149,21 @@ func go_to(loc: String, spawn: String, instant := false) -> void:
 			hud.banner("The Social Nexus", "Portals to every pond  ·  Sell & Salvage")
 		"grotto":
 			hud.banner("Crystal Grotto", "Tier 2  ·  Basic & Exotic fish  ·  rotates biweekly")
+		"tycoon":
+			if GameState.tycoon["archetype"] != "":
+				hud.banner("Chaos Management Agency", "Clients in, chaos out  ·  %s to build" % (InputMgr.build_label() if InputMgr.build_label() != "" else "Build button"))
 		_:
-			hud.banner("Your Sanctuary", "Your Quantum Synthesizer is humming.")
+			hud.banner("Your Sanctuary", "Your hangout  ·  your business is through the amber portal")
 	var tw2 := create_tween()
 	tw2.tween_property(fade, "modulate:a", 0.0, 0.35)
 	await tw2.finished
 	busy = false
+	if loc == "tycoon":
+		if GameState.tycoon["archetype"] == "":
+			_open_modal(arch_ui)
+			arch_ui.open()
+		elif spawn == "build":
+			toggle_build()
 
 # Follows the player with a little look-ahead, clamped to the room art.
 func _cam_target() -> Vector2:
@@ -157,9 +181,19 @@ func _cam_target() -> Vector2:
 func _process(delta: float) -> void:
 	if world == null or player == null:
 		return
-	_cam_pos = _cam_pos.lerp(_cam_target(), 1.0 - exp(-delta * 6.0))
+	var zoom_target := CAMERA_ZOOM
+	var cam_t := _cam_target()
+	if build_ui.visible:
+		# show the whole floor while building
+		var b: Rect2 = world.bounds
+		var vs := get_viewport_rect().size - Vector2(0, 80)
+		zoom_target = minf(CAMERA_ZOOM, minf(vs.x / b.size.x, vs.y / b.size.y) * 1.05)
+		cam_t = b.get_center() + Vector2(0, 40.0 / zoom_target)
+	var z := lerpf(camera.zoom.x, zoom_target, 1.0 - exp(-delta * 6.0))
+	camera.zoom = Vector2(z, z)
+	_cam_pos = _cam_pos.lerp(cam_t, 1.0 - exp(-delta * 6.0))
 	camera.global_position = _cam_pos.round()
-	GameState.tick_stations(delta, GameState.location == "sanctuary" and not busy)
+	GameState.tick_stations(delta, GameState.location == "tycoon" and not busy and not build_ui.visible)
 	if busy or modal_open() or fishing.active():
 		hud.set_prompt("")
 		touch.prompt_active = false
@@ -181,6 +215,9 @@ func _process(delta: float) -> void:
 		return
 	if Input.is_action_just_pressed("chairs"):
 		toggle_chairs()
+		return
+	if Input.is_action_just_pressed("build") and GameState.location == "tycoon":
+		toggle_build()
 		return
 	if Input.is_action_just_pressed("sit"):
 		if player.sitting:
@@ -237,10 +274,30 @@ func _on_chair_equipped(_id: String) -> void:
 		sit_in_chair()
 
 func modal_open() -> bool:
-	return log_ui.visible or chair_ui.visible or station_ui.visible or market_ui.visible
+	return log_ui.visible or chair_ui.visible or station_ui.visible or market_ui.visible or build_ui.visible or arch_ui.visible
+
+func toggle_build() -> void:
+	if GameState.location != "tycoon" or GameState.tycoon["archetype"] == "" or fishing.active():
+		return
+	if build_ui.visible:
+		build_ui.close()
+		return
+	_open_modal(build_ui)
+	if player.sitting:
+		player.stand_up()
+	build_ui.open(world)
+
+func _on_build_closed() -> void:
+	_on_log_closed()
+
+func _on_archetype_chosen(arch: String) -> void:
+	GameState.choose_archetype(arch)
+	if world != null and world.has_method("refresh_stations"):
+		world.refresh_stations()
+	hud.banner("Chaos Management Agency", "Your Intake Desk is ready. Clients are on their way!")
 
 func _open_modal(m: Control) -> void:
-	for other in [log_ui, chair_ui, station_ui, market_ui]:
+	for other in [log_ui, chair_ui, station_ui, market_ui, build_ui, arch_ui]:
 		if other != m and other.visible:
 			other.close()
 	player.frozen = true

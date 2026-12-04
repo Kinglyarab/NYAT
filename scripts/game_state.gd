@@ -58,8 +58,6 @@ func _load_data() -> void:
 		var ed = JSON.parse_string(ef.get_as_text())
 		if typeof(ed) == TYPE_DICTIONARY:
 			economy = ed
-	for sid in economy.get("stations", {}):
-		stations[sid] = _new_station()
 	var cf := FileAccess.open("res://data/chairs.json", FileAccess.READ)
 	if cf != null:
 		var cd = JSON.parse_string(cf.get_as_text())
@@ -247,22 +245,87 @@ func sell_all_rarity(rarity: String) -> int:
 			earned += sell(id, bag_count(id))
 	return earned
 
-# ------------------------------------------------------------------ stations
+# ------------------------------------------------------------------ tycoon / stations
+# The player owns station INSTANCES (id -> state) of station TYPES (economy.json).
+# Instances live on the Tycoon Floor grid at `pos` (back corner, grid units).
+# Overdrive and chaos only run while the player is on the Tycoon Floor ("present");
+# away, stations earn their passive Coins at the Chill rate with no chaos.
 
-func _new_station() -> Dictionary:
-	return {"level": 1, "mode": "chill", "buffer": 0.0, "chaos": 0.0, "jammed": false,
-		"smooth_until": 0, "last_unix": now_unix()}
+var tycoon: Dictionary = {"archetype": "", "floor": 0, "hype": 20.0, "served": 0}
+signal tycoon_changed
+
+func _new_station(type := "quantum_synthesizer", pos := Vector2.ZERO) -> Dictionary:
+	return {"type": type, "pos": [pos.x, pos.y], "level": 1, "mode": "chill", "buffer": 0.0, "chaos": 0.0,
+		"jammed": false, "jammed_at": 0, "smooth_until": 0, "last_unix": now_unix()}
+
+func type_def(type: String) -> Dictionary:
+	return economy.get("stations", {}).get(type, {})
+
+func station_type(id: String) -> String:
+	return stations[id].get("type", "")
 
 func station_def(id: String) -> Dictionary:
-	return economy.get("stations", {}).get(id, {})
+	return type_def(station_type(id))
+
+func station_pos(id: String) -> Vector2:
+	var p: Array = stations[id]["pos"]
+	return Vector2(float(p[0]), float(p[1]))
+
+func type_footprint(type: String) -> Vector2:
+	return Art.footprint("%s_0" % type_def(type).get("art", "station_quantum"))
+
+func station_rect(id: String) -> Rect2:
+	return Rect2(station_pos(id), type_footprint(station_type(id)))
+
+func has_milestone(id: String, mid: String) -> bool:
+	var ms: Dictionary = station_def(id).get("milestones", {})
+	for lvl in ms:
+		if ms[lvl].get("id", "") == mid and int(stations[id]["level"]) >= int(lvl):
+			return true
+	return false
+
+func neighbours(id: String) -> Array:
+	var r := station_rect(id).grow(0.6)
+	var out: Array = []
+	for other in stations:
+		if other != id and r.intersects(station_rect(other)):
+			out.append(other)
+	return out
+
+# Active adjacency bonuses for an instance: [{name, text}]
+func synergies(id: String) -> Array:
+	var out: Array = []
+	var t := station_type(id)
+	var nb := neighbours(id)
+	for syn in economy.get("synergies", []):
+		var partner := ""
+		if syn["a"] == t:
+			partner = syn["b"]
+		elif syn["b"] == t:
+			partner = syn["a"]
+		if partner == "":
+			continue
+		for o in nb:
+			if station_type(o) == partner:
+				out.append({"name": syn["name"], "text": syn.get("text", ""), "fee_bonus": float(syn.get("fee_bonus", 0.0))})
+				break
+	for o in nb:
+		var aura: Dictionary = station_def(o).get("aura", {})
+		if aura.has("chaos_mult") and station_def(id).get("role", "") != "support":
+			out.append({"name": "Containment Field", "text": "chaos builds slower", "chaos_mult": float(aura["chaos_mult"])})
+			break
+	return out
+
+func _level_mult(id: String) -> float:
+	return 1.0 + float(station_def(id).get("per_level_bonus", 0.5)) * (int(stations[id]["level"]) - 1)
 
 func station_rate(id: String, present := true) -> float:
-	# Coins per minute right now
+	# passive Coins per minute right now
 	var d := station_def(id)
 	var st: Dictionary = stations[id]
 	if st["jammed"]:
 		return 0.0
-	var rate: float = float(d.get("coins_per_min", 10)) * (1.0 + float(d.get("per_level_bonus", 0.5)) * (int(st["level"]) - 1))
+	var rate: float = float(d.get("coins_per_min", 0)) * _level_mult(id)
 	if present and st["mode"] == "overdrive":
 		rate *= 1.0 + float(d.get("overdrive_bonus", 0.5))
 	if present and now_unix() < int(st["smooth_until"]):
@@ -271,8 +334,43 @@ func station_rate(id: String, present := true) -> float:
 
 func station_buffer_cap(id: String) -> int:
 	var d := station_def(id)
-	var base: float = float(d.get("coins_per_min", 10)) * (1.0 + float(d.get("per_level_bonus", 0.5)) * (int(stations[id]["level"]) - 1))
-	return int(base * float(d.get("buffer_minutes", 30)))
+	var base: float = float(d.get("coins_per_min", 0)) * _level_mult(id)
+	var cap := int(base * float(d.get("buffer_minutes", 30)))
+	if has_milestone(id, "deep_vat"):
+		cap *= 2
+	return cap
+
+# What a client pays this station for one job (before VIP).
+func client_fee(id: String) -> int:
+	var d := station_def(id)
+	var base: float = float(d.get("client_fee", d.get("intake_fee", 0)))
+	var m := _level_mult(id)
+	for syn in synergies(id):
+		m *= 1.0 + float(syn.get("fee_bonus", 0.0))
+	if has_milestone(id, "slime_siphon"):
+		m *= 1.5
+	if now_unix() < int(stations[id]["smooth_until"]):
+		m *= 1.0 + float(d.get("smooth_sailing_bonus", 0.25))
+	return maxi(1, int(round(base * m)))
+
+func service_secs(id: String) -> float:
+	var d := station_def(id)
+	var t: float = float(d.get("service_secs", 4.0))
+	if stations[id]["mode"] == "overdrive":
+		t /= float(d.get("overdrive_speed", 1.5))
+	if has_milestone(id, "fast_track"):
+		t /= 2.0
+	return t
+
+func station_capacity(id: String) -> int:
+	return 2 if has_milestone(id, "twin_chambers") else 1
+
+func chaos_mult(id: String) -> float:
+	var m := 1.0
+	for syn in synergies(id):
+		if syn.has("chaos_mult"):
+			m *= float(syn["chaos_mult"])
+	return maxf(0.3, m)
 
 func station_upgrade_cost(id: String) -> int:
 	var lvl := int(stations[id]["level"])
@@ -280,32 +378,33 @@ func station_upgrade_cost(id: String) -> int:
 		return -1
 	return int(station_def(id).get("upgrade_cost_base", 60)) * lvl * lvl
 
-# Advances every station. present = the player is in the sanctuary with them:
-# Overdrive and chaos only run while present; away (Nexus, ponds) they tick in Chill.
 func tick_stations(dt: float, present: bool) -> void:
 	for id in stations:
 		var st: Dictionary = stations[id]
 		var d := station_def(id)
-		var cap := float(station_buffer_cap(id))
 		var before := int(st["buffer"])
-		st["buffer"] = minf(cap, float(st["buffer"]) + station_rate(id, present) / 60.0 * dt)
-		if present and st["mode"] == "overdrive" and not st["jammed"]:
-			st["chaos"] = float(st["chaos"]) + float(d.get("chaos_per_min_overdrive", 30)) / 60.0 * dt
+		st["buffer"] = minf(float(station_buffer_cap(id)), float(st["buffer"]) + station_rate(id, present) / 60.0 * dt)
+		if present and st["mode"] == "overdrive" and not st["jammed"] and d.has("jam"):
+			st["chaos"] = float(st["chaos"]) + float(d.get("chaos_per_min_overdrive", 30)) * chaos_mult(id) / 60.0 * dt
 			if st["chaos"] >= 100.0:
 				st["chaos"] = 100.0
 				st["jammed"] = true
+				st["jammed_at"] = now_unix()
 				station_changed.emit(id)
+		if st["jammed"] and has_milestone(id, "self_stabilizing") and now_unix() - int(st["jammed_at"]) >= 45:
+			st["jammed"] = false
+			st["chaos"] = 0.0
+			station_changed.emit(id)
 		st["last_unix"] = now_unix()
 		if int(st["buffer"]) != before:
 			station_changed.emit(id)
 
-# Called after loading: credit time away at Chill rate, up to the offline cap.
 func apply_offline(id: String) -> int:
 	var st: Dictionary = stations[id]
 	var away := clampi(now_unix() - int(st.get("last_unix", now_unix())), 0, int(float(station_def(id).get("offline_cap_hours", 8)) * 3600.0))
 	var before := float(st["buffer"])
 	if not st["jammed"]:
-		var chill := float(station_def(id).get("coins_per_min", 10)) * (1.0 + float(station_def(id).get("per_level_bonus", 0.5)) * (int(st["level"]) - 1))
+		var chill := float(station_def(id).get("coins_per_min", 0)) * _level_mult(id)
 		st["buffer"] = minf(float(station_buffer_cap(id)), before + chill / 60.0 * away)
 	st["last_unix"] = now_unix()
 	return int(float(st["buffer"]) - before)
@@ -327,7 +426,6 @@ func station_set_mode(id: String, mode: String) -> void:
 	station_changed.emit(id)
 	SaveSystem.save_game()
 
-# The 1-tap physical fix: clears the jam, pays a bonus and starts Smooth Sailing.
 func station_fix(id: String) -> int:
 	var st: Dictionary = stations[id]
 	if not st["jammed"]:
@@ -335,7 +433,7 @@ func station_fix(id: String) -> int:
 	var d := station_def(id)
 	st["jammed"] = false
 	st["chaos"] = 0.0
-	var base: float = float(d.get("coins_per_min", 10)) * (1.0 + float(d.get("per_level_bonus", 0.5)) * (int(st["level"]) - 1))
+	var base: float = maxf(float(d.get("coins_per_min", 0)), 6.0) * _level_mult(id)
 	var bonus := int(base * float(d.get("fix_bonus_minutes", 3)))
 	coins += bonus
 	st["smooth_until"] = now_unix() + int(float(d.get("smooth_sailing_minutes", 2)) * 60.0)
@@ -354,3 +452,117 @@ func station_upgrade(id: String) -> bool:
 	station_changed.emit(id)
 	SaveSystem.save_game()
 	return true
+
+# ---- owning and placing
+
+func owned_count(type: String) -> int:
+	var n := 0
+	for id in stations:
+		if station_type(id) == type:
+			n += 1
+	return n
+
+func buy_price(type: String) -> int:
+	var d := type_def(type)
+	var n := owned_count(type)
+	if n >= int(d.get("max_count", 1)):
+		return -1
+	return int(d.get("price", 100)) * (n + 1) if n > 0 or type != "reception_desk" else 0
+
+func floor_size() -> Vector2:
+	var sizes: Array = economy.get("tycoon", {}).get("floor_sizes", [[10, 8]])
+	var s: Array = sizes[clampi(int(tycoon["floor"]), 0, sizes.size() - 1)]
+	return Vector2(s[0], s[1])
+
+func expansion_cost() -> int:
+	var costs: Array = economy.get("tycoon", {}).get("expansion_costs", [0])
+	var nxt := int(tycoon["floor"]) + 1
+	return int(costs[nxt]) if nxt < costs.size() else -1
+
+func expand_floor() -> bool:
+	var c := expansion_cost()
+	if c < 0 or coins < c:
+		return false
+	coins -= c
+	tycoon["floor"] = int(tycoon["floor"]) + 1
+	changed.emit()
+	tycoon_changed.emit()
+	SaveSystem.save_game()
+	return true
+
+# Grid rule only (inside the floor, no overlap, door kept clear). The Tycoon Floor
+# also checks that every client spot stays reachable before accepting a placement.
+func can_place(type: String, pos: Vector2, ignore_id := "") -> bool:
+	var r := Rect2(pos, type_footprint(type))
+	var fs := floor_size()
+	if r.position.x < 0.15 or r.position.y < 0.15 or r.end.x > fs.x - 0.15 or r.end.y > fs.y - 0.15:
+		return false
+	for z in reserved_zones():
+		if r.intersects(z):
+			return false
+	for id in stations:
+		if id != ignore_id and r.intersects(station_rect(id).grow(0.05)):
+			return false
+	return true
+
+# Where clients come in, and the player's portal home. Kept clear of stations.
+func door_point() -> Vector2:
+	return Vector2(0.35, floor_size().y - 1.5)
+
+func portal_back_corner() -> Vector2:
+	return Vector2(floor_size().x - 2.0, 0.1)
+
+func reserved_zones() -> Array:
+	var fs := floor_size()
+	return [Rect2(0, fs.y - 2.4, 1.7, 2.2), Rect2(fs.x - 2.3, 0, 2.3, 1.7)]
+
+func _next_id(type: String) -> String:
+	var n := 1
+	while stations.has("%s_%d" % [type, n]):
+		n += 1
+	return "%s_%d" % [type, n]
+
+func buy_station(type: String, pos: Vector2) -> String:
+	var price := buy_price(type)
+	if price < 0 or coins < price or not can_place(type, pos):
+		return ""
+	coins -= price
+	var id := _next_id(type)
+	stations[id] = _new_station(type, pos)
+	changed.emit()
+	tycoon_changed.emit()
+	SaveSystem.save_game()
+	return id
+
+func move_station(id: String, pos: Vector2) -> bool:
+	if not can_place(station_type(id), pos, id):
+		return false
+	stations[id]["pos"] = [pos.x, pos.y]
+	tycoon_changed.emit()
+	SaveSystem.save_game()
+	return true
+
+func choose_archetype(arch: String) -> void:
+	tycoon["archetype"] = arch
+	var starter: Dictionary = economy.get("tycoon", {}).get("starter", {})
+	for type in starter:
+		if owned_count(type) == 0:
+			var p: Array = starter[type]
+			stations[_next_id(type)] = _new_station(type, Vector2(p[0], p[1]))
+	tycoon_changed.emit()
+	changed.emit()
+	SaveSystem.save_game()
+
+# ---- clients and Hype
+
+func add_hype(d: float) -> void:
+	tycoon["hype"] = clampf(float(tycoon["hype"]) + d, 0.0, 100.0)
+	tycoon_changed.emit()
+
+# finished_job: true when a client's whole visit is done (counts as "served").
+func client_paid(station_id: String, amount: int, finished_job := false) -> void:
+	coins += amount
+	if finished_job:
+		tycoon["served"] = int(tycoon.get("served", 0)) + 1
+	changed.emit()
+	station_changed.emit(station_id)
