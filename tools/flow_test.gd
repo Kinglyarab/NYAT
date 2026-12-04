@@ -43,6 +43,8 @@ func _ready() -> void:
 			await _press()
 			continue
 		await _hit_next(f)
+	if f.state == f.S.CARD:
+		cards += 1   # the 4th pull was itself a new entry
 	_check(GameState.bag.size() == 4, "4 fish pulled into the Tackle Bag (got %d)" % GameState.bag.size())
 	_check(cards >= 1, "first pull was a new entry and showed the full card")
 	_check(cards == GameState.clog.size(), "full card only for new entries (%d cards, %d entries)" % [cards, GameState.clog.size()])
@@ -188,16 +190,16 @@ func _ready() -> void:
 	_check(main.market_ui.visible and main.player.frozen, "the stand opens and freezes the player")
 	GameState.bag = []
 	for i in 5: GameState.bag.append("pond_minnow")
-	for i in 20: GameState.bag.append("lily_koi")
+	for i in 30: GameState.bag.append("lily_koi")
 	GameState.salvage_day = -1
 	var c0 := GameState.coins
 	var got := GameState.sell("pond_minnow", 5)
 	_check(got == 5 * GameState.sell_value("pond_minnow") and GameState.coins == c0 + got, "selling pays Coins (%d)" % got)
 	_check(GameState.salvage("pond_minnow", 1) == 0, "commons have no Crown value")
 	var cr0 := GameState.crowns
-	var crowns := GameState.salvage("lily_koi", 20)
+	var crowns := GameState.salvage("lily_koi", 30)
 	_check(crowns == GameState.salvage_cap() and GameState.crowns == cr0 + crowns, "salvage stops at the daily Crown cap (%d)" % crowns)
-	_check(GameState.bag_count("lily_koi") == 20 - crowns / GameState.salvage_value("lily_koi"), "unsalvaged items stay in the bag")
+	_check(GameState.bag_count("lily_koi") == 30 - crowns / GameState.salvage_value("lily_koi"), "unsalvaged items stay in the bag")
 	_check(GameState.salvage("lily_koi", 1) == 0 and GameState.salvage_left() == 0, "no more Crowns today")
 	await _press("cancel")
 	await _sec(0.2)

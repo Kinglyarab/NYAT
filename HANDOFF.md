@@ -1,6 +1,6 @@
 # N.Y.A.T (Not Your Average Tycoon) — Development Handoff
 
-- **Version:** 0.54 (Tier 2 Crystal Grotto, Hold & Double Notes, Log Tabs)
+- **Version:** 0.55 (Salvage Cap Raised to 100)
 - **Last Updated:** December 3, 2026
 - **Target Platform:** Cross-platform 2.5D top-down pixel art (iOS/Android phones, iPad/tablets, Desktop/Steam)
 - **Repo:** github.com/kinglyarab/nyat — playable web build at kinglyarab.github.io/NYAT
@@ -141,7 +141,7 @@
 - **Real-money monetization integrity:** IAP never sells Coins or Crowns and never boosts Cosmic odds (Cosmic tier is gameplay-RNG-only, equal odds). Two pure-RNG Premium Capsules ($1 weekly rotation, $2 biweekly; 5 sets × 5 slots = 25 items each; no pity / duplicate knockout) plus optional Booth Plot convenience. Manual trading stays free.
 - **Implemented placeholders (v0.53, all in `data/economy.json`, all TBD for the balance pass):**
   - Sell for Coins by rarity: Common 2, Uncommon 15, Rare 60, Ultra-Rare 250, Exotic 600 (Mystery Sunken Chest 40, Crystal Geode Chest 150, Prismatic Arowana 3000).
-  - Salvage for Crowns by rarity: Common 0 (can't be salvaged), Uncommon 1, Rare 4, Ultra-Rare 15, Exotic 20 (chests 3 / 8, Prismatic Arowana 40 = a full day's cap). **Daily salvage cap: 40 Crowns per UTC day.** Salvage stops before an item would go over the cap.
+  - Salvage for Crowns by rarity: Common 0 (can't be salvaged), Uncommon 1, Rare 4, Ultra-Rare 15, Exotic 20 (chests 3 / 8, Prismatic Arowana 40). **Daily salvage cap: 100 Crowns per UTC day** (raised from 40 in v0.55). Salvage stops before an item would go over the cap.
   - Quantum Synthesizer: 12 Coins/min at Lv 1, +50% base per level, max Lv 10, upgrade cost 60 × level², storage = 30 min of base output, Overdrive +60% and 34 chaos/min (jams after ~3 min), fix bonus = 3 min of output, Smooth Sailing +25% for 2 min, offline Chill earnings capped at 8 h (and by storage).
   - **Rates to watch:** active fishing (~2 Coins per common every ~2s) out-earns a Lv 1 station roughly 5×. That matches "modest passive baseline, active play rewarded", but check it in the balance pass.
 - **Anti-RMT (planned):** trade restrictions on brand-new accounts (exact rules TBD).
@@ -274,6 +274,7 @@ Updates and replaces the earlier written T3 visual notes.
 - **(v0.51) HUD position:** Coins / Crowns / Tackle Bag panel and Collection Log button top-right, as in the T3 render.
 - **(v0.53) Social Nexus is the hub:** sanctuary and ponds connect through it; one portal per fishing tier plus home.
 - **(v0.53) Tier 2 unlock:** 9 Collection Log entries (a complete Tier 1 log).
+- **(v0.55) Daily salvage cap raised to 100 Crowns** (owner call). Safe while there's no trading, since Crowns can't be spent yet. **Revisit in the balance pass before trading goes live:** total Crowns created per day = players × cap, so the cap must be weighed against the Crown sinks (2% trade tax, Crowns Gacha, booth fees), none of which exist yet. Option to consider then: diminishing salvage returns instead of a hard cap.
 - **(v0.54) Tier 3 unlock:** 18 Collection Log entries (all 9 of Tier 1 + 9 of Tier 2's 12).
 - **(v0.54) Harder tiers get harder note patterns** (doubles and holds), configured per pond.
 - **(v0.53) Sell & Salvage stand lives in the Nexus;** first station (Quantum Synthesizer) lives in the sanctuary.
@@ -331,6 +332,8 @@ Updates and replaces the earlier written T3 visual notes.
 - **v0.53 (Dec 3, 2026):** added the Social Nexus (floating stone plaza with fountain, home portal and colour-coded Tier 1/2/3 portals with live unlock labels; Tier 2 unlocks at 9 log entries, Tier 3 TBD; T2/T3 ponds not built yet). Added the Sell & Salvage stand with a merchant NPC (sell for Coins, salvage for Crowns with a 40/day UTC cap). Added the first tycoon station, the Quantum Synthesizer, in the sanctuary (Coins storage, Chill/Overdrive, chaos jams with a 1-tap fix, Smooth Sailing buff, upgrades, offline Chill earnings with a welcome-back toast). New `data/economy.json` with placeholder numbers. Flow test now has 51 checks.
 
 - **v0.54 (Dec 3, 2026):** added the Tier 2 pond, **Crystal Grotto** (isometric crystal cave, luminous pool, two stone walkways, 12 Collection Log entries including the new Exotic rarity and the 1-in-5,000 Prismatic Arowana, Crystal Geode Chest container, new fish shapes: eel, tall-finned, crab). Rhythm fishing now uses a per-pond note chart with **double notes** and **hold notes** (Grotto only). Collection Log has a tab per pond and opens on the pond you're at. Tier 3 unlock set to 18 entries. Economy values for Exotics added. Flow test now has 57 checks.
+
+- **v0.55 (Dec 4, 2026):** daily salvage cap raised from 40 to 100 Crowns; flow test updated.
 
 ## 8. Original Phase 1 Starter Prompt (reference)
 The full Phase 1 scope from the pre-Claude brainstorm, kept for reference. It is being built incrementally (see roadmap 1a–1d) rather than in one pass.

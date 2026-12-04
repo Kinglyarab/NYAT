@@ -14,7 +14,7 @@
     "ultra_rare": 15,
     "exotic": 20
   },
-  "salvage_daily_cap": 40,
+  "salvage_daily_cap": 100,
   "item_overrides": {
     "mystery_sunken_chest": {
       "sell": 40,
