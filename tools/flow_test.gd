@@ -24,6 +24,17 @@ func _ready() -> void:
 	await _hold(["move_left", "move_up"], 2.0)
 	_check(p.gpos.x < 18.0 and w.on_pier(p.gpos), "walk from the shore onto the east pier (at %s)" % p.gpos)
 
+	# step onto the south pier from its side where it sits on land
+	p.place(Vector2(10.45, 12.8))
+	await _hold(["move_right"], 0.5)
+	_check(w.on_pier(p.gpos), "step onto a pier from the side where it meets land (at %s)" % p.gpos)
+	# movement stops crisply when you let go
+	p.place(Vector2(6.0, 14.0))
+	await _hold(["move_right"], 0.6)
+	var stop_at: Vector2 = p.gpos
+	await _sec(0.25)
+	_check(p.gpos.distance_to(stop_at) < 0.12, "no sliding after letting go (%.2f tiles)" % p.gpos.distance_to(stop_at))
+
 	# --- rhythm fishing
 	p.place(Vector2(11.5, 9.6))
 	p.face("NE")

@@ -32,6 +32,7 @@ var market_ui: Control
 var flex_chair: Node2D
 var fade: ColorRect
 var busy := false
+const CAMERA_ZOOM := 0.7   # < 1 shows more of the world (0.7 = ~43% wider view than 1.0)
 var _cam_pos := Vector2.ZERO
 
 func _ready() -> void:
@@ -39,6 +40,7 @@ func _ready() -> void:
 	camera = Camera2D.new()
 	add_child(camera)
 	camera.make_current()
+	camera.zoom = Vector2(CAMERA_ZOOM, CAMERA_ZOOM)
 
 	var bgl := CanvasLayer.new()
 	bgl.layer = -10
@@ -141,7 +143,7 @@ func go_to(loc: String, spawn: String, instant := false) -> void:
 
 # Follows the player with a little look-ahead, clamped to the room art.
 func _cam_target() -> Vector2:
-	var vs := get_viewport_rect().size
+	var vs := get_viewport_rect().size / camera.zoom
 	var b: Rect2 = world.bounds
 	var p: Vector2 = player.position + Vector2(0, -28) + player.screen_facing() * 18.0
 	var out := Vector2.ZERO

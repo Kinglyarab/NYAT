@@ -5,9 +5,10 @@ extends Node2D
 
 const WorldBase := preload("res://scripts/world_base.gd")
 
-const SPEED_X := 105.0     # screen px/s horizontally
-const SPEED_Y := 80.0      # screen px/s vertically
-const ACCEL := 9.0
+const SPEED := 100.0       # screen px/s
+const SPEED_X := SPEED     # (kept for the walk-cycle timing)
+const ACCEL := 30.0       # reach full speed in ~0.1s
+const DECEL := 45.0       # stop almost instantly when the stick/key is released
 
 # facing name -> grid direction
 const DIRS := {"SE": Vector2(1, 0), "SW": Vector2(0, 1), "NE": Vector2(0, -1), "NW": Vector2(-1, 0)}
@@ -52,9 +53,14 @@ func _physics_process(delta: float) -> void:
 			stand_up()
 		else:
 			return
-	var target := Vector2(input.x * SPEED_X, input.y * SPEED_Y)
-	_vel = _vel.lerp(target, 1.0 - exp(-ACCEL * delta))
-	if _vel.length() < 2.0 and input == Vector2.ZERO:
+	# Diagonal input follows the floor grid: up+right walks straight along a grid
+	# axis (the way piers, walls and rugs run) instead of a 45-degree screen line.
+	var target := Vector2.ZERO
+	if input != Vector2.ZERO:
+		target = Vector2(input.x, input.y * 0.5).normalized() * SPEED * minf(input.length(), 1.0)
+	var rate := ACCEL if input != Vector2.ZERO else DECEL
+	_vel = _vel.lerp(target, 1.0 - exp(-rate * delta))
+	if _vel.length() < 8.0 and input == Vector2.ZERO:
 		_vel = Vector2.ZERO
 	if _vel != Vector2.ZERO:
 		var dg := WorldBase.s2g(_vel * delta)

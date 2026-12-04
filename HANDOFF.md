@@ -1,6 +1,6 @@
 # N.Y.A.T (Not Your Average Tycoon) — Development Handoff
 
-- **Version:** 0.55 (Salvage Cap Raised to 100)
+- **Version:** 0.56 (Movement Feel, Pier Side Entry, Wider Camera)
 - **Last Updated:** December 3, 2026
 - **Target Platform:** Cross-platform 2.5D top-down pixel art (iOS/Android phones, iPad/tablets, Desktop/Steam)
 - **Repo:** github.com/kinglyarab/nyat — playable web build at kinglyarab.github.io/NYAT
@@ -45,7 +45,8 @@
 **Controls in the slice:**
 - Station: walk up and press ACTION. Jammed = instant 1-tap fix; otherwise the panel opens and collects its Coins. Stand: walk up to the counter in the Nexus.
 - Touch: left thumb = floating joystick; bottom-right = big **ACTION** button (interact / cast); **SIT** button left of it; top-right = **Collection Log** and **Chairs** buttons. While fishing, tap anywhere to hit a note (the small X stops fishing).
-- Movement is screen-relative: pushing up walks up the screen (diagonally across the grid). The avatar always faces one of the four diagonals.
+- Movement is screen-relative, and **diagonal input follows the floor grid** (v0.56): up+right walks straight along a grid axis, the way piers, walls and rugs run; pure up/down/left/right move straight on screen. Constant 100 px/s on screen. Acceleration is near-instant and stopping is immediate (no ice-skating). The avatar always faces one of the four diagonals.
+- **Camera:** zoom 0.7 (v0.56; `CAMERA_ZOOM` in `main.gd`), so the whole sanctuary fits on an iPad screen. Pixel scaling is fractional at this zoom; acceptable with the current placeholder art, revisit with final art.
 - Keyboard: Arrows or WASD move; **Space** (or Enter/E) = action / hit note; **X** = sit / stand; **C** = Chairs; **L** (or Tab) = Collection Log; **Esc** = close / stop fishing.
 - Controller: Left stick / D-pad move; **A** = action / hit note; **X** = sit / stand; **Select** = Chairs; **Y** = Collection Log; **B** = close / stop fishing.
 
@@ -304,7 +305,7 @@ Updates and replaces the earlier written T3 visual notes.
 - **Testing locally:** `godot --headless --path . res://tools/flow_test.tscn` must print `FLOW TEST PASSED`. In tests, await `process_frame` before `Input.action_press`, or the press lands after nodes have processed and is missed.
 - **Fishing timing lives in `fishing.gd`:** `TEMPOS`, `WINDOW_GOOD`, `WINDOW_PERFECT`, `EARLY_GRACE`, `NOTES_PER_FISH`, `GIVE_UP_MISSES`, `COUNT_IN`; note travel time is `LEAD` in `fishing_ui.gd`. Web builds add some input latency, so keep the Good window generous.
 - **Fish rate vs. odds (flag for the economy pass):** perfect play pulls a fish every ~1.6–2.5s, so the T1 1-in-500 ceiling arrives in roughly 15–20 minutes of steady play. Fine for T1, but T2/T3 odds and Coin values must be tuned against this rate.
-- **Piers:** collision keeps the player off a pier's long edges but leaves the shore end open (`on_pier_deck` in `pond.gd`). The flow test walks onto both piers from the shore.
+- **Piers:** over the water, collision keeps the player off a pier's long edge strips; where a pier sits on land it's ordinary ground, so you can step on from the side (v0.56). Shore end always open (`on_pier_deck` / `walkable` in `pond.gd`). The flow test walks onto every pier and walkway from the shore and from the side.
 - **Flex chairs sort just behind the avatar** (node placed 1px higher) so the avatar always draws on top; the Crescent swing moves the avatar's sprite (not its position) to follow the seat.
 
 - **Art pipeline:** edit `tools/art/gen_art.py`, run `python3 tools/art/gen_art.py`, commit the PNGs. Every sprite's anchor/footprint/light lives in `assets/art/meta.json`; when real art replaces a PNG, keep or update its entry. `tools/art/` has a `.gdignore`.
@@ -334,6 +335,7 @@ Updates and replaces the earlier written T3 visual notes.
 - **v0.54 (Dec 3, 2026):** added the Tier 2 pond, **Crystal Grotto** (isometric crystal cave, luminous pool, two stone walkways, 12 Collection Log entries including the new Exotic rarity and the 1-in-5,000 Prismatic Arowana, Crystal Geode Chest container, new fish shapes: eel, tall-finned, crab). Rhythm fishing now uses a per-pond note chart with **double notes** and **hold notes** (Grotto only). Collection Log has a tab per pond and opens on the pond you're at. Tier 3 unlock set to 18 entries. Economy values for Exotics added. Flow test now has 57 checks.
 
 - **v0.55 (Dec 4, 2026):** daily salvage cap raised from 40 to 100 Crowns; flow test updated.
+- **v0.56 (Dec 4, 2026):** owner feedback: movement felt icy, piers couldn't be entered from the side, camera too close. Movement now accelerates and stops almost instantly, and diagonal input follows the floor grid. Piers can be stepped onto from the side where they sit on land. Camera zoomed out to 0.7. Flow test adds side-entry and no-sliding checks (59 checks).
 
 ## 8. Original Phase 1 Starter Prompt (reference)
 The full Phase 1 scope from the pre-Claude brainstorm, kept for reference. It is being built incrementally (see roadmap 1a–1d) rather than in one pass.

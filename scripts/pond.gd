@@ -46,10 +46,13 @@ func on_pier_deck(g: Vector2) -> bool:
 			return true
 	return false
 
+# Pier rules: the deck is always walkable. Over the water, the pier's edge strips
+# are not (so you can't stand on thin air at the side). Where a pier sits on land,
+# it's just ground: step on and off from any side.
 func walkable(g: Vector2) -> bool:
 	if on_pier_deck(g):
 		return true
-	if on_pier(g):
+	if on_pier(g) and pond_d(g) > 0.3:
 		return false
 	return super.walkable(g)
 
