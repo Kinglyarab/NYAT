@@ -5,9 +5,46 @@
     0.5,
     6.5
    ],
+   "lights": [
+    [
+     236.0,
+     45.0,
+     "violet",
+     0.5,
+     0.7
+    ],
+    [
+     273.0,
+     56.5,
+     "amber",
+     1.0,
+     0.85
+    ],
+    [
+     17.0,
+     -71.5,
+     "amber",
+     1.0,
+     0.85
+    ],
+    [
+     -208.0,
+     61.0,
+     "amber",
+     0.5,
+     0.5
+    ],
+    [
+     -171.0,
+     5.5,
+     "amber",
+     1.0,
+     0.85
+    ]
+   ],
    "origin": [
-    262,
-    126
+    266,
+    130
    ],
    "size": [
     10,
@@ -19,9 +56,67 @@
     0.5,
     8.5
    ],
+   "lights": [
+    [
+     236.0,
+     45.0,
+     "violet",
+     0.5,
+     0.7
+    ],
+    [
+     273.0,
+     56.5,
+     "amber",
+     1.0,
+     0.85
+    ],
+    [
+     366.0,
+     110.0,
+     "violet",
+     0.5,
+     0.7
+    ],
+    [
+     403.0,
+     121.5,
+     "amber",
+     1.0,
+     0.85
+    ],
+    [
+     17.0,
+     -71.5,
+     "amber",
+     1.0,
+     0.85
+    ],
+    [
+     -272.0,
+     93.0,
+     "amber",
+     0.5,
+     0.5
+    ],
+    [
+     -235.0,
+     37.5,
+     "amber",
+     1.0,
+     0.85
+    ],
+    [
+     -55.0,
+     -52.5,
+     "amber",
+     1.0,
+     0.85
+    ]
+   ],
    "origin": [
-    326,
-    126
+    330,
+    130
    ],
    "size": [
     14,
@@ -33,9 +128,81 @@
     0.5,
     10.5
    ],
+   "lights": [
+    [
+     236.0,
+     45.0,
+     "violet",
+     0.5,
+     0.7
+    ],
+    [
+     273.0,
+     56.5,
+     "amber",
+     1.0,
+     0.85
+    ],
+    [
+     366.0,
+     110.0,
+     "violet",
+     0.5,
+     0.7
+    ],
+    [
+     403.0,
+     121.5,
+     "amber",
+     1.0,
+     0.85
+    ],
+    [
+     496.0,
+     175.0,
+     "violet",
+     0.5,
+     0.7
+    ],
+    [
+     533.0,
+     186.5,
+     "amber",
+     1.0,
+     0.85
+    ],
+    [
+     17.0,
+     -71.5,
+     "amber",
+     1.0,
+     0.85
+    ],
+    [
+     -336.0,
+     125.0,
+     "amber",
+     0.5,
+     0.5
+    ],
+    [
+     -299.0,
+     69.5,
+     "amber",
+     1.0,
+     0.85
+    ],
+    [
+     -55.0,
+     -52.5,
+     "amber",
+     1.0,
+     0.85
+    ]
+   ],
    "origin": [
-    390,
-    126
+    394,
+    130
    ],
    "size": [
     18,
@@ -43,10 +210,96 @@
    ]
   },
   "grotto": {
+   "lights": [
+    [
+     17.0,
+     -20.5,
+     "cyan",
+     0.6,
+     0.6
+    ],
+    [
+     120.0,
+     15.0,
+     "pink",
+     0.6,
+     0.6
+    ],
+    [
+     202.0,
+     52.0,
+     "cyan",
+     0.6,
+     0.6
+    ],
+    [
+     299.0,
+     117.5,
+     "pink",
+     0.6,
+     0.6
+    ],
+    [
+     383.0,
+     142.5,
+     "cyan",
+     0.6,
+     0.6
+    ],
+    [
+     475.0,
+     219.5,
+     "pink",
+     0.6,
+     0.6
+    ],
+    [
+     -467.0,
+     191.5,
+     "cyan",
+     0.6,
+     0.6
+    ],
+    [
+     -364.0,
+     147.0,
+     "pink",
+     0.6,
+     0.6
+    ],
+    [
+     -275.0,
+     105.5,
+     "cyan",
+     0.6,
+     0.6
+    ],
+    [
+     -181.0,
+     77.5,
+     "pink",
+     0.6,
+     0.6
+    ],
+    [
+     -98.0,
+     5.0,
+     "cyan",
+     0.6,
+     0.6
+    ],
+    [
+     89.60000000000002,
+     256.0,
+     "teal",
+     0.8,
+     1.7
+    ]
+   ],
    "n": 2.6,
    "origin": [
-    486,
-    136
+    490,
+    140
    ],
    "piers": [
     [
@@ -78,13 +331,14 @@
     9.0,
     9.0
    ],
+   "lights": [],
    "merchant": [
     13.0,
     10.35
    ],
    "origin": [
-    582,
-    16
+    586,
+    24
    ],
    "portals": {
     "home": [
@@ -115,9 +369,10 @@
    ]
   },
   "pond": {
+   "lights": [],
    "origin": [
-    582,
-    16
+    586,
+    24
    ],
    "piers": [
     [
@@ -145,9 +400,81 @@
    ]
   },
   "sanctuary": {
+   "lights": [
+    [
+     48.0,
+     -52.0,
+     "violet",
+     0.55,
+     0.6
+    ],
+    [
+     91.0,
+     -34.5,
+     "amber",
+     1.0,
+     0.85
+    ],
+    [
+     241.0,
+     42.5,
+     "cyan",
+     0.32,
+     0.5
+    ],
+    [
+     263.0,
+     39.5,
+     "gold",
+     0.32,
+     0.5
+    ],
+    [
+     285.0,
+     62.5,
+     "amber",
+     1.0,
+     0.85
+    ],
+    [
+     -176.5,
+     11.75,
+     "pink",
+     0.32,
+     0.5
+    ],
+    [
+     -214.5,
+     25.75,
+     "gold",
+     0.32,
+     0.5
+    ],
+    [
+     -247.0,
+     43.5,
+     "amber",
+     1.0,
+     0.85
+    ],
+    [
+     -69.0,
+     -41.5,
+     "violet",
+     0.55,
+     0.6
+    ],
+    [
+     -115.0,
+     -22.5,
+     "amber",
+     1.0,
+     0.85
+    ]
+   ],
    "origin": [
-    326,
-    126
+    330,
+    130
    ],
    "size": [
     12,
@@ -156,52 +483,112 @@
   }
  },
  "sprites": {
-  "avatar_back_0": {
+  "avatar_back_idle_0": {
    "anchor": [
-    20,
-    61
+    24,
+    60
    ]
   },
-  "avatar_back_1": {
+  "avatar_back_idle_1": {
    "anchor": [
-    20,
-    61
+    24,
+    60
    ]
   },
-  "avatar_back_2": {
+  "avatar_back_sit": {
    "anchor": [
-    20,
-    61
+    24,
+    60
    ]
   },
-  "avatar_back_3": {
+  "avatar_back_walk_0": {
    "anchor": [
-    20,
-    61
+    24,
+    60
    ]
   },
-  "avatar_front_0": {
+  "avatar_back_walk_1": {
    "anchor": [
-    20,
-    61
+    24,
+    60
    ]
   },
-  "avatar_front_1": {
+  "avatar_back_walk_2": {
    "anchor": [
-    20,
-    61
+    24,
+    60
    ]
   },
-  "avatar_front_2": {
+  "avatar_back_walk_3": {
    "anchor": [
-    20,
-    61
+    24,
+    60
    ]
   },
-  "avatar_front_3": {
+  "avatar_back_walk_4": {
    "anchor": [
-    20,
-    61
+    24,
+    60
+   ]
+  },
+  "avatar_back_walk_5": {
+   "anchor": [
+    24,
+    60
+   ]
+  },
+  "avatar_front_idle_0": {
+   "anchor": [
+    24,
+    60
+   ]
+  },
+  "avatar_front_idle_1": {
+   "anchor": [
+    24,
+    60
+   ]
+  },
+  "avatar_front_sit": {
+   "anchor": [
+    24,
+    60
+   ]
+  },
+  "avatar_front_walk_0": {
+   "anchor": [
+    24,
+    60
+   ]
+  },
+  "avatar_front_walk_1": {
+   "anchor": [
+    24,
+    60
+   ]
+  },
+  "avatar_front_walk_2": {
+   "anchor": [
+    24,
+    60
+   ]
+  },
+  "avatar_front_walk_3": {
+   "anchor": [
+    24,
+    60
+   ]
+  },
+  "avatar_front_walk_4": {
+   "anchor": [
+    24,
+    60
+   ]
+  },
+  "avatar_front_walk_5": {
+   "anchor": [
+    24,
+    60
    ]
   },
   "chair_crescent_cloud": {
@@ -232,176 +619,684 @@
   },
   "chair_throne": {
    "anchor": [
-    45,
-    118
+    35,
+    131
    ],
    "footprint": [
     0.85,
     0.85
    ],
    "light": [
-    45,
-    20
+    25,
+    22
    ]
   },
-  "client_0_back_0": {
+  "client_0_back_idle_0": {
    "anchor": [
-    20,
-    61
+    24,
+    60
    ]
   },
-  "client_0_back_1": {
+  "client_0_back_idle_1": {
    "anchor": [
-    20,
-    61
+    24,
+    60
    ]
   },
-  "client_0_back_2": {
+  "client_0_back_walk_0": {
    "anchor": [
-    20,
-    61
+    24,
+    60
    ]
   },
-  "client_0_front_0": {
+  "client_0_back_walk_1": {
    "anchor": [
-    20,
-    61
+    24,
+    60
    ]
   },
-  "client_0_front_1": {
+  "client_0_back_walk_2": {
    "anchor": [
-    20,
-    61
+    24,
+    60
    ]
   },
-  "client_0_front_2": {
+  "client_0_back_walk_3": {
    "anchor": [
-    20,
-    61
+    24,
+    60
    ]
   },
-  "client_1_back_0": {
+  "client_0_back_walk_4": {
    "anchor": [
-    20,
-    61
+    24,
+    60
    ]
   },
-  "client_1_back_1": {
+  "client_0_back_walk_5": {
    "anchor": [
-    20,
-    61
+    24,
+    60
    ]
   },
-  "client_1_back_2": {
+  "client_0_front_idle_0": {
    "anchor": [
-    20,
-    61
+    24,
+    60
    ]
   },
-  "client_1_front_0": {
+  "client_0_front_idle_1": {
    "anchor": [
-    20,
-    61
+    24,
+    60
    ]
   },
-  "client_1_front_1": {
+  "client_0_front_walk_0": {
    "anchor": [
-    20,
-    61
+    24,
+    60
    ]
   },
-  "client_1_front_2": {
+  "client_0_front_walk_1": {
    "anchor": [
-    20,
-    61
+    24,
+    60
    ]
   },
-  "client_2_back_0": {
+  "client_0_front_walk_2": {
    "anchor": [
-    20,
-    61
+    24,
+    60
    ]
   },
-  "client_2_back_1": {
+  "client_0_front_walk_3": {
    "anchor": [
-    20,
-    61
+    24,
+    60
    ]
   },
-  "client_2_back_2": {
+  "client_0_front_walk_4": {
    "anchor": [
-    20,
-    61
+    24,
+    60
    ]
   },
-  "client_2_front_0": {
+  "client_0_front_walk_5": {
    "anchor": [
-    20,
-    61
+    24,
+    60
    ]
   },
-  "client_2_front_1": {
+  "client_1_back_idle_0": {
    "anchor": [
-    20,
-    61
+    24,
+    60
    ]
   },
-  "client_2_front_2": {
+  "client_1_back_idle_1": {
    "anchor": [
-    20,
-    61
+    24,
+    60
    ]
   },
-  "client_3_back_0": {
+  "client_1_back_walk_0": {
    "anchor": [
-    20,
-    61
+    24,
+    60
    ]
   },
-  "client_3_back_1": {
+  "client_1_back_walk_1": {
    "anchor": [
-    20,
-    61
+    24,
+    60
    ]
   },
-  "client_3_back_2": {
+  "client_1_back_walk_2": {
    "anchor": [
-    20,
-    61
+    24,
+    60
    ]
   },
-  "client_3_front_0": {
+  "client_1_back_walk_3": {
    "anchor": [
-    20,
-    61
+    24,
+    60
    ]
   },
-  "client_3_front_1": {
+  "client_1_back_walk_4": {
    "anchor": [
-    20,
-    61
+    24,
+    60
    ]
   },
-  "client_3_front_2": {
+  "client_1_back_walk_5": {
    "anchor": [
-    20,
-    61
+    24,
+    60
    ]
   },
-  "npc_merchant": {
+  "client_1_front_idle_0": {
    "anchor": [
-    20,
-    61
+    24,
+    60
+   ]
+  },
+  "client_1_front_idle_1": {
+   "anchor": [
+    24,
+    60
+   ]
+  },
+  "client_1_front_walk_0": {
+   "anchor": [
+    24,
+    60
+   ]
+  },
+  "client_1_front_walk_1": {
+   "anchor": [
+    24,
+    60
+   ]
+  },
+  "client_1_front_walk_2": {
+   "anchor": [
+    24,
+    60
+   ]
+  },
+  "client_1_front_walk_3": {
+   "anchor": [
+    24,
+    60
+   ]
+  },
+  "client_1_front_walk_4": {
+   "anchor": [
+    24,
+    60
+   ]
+  },
+  "client_1_front_walk_5": {
+   "anchor": [
+    24,
+    60
+   ]
+  },
+  "client_2_back_idle_0": {
+   "anchor": [
+    24,
+    60
+   ]
+  },
+  "client_2_back_idle_1": {
+   "anchor": [
+    24,
+    60
+   ]
+  },
+  "client_2_back_walk_0": {
+   "anchor": [
+    24,
+    60
+   ]
+  },
+  "client_2_back_walk_1": {
+   "anchor": [
+    24,
+    60
+   ]
+  },
+  "client_2_back_walk_2": {
+   "anchor": [
+    24,
+    60
+   ]
+  },
+  "client_2_back_walk_3": {
+   "anchor": [
+    24,
+    60
+   ]
+  },
+  "client_2_back_walk_4": {
+   "anchor": [
+    24,
+    60
+   ]
+  },
+  "client_2_back_walk_5": {
+   "anchor": [
+    24,
+    60
+   ]
+  },
+  "client_2_front_idle_0": {
+   "anchor": [
+    24,
+    60
+   ]
+  },
+  "client_2_front_idle_1": {
+   "anchor": [
+    24,
+    60
+   ]
+  },
+  "client_2_front_walk_0": {
+   "anchor": [
+    24,
+    60
+   ]
+  },
+  "client_2_front_walk_1": {
+   "anchor": [
+    24,
+    60
+   ]
+  },
+  "client_2_front_walk_2": {
+   "anchor": [
+    24,
+    60
+   ]
+  },
+  "client_2_front_walk_3": {
+   "anchor": [
+    24,
+    60
+   ]
+  },
+  "client_2_front_walk_4": {
+   "anchor": [
+    24,
+    60
+   ]
+  },
+  "client_2_front_walk_5": {
+   "anchor": [
+    24,
+    60
+   ]
+  },
+  "client_3_back_idle_0": {
+   "anchor": [
+    24,
+    60
+   ]
+  },
+  "client_3_back_idle_1": {
+   "anchor": [
+    24,
+    60
+   ]
+  },
+  "client_3_back_walk_0": {
+   "anchor": [
+    24,
+    60
+   ]
+  },
+  "client_3_back_walk_1": {
+   "anchor": [
+    24,
+    60
+   ]
+  },
+  "client_3_back_walk_2": {
+   "anchor": [
+    24,
+    60
+   ]
+  },
+  "client_3_back_walk_3": {
+   "anchor": [
+    24,
+    60
+   ]
+  },
+  "client_3_back_walk_4": {
+   "anchor": [
+    24,
+    60
+   ]
+  },
+  "client_3_back_walk_5": {
+   "anchor": [
+    24,
+    60
+   ]
+  },
+  "client_3_front_idle_0": {
+   "anchor": [
+    24,
+    60
+   ]
+  },
+  "client_3_front_idle_1": {
+   "anchor": [
+    24,
+    60
+   ]
+  },
+  "client_3_front_walk_0": {
+   "anchor": [
+    24,
+    60
+   ]
+  },
+  "client_3_front_walk_1": {
+   "anchor": [
+    24,
+    60
+   ]
+  },
+  "client_3_front_walk_2": {
+   "anchor": [
+    24,
+    60
+   ]
+  },
+  "client_3_front_walk_3": {
+   "anchor": [
+    24,
+    60
+   ]
+  },
+  "client_3_front_walk_4": {
+   "anchor": [
+    24,
+    60
+   ]
+  },
+  "client_3_front_walk_5": {
+   "anchor": [
+    24,
+    60
+   ]
+  },
+  "client_4_back_idle_0": {
+   "anchor": [
+    24,
+    60
+   ]
+  },
+  "client_4_back_idle_1": {
+   "anchor": [
+    24,
+    60
+   ]
+  },
+  "client_4_back_walk_0": {
+   "anchor": [
+    24,
+    60
+   ]
+  },
+  "client_4_back_walk_1": {
+   "anchor": [
+    24,
+    60
+   ]
+  },
+  "client_4_back_walk_2": {
+   "anchor": [
+    24,
+    60
+   ]
+  },
+  "client_4_back_walk_3": {
+   "anchor": [
+    24,
+    60
+   ]
+  },
+  "client_4_back_walk_4": {
+   "anchor": [
+    24,
+    60
+   ]
+  },
+  "client_4_back_walk_5": {
+   "anchor": [
+    24,
+    60
+   ]
+  },
+  "client_4_front_idle_0": {
+   "anchor": [
+    24,
+    60
+   ]
+  },
+  "client_4_front_idle_1": {
+   "anchor": [
+    24,
+    60
+   ]
+  },
+  "client_4_front_walk_0": {
+   "anchor": [
+    24,
+    60
+   ]
+  },
+  "client_4_front_walk_1": {
+   "anchor": [
+    24,
+    60
+   ]
+  },
+  "client_4_front_walk_2": {
+   "anchor": [
+    24,
+    60
+   ]
+  },
+  "client_4_front_walk_3": {
+   "anchor": [
+    24,
+    60
+   ]
+  },
+  "client_4_front_walk_4": {
+   "anchor": [
+    24,
+    60
+   ]
+  },
+  "client_4_front_walk_5": {
+   "anchor": [
+    24,
+    60
+   ]
+  },
+  "client_5_back_idle_0": {
+   "anchor": [
+    24,
+    60
+   ]
+  },
+  "client_5_back_idle_1": {
+   "anchor": [
+    24,
+    60
+   ]
+  },
+  "client_5_back_walk_0": {
+   "anchor": [
+    24,
+    60
+   ]
+  },
+  "client_5_back_walk_1": {
+   "anchor": [
+    24,
+    60
+   ]
+  },
+  "client_5_back_walk_2": {
+   "anchor": [
+    24,
+    60
+   ]
+  },
+  "client_5_back_walk_3": {
+   "anchor": [
+    24,
+    60
+   ]
+  },
+  "client_5_back_walk_4": {
+   "anchor": [
+    24,
+    60
+   ]
+  },
+  "client_5_back_walk_5": {
+   "anchor": [
+    24,
+    60
+   ]
+  },
+  "client_5_front_idle_0": {
+   "anchor": [
+    24,
+    60
+   ]
+  },
+  "client_5_front_idle_1": {
+   "anchor": [
+    24,
+    60
+   ]
+  },
+  "client_5_front_walk_0": {
+   "anchor": [
+    24,
+    60
+   ]
+  },
+  "client_5_front_walk_1": {
+   "anchor": [
+    24,
+    60
+   ]
+  },
+  "client_5_front_walk_2": {
+   "anchor": [
+    24,
+    60
+   ]
+  },
+  "client_5_front_walk_3": {
+   "anchor": [
+    24,
+    60
+   ]
+  },
+  "client_5_front_walk_4": {
+   "anchor": [
+    24,
+    60
+   ]
+  },
+  "client_5_front_walk_5": {
+   "anchor": [
+    24,
+    60
+   ]
+  },
+  "npc_merchant_0": {
+   "anchor": [
+    24,
+    60
    ],
    "footprint": [
     0.4,
     0.4
    ]
   },
+  "npc_merchant_1": {
+   "anchor": [
+    24,
+    60
+   ],
+   "footprint": [
+    0.4,
+    0.4
+   ]
+  },
+  "prop_aquarium_0": {
+   "anchor": [
+    60,
+    101
+   ],
+   "footprint": [
+    1.7,
+    0.6
+   ],
+   "light": [
+    33,
+    49
+   ]
+  },
+  "prop_aquarium_1": {
+   "anchor": [
+    60,
+    101
+   ],
+   "footprint": [
+    1.7,
+    0.6
+   ],
+   "light": [
+    33,
+    49
+   ]
+  },
+  "prop_aquarium_2": {
+   "anchor": [
+    60,
+    101
+   ],
+   "footprint": [
+    1.7,
+    0.6
+   ],
+   "light": [
+    33,
+    49
+   ]
+  },
+  "prop_aquarium_3": {
+   "anchor": [
+    60,
+    101
+   ],
+   "footprint": [
+    1.7,
+    0.6
+   ],
+   "light": [
+    33,
+    49
+   ]
+  },
+  "prop_barrel": {
+   "anchor": [
+    25,
+    59
+   ],
+   "footprint": [
+    0.6,
+    0.6
+   ]
+  },
   "prop_bench": {
    "anchor": [
-    50,
-    62
+    57,
+    74
    ],
    "footprint": [
     1.6,
@@ -410,18 +1305,48 @@
   },
   "prop_bookshelf": {
    "anchor": [
-    30,
-    118
+    20,
+    151
    ],
    "footprint": [
     0.45,
     1.6
    ]
   },
+  "prop_bush_0": {
+   "anchor": [
+    29,
+    51
+   ],
+   "footprint": [
+    0.6,
+    0.6
+   ]
+  },
+  "prop_bush_1": {
+   "anchor": [
+    29,
+    51
+   ],
+   "footprint": [
+    0.6,
+    0.6
+   ]
+  },
+  "prop_bush_2": {
+   "anchor": [
+    29,
+    51
+   ],
+   "footprint": [
+    0.6,
+    0.6
+   ]
+  },
   "prop_chair": {
    "anchor": [
-    20,
-    52
+    25,
+    69
    ],
    "footprint": [
     0.6,
@@ -429,118 +1354,284 @@
    ],
    "seat_z": 16
   },
+  "prop_crate": {
+   "anchor": [
+    25,
+    49
+   ],
+   "footprint": [
+    0.6,
+    0.6
+   ]
+  },
   "prop_crystal_0": {
    "anchor": [
-    30,
-    72
+    34,
+    94
    ],
    "footprint": [
     0.7,
     0.7
    ],
    "light": [
-    30,
-    40
+    34,
+    55
    ]
   },
   "prop_crystal_1": {
    "anchor": [
-    30,
-    72
+    34,
+    94
    ],
    "footprint": [
     0.7,
     0.7
    ],
    "light": [
-    30,
-    40
+    34,
+    55
    ]
   },
   "prop_crystal_2": {
    "anchor": [
-    30,
-    72
+    34,
+    94
    ],
    "footprint": [
     0.7,
     0.7
    ],
    "light": [
-    30,
-    40
+    34,
+    55
    ]
   },
   "prop_crystal_lamp": {
    "anchor": [
-    12,
-    86
+    24,
+    100
    ],
    "footprint": [
     0.3,
     0.3
    ],
    "light": [
-    12,
-    12
+    24,
+    23
+   ]
+  },
+  "prop_cushions": {
+   "anchor": [
+    35,
+    49
+   ],
+   "footprint": [
+    0,
+    0
    ]
   },
   "prop_floor_lamp": {
    "anchor": [
-    15,
-    90
+    25,
+    99
    ],
    "footprint": [
     0.35,
     0.35
    ],
    "light": [
-    15,
-    18
+    25,
+    32
    ]
   },
   "prop_fountain_0": {
    "anchor": [
-    75,
-    112
+    76,
+    116
    ],
    "footprint": [
     2.2,
     2.2
+   ],
+   "light": [
+    76,
+    58
    ]
   },
   "prop_fountain_1": {
    "anchor": [
-    75,
-    112
+    76,
+    116
    ],
    "footprint": [
     2.2,
     2.2
+   ],
+   "light": [
+    76,
+    58
    ]
   },
   "prop_fountain_2": {
    "anchor": [
-    75,
-    112
+    76,
+    116
    ],
    "footprint": [
     2.2,
     2.2
+   ],
+   "light": [
+    76,
+    58
+   ]
+  },
+  "prop_gacha_0": {
+   "anchor": [
+    28,
+    90
+   ],
+   "footprint": [
+    0.7,
+    0.7
+   ]
+  },
+  "prop_gacha_1": {
+   "anchor": [
+    28,
+    90
+   ],
+   "footprint": [
+    0.7,
+    0.7
+   ]
+  },
+  "prop_gacha_2": {
+   "anchor": [
+    28,
+    90
+   ],
+   "footprint": [
+    0.7,
+    0.7
+   ]
+  },
+  "prop_house_0": {
+   "anchor": [
+    121,
+    275
+   ],
+   "footprint": [
+    3.4,
+    2.4
+   ],
+   "lanterns": [
+    [
+     11,
+     167
+    ],
+    [
+     27,
+     175
+    ],
+    [
+     43,
+     183
+    ],
+    [
+     59,
+     191
+    ],
+    [
+     75,
+     199
+    ],
+    [
+     91,
+     207
+    ]
+   ],
+   "lights": [
+    [
+     178,
+     216
+    ],
+    [
+     178,
+     184
+    ],
+    [
+     140,
+     235
+    ],
+    [
+     140,
+     203
+    ]
+   ]
+  },
+  "prop_house_1": {
+   "anchor": [
+    102,
+    262
+   ],
+   "footprint": [
+    2.8,
+    2.2
+   ],
+   "lanterns": [
+    [
+     11,
+     165
+    ],
+    [
+     27,
+     173
+    ],
+    [
+     43,
+     181
+    ],
+    [
+     59,
+     189
+    ],
+    [
+     75,
+     197
+    ]
+   ],
+   "lights": [
+    [
+     154,
+     205
+    ],
+    [
+     154,
+     173
+    ],
+    [
+     119,
+     223
+    ],
+    [
+     119,
+     191
+    ]
    ]
   },
   "prop_lamp_post": {
    "anchor": [
-    12,
-    84
+    26,
+    100
    ],
    "footprint": [
     0.3,
     0.3
    ],
    "light": [
-    12,
-    12
+    35,
+    35
    ]
   },
   "prop_mushrooms": {
@@ -553,8 +1644,8 @@
     0
    ],
    "light": [
-    20,
-    16
+    21,
+    14
    ]
   },
   "prop_pendant": {
@@ -568,13 +1659,33 @@
    ],
    "light": [
     15,
-    40
+    50
    ]
   },
   "prop_plant": {
    "anchor": [
-    20,
-    58
+    30,
+    72
+   ],
+   "footprint": [
+    0.5,
+    0.5
+   ]
+  },
+  "prop_plant_flower": {
+   "anchor": [
+    30,
+    66
+   ],
+   "footprint": [
+    0.5,
+    0.5
+   ]
+  },
+  "prop_plant_tall": {
+   "anchor": [
+    32,
+    96
    ],
    "footprint": [
     0.5,
@@ -583,422 +1694,422 @@
   },
   "prop_portal_0": {
    "anchor": [
-    64,
-    118
+    52,
+    130
    ],
    "footprint": [
     1.3,
     0.45
    ],
    "light": [
-    58,
-    52
+    31,
+    80
    ]
   },
   "prop_portal_1": {
    "anchor": [
-    64,
-    118
+    52,
+    130
    ],
    "footprint": [
     1.3,
     0.45
    ],
    "light": [
-    58,
-    52
+    31,
+    80
    ]
   },
   "prop_portal_2": {
    "anchor": [
-    64,
-    118
+    52,
+    130
    ],
    "footprint": [
     1.3,
     0.45
    ],
    "light": [
-    58,
-    52
+    31,
+    80
    ]
   },
   "prop_portal_3": {
    "anchor": [
-    64,
-    118
+    52,
+    130
    ],
    "footprint": [
     1.3,
     0.45
    ],
    "light": [
-    58,
-    52
+    31,
+    80
    ]
   },
   "prop_portal_4": {
    "anchor": [
-    64,
-    118
+    52,
+    130
    ],
    "footprint": [
     1.3,
     0.45
    ],
    "light": [
-    58,
-    52
+    31,
+    80
    ]
   },
   "prop_portal_5": {
    "anchor": [
-    64,
-    118
+    52,
+    130
    ],
    "footprint": [
     1.3,
     0.45
    ],
    "light": [
-    58,
-    52
+    31,
+    80
    ]
   },
   "prop_portal_biz_0": {
    "anchor": [
-    64,
-    118
+    52,
+    130
    ],
    "footprint": [
     1.3,
     0.45
    ],
    "light": [
-    58,
-    52
+    31,
+    80
    ]
   },
   "prop_portal_biz_1": {
    "anchor": [
-    64,
-    118
+    52,
+    130
    ],
    "footprint": [
     1.3,
     0.45
    ],
    "light": [
-    58,
-    52
+    31,
+    80
    ]
   },
   "prop_portal_biz_2": {
    "anchor": [
-    64,
-    118
+    52,
+    130
    ],
    "footprint": [
     1.3,
     0.45
    ],
    "light": [
-    58,
-    52
+    31,
+    80
    ]
   },
   "prop_portal_biz_3": {
    "anchor": [
-    64,
-    118
+    52,
+    130
    ],
    "footprint": [
     1.3,
     0.45
    ],
    "light": [
-    58,
-    52
+    31,
+    80
    ]
   },
   "prop_portal_biz_4": {
    "anchor": [
-    64,
-    118
+    52,
+    130
    ],
    "footprint": [
     1.3,
     0.45
    ],
    "light": [
-    58,
-    52
+    31,
+    80
    ]
   },
   "prop_portal_biz_5": {
    "anchor": [
-    64,
-    118
+    52,
+    130
    ],
    "footprint": [
     1.3,
     0.45
    ],
    "light": [
-    58,
-    52
+    31,
+    80
    ]
   },
   "prop_portal_t1_0": {
    "anchor": [
-    64,
-    118
+    52,
+    130
    ],
    "footprint": [
     1.3,
     0.45
    ],
    "light": [
-    58,
-    52
+    31,
+    80
    ]
   },
   "prop_portal_t1_1": {
    "anchor": [
-    64,
-    118
+    52,
+    130
    ],
    "footprint": [
     1.3,
     0.45
    ],
    "light": [
-    58,
-    52
+    31,
+    80
    ]
   },
   "prop_portal_t1_2": {
    "anchor": [
-    64,
-    118
+    52,
+    130
    ],
    "footprint": [
     1.3,
     0.45
    ],
    "light": [
-    58,
-    52
+    31,
+    80
    ]
   },
   "prop_portal_t1_3": {
    "anchor": [
-    64,
-    118
+    52,
+    130
    ],
    "footprint": [
     1.3,
     0.45
    ],
    "light": [
-    58,
-    52
+    31,
+    80
    ]
   },
   "prop_portal_t1_4": {
    "anchor": [
-    64,
-    118
+    52,
+    130
    ],
    "footprint": [
     1.3,
     0.45
    ],
    "light": [
-    58,
-    52
+    31,
+    80
    ]
   },
   "prop_portal_t1_5": {
    "anchor": [
-    64,
-    118
+    52,
+    130
    ],
    "footprint": [
     1.3,
     0.45
    ],
    "light": [
-    58,
-    52
+    31,
+    80
    ]
   },
   "prop_portal_t2_0": {
    "anchor": [
-    64,
-    118
+    52,
+    130
    ],
    "footprint": [
     1.3,
     0.45
    ],
    "light": [
-    58,
-    52
+    31,
+    80
    ]
   },
   "prop_portal_t2_1": {
    "anchor": [
-    64,
-    118
+    52,
+    130
    ],
    "footprint": [
     1.3,
     0.45
    ],
    "light": [
-    58,
-    52
+    31,
+    80
    ]
   },
   "prop_portal_t2_2": {
    "anchor": [
-    64,
-    118
+    52,
+    130
    ],
    "footprint": [
     1.3,
     0.45
    ],
    "light": [
-    58,
-    52
+    31,
+    80
    ]
   },
   "prop_portal_t2_3": {
    "anchor": [
-    64,
-    118
+    52,
+    130
    ],
    "footprint": [
     1.3,
     0.45
    ],
    "light": [
-    58,
-    52
+    31,
+    80
    ]
   },
   "prop_portal_t2_4": {
    "anchor": [
-    64,
-    118
+    52,
+    130
    ],
    "footprint": [
     1.3,
     0.45
    ],
    "light": [
-    58,
-    52
+    31,
+    80
    ]
   },
   "prop_portal_t2_5": {
    "anchor": [
-    64,
-    118
+    52,
+    130
    ],
    "footprint": [
     1.3,
     0.45
    ],
    "light": [
-    58,
-    52
+    31,
+    80
    ]
   },
   "prop_portal_t3_0": {
    "anchor": [
-    64,
-    118
+    52,
+    130
    ],
    "footprint": [
     1.3,
     0.45
    ],
    "light": [
-    58,
-    52
+    31,
+    80
    ]
   },
   "prop_portal_t3_1": {
    "anchor": [
-    64,
-    118
+    52,
+    130
    ],
    "footprint": [
     1.3,
     0.45
    ],
    "light": [
-    58,
-    52
+    31,
+    80
    ]
   },
   "prop_portal_t3_2": {
    "anchor": [
-    64,
-    118
+    52,
+    130
    ],
    "footprint": [
     1.3,
     0.45
    ],
    "light": [
-    58,
-    52
+    31,
+    80
    ]
   },
   "prop_portal_t3_3": {
    "anchor": [
-    64,
-    118
+    52,
+    130
    ],
    "footprint": [
     1.3,
     0.45
    ],
    "light": [
-    58,
-    52
+    31,
+    80
    ]
   },
   "prop_portal_t3_4": {
    "anchor": [
-    64,
-    118
+    52,
+    130
    ],
    "footprint": [
     1.3,
     0.45
    ],
    "light": [
-    58,
-    52
+    31,
+    80
    ]
   },
   "prop_portal_t3_5": {
    "anchor": [
-    64,
-    118
+    52,
+    130
    ],
    "footprint": [
     1.3,
     0.45
    ],
    "light": [
-    58,
-    52
+    31,
+    80
    ]
   },
   "prop_reeds": {
@@ -1013,8 +2124,18 @@
   },
   "prop_rock": {
    "anchor": [
-    20,
-    24
+    22,
+    42
+   ],
+   "footprint": [
+    0.5,
+    0.5
+   ]
+  },
+  "prop_signboard": {
+   "anchor": [
+    22,
+    52
    ],
    "footprint": [
     0.5,
@@ -1023,8 +2144,8 @@
   },
   "prop_sofa": {
    "anchor": [
-    66,
-    82
+    83,
+    104
    ],
    "footprint": [
     2.4,
@@ -1033,8 +2154,8 @@
   },
   "prop_stalagmite": {
    "anchor": [
-    18,
-    64
+    22,
+    82
    ],
    "footprint": [
     0.5,
@@ -1044,17 +2165,21 @@
   "prop_stall": {
    "anchor": [
     80,
-    126
+    156
    ],
    "footprint": [
     2.2,
     0.9
+   ],
+   "light": [
+    102,
+    74
    ]
   },
   "prop_table": {
    "anchor": [
-    34,
-    42
+    35,
+    58
    ],
    "footprint": [
     0.9,
@@ -1063,8 +2188,8 @@
   },
   "prop_tree_0": {
    "anchor": [
-    45,
-    112
+    46,
+    140
    ],
    "footprint": [
     0.8,
@@ -1073,8 +2198,8 @@
   },
   "prop_tree_1": {
    "anchor": [
-    45,
-    112
+    46,
+    140
    ],
    "footprint": [
     0.8,
@@ -1083,8 +2208,8 @@
   },
   "prop_tree_2": {
    "anchor": [
-    45,
-    112
+    46,
+    140
    ],
    "footprint": [
     0.8,
@@ -1093,226 +2218,288 @@
   },
   "station_pylon_0": {
    "anchor": [
-    30,
-    110
+    33,
+    125
    ],
    "footprint": [
     0.6,
     0.6
    ],
    "light": [
-    30,
-    26
+    33,
+    39
    ]
   },
   "station_pylon_1": {
    "anchor": [
-    30,
-    110
+    33,
+    125
    ],
    "footprint": [
     0.6,
     0.6
    ],
    "light": [
-    30,
-    26
+    33,
+    38
    ]
   },
   "station_pylon_2": {
    "anchor": [
-    30,
-    110
+    33,
+    125
    ],
    "footprint": [
     0.6,
     0.6
    ],
    "light": [
-    30,
-    26
+    33,
+    37
    ]
   },
   "station_pylon_3": {
    "anchor": [
-    30,
-    110
+    33,
+    125
    ],
    "footprint": [
     0.6,
     0.6
    ],
    "light": [
-    30,
-    26
+    33,
+    38
    ]
   },
   "station_quantum_0": {
    "anchor": [
-    62,
-    126
+    56,
+    144
    ],
    "footprint": [
     1.5,
     1.0
    ],
    "light": [
-    44,
-    38
+    40,
+    64
    ]
   },
   "station_quantum_1": {
    "anchor": [
-    62,
-    126
+    56,
+    144
    ],
    "footprint": [
     1.5,
     1.0
    ],
    "light": [
-    44,
-    38
+    40,
+    64
    ]
   },
   "station_quantum_2": {
    "anchor": [
-    62,
-    126
+    56,
+    144
    ],
    "footprint": [
     1.5,
     1.0
    ],
    "light": [
-    44,
-    38
+    40,
+    64
    ]
   },
   "station_quantum_3": {
    "anchor": [
-    62,
-    126
+    56,
+    144
    ],
    "footprint": [
     1.5,
     1.0
    ],
    "light": [
-    44,
-    38
+    40,
+    64
    ]
   },
   "station_reception_0": {
    "anchor": [
-    62,
-    98
+    59,
+    116
    ],
    "footprint": [
     1.6,
     0.8
    ],
    "light": [
-    50,
-    46
+    58,
+    57
    ]
   },
   "station_reception_1": {
    "anchor": [
-    62,
-    98
+    59,
+    116
    ],
    "footprint": [
     1.6,
     0.8
    ],
    "light": [
-    50,
-    46
+    58,
+    57
    ]
   },
   "station_reception_2": {
    "anchor": [
-    62,
-    98
+    59,
+    116
    ],
    "footprint": [
     1.6,
     0.8
    ],
    "light": [
-    50,
-    46
+    58,
+    57
    ]
   },
   "station_reception_3": {
    "anchor": [
-    62,
-    98
+    59,
+    116
    ],
    "footprint": [
     1.6,
     0.8
    ],
    "light": [
-    50,
-    46
+    58,
+    57
    ]
   },
   "station_slime_0": {
    "anchor": [
-    54,
-    138
+    46,
+    142
    ],
    "footprint": [
     1.2,
     1.2
    ],
    "light": [
-    54,
-    78
+    46,
+    73
    ]
   },
   "station_slime_1": {
    "anchor": [
-    54,
-    138
+    46,
+    142
    ],
    "footprint": [
     1.2,
     1.2
    ],
    "light": [
-    54,
-    78
+    46,
+    73
    ]
   },
   "station_slime_2": {
    "anchor": [
-    54,
-    138
+    46,
+    142
    ],
    "footprint": [
     1.2,
     1.2
    ],
    "light": [
-    54,
-    78
+    46,
+    73
    ]
   },
   "station_slime_3": {
    "anchor": [
-    54,
-    138
+    46,
+    142
    ],
    "footprint": [
     1.2,
     1.2
    ],
    "light": [
-    54,
-    78
+    46,
+    73
+   ]
+  }
+ },
+ "water": {
+  "grotto": {
+   "alt": [
+    "0a2a44",
+    "104a68",
+    "187894",
+    "2aa8bc",
+    "58d4dc",
+    "9cf0ec",
+    "e0fffa"
+   ],
+   "pal": [
+    "06242c",
+    "0a4450",
+    "0e6c74",
+    "18a094",
+    "44d0b0",
+    "90f0cc",
+    "e4fff0"
+   ]
+  },
+  "nexus": {
+   "alt": [
+    "1c1438",
+    "2e2058",
+    "483088",
+    "6848b8",
+    "8e6cdc",
+    "b89cf4",
+    "e0d0ff"
+   ],
+   "pal": [
+    "100a2c",
+    "1c1450",
+    "30208a",
+    "4c3cc4",
+    "4a78e4",
+    "58c0f0",
+    "a8f0ff"
+   ]
+  },
+  "pond": {
+   "alt": [
+    "1c1438",
+    "2e2058",
+    "483088",
+    "6848b8",
+    "8e6cdc",
+    "b89cf4",
+    "e0d0ff"
+   ],
+   "pal": [
+    "0c1a4a",
+    "14308a",
+    "1c54b8",
+    "2a84d8",
+    "48b8e8",
+    "8ce4f4",
+    "e0fcff"
    ]
   }
  }

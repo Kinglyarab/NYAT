@@ -1,7 +1,7 @@
 # N.Y.A.T (Not Your Average Tycoon) — Development Handoff
 
-- **Version:** 0.60 (Tycoon Floor: Chaos Management Agency)
-- **Last Updated:** December 3, 2026
+- **Version:** 0.70 (Visual overhaul: new art, lighting, cosmic water, movement feel)
+- **Last Updated:** December 21, 2026
 - **Target Platform:** Cross-platform 2.5D top-down pixel art (iOS/Android phones, iPad/tablets, Desktop/Steam)
 - **Repo:** github.com/kinglyarab/nyat — playable web build at kinglyarab.github.io/NYAT
 - **Workflow:** Claude builds in Godot 4.3 (GDScript); every push to `main` auto-exports a web build to GitHub Pages; the owner plays it on iPad.
@@ -11,6 +11,8 @@
 ---
 
 ## 0. Build Status (what actually exists in the repo right now)
+
+> **v0.70 visual overhaul (Dec 21, 2026).** Every sprite, room and backdrop was repainted by a new art generator to match the owner's concept renders (4 new ones in `docs/references/`): chibi characters (~2.3 heads, 48x64, idle x2 / walk x6 / sit), half-timbered lantern-lit rooms, cobbled twilight Nexus with houses, stone-arch portals, animated cosmic water (shader), halos, flicker, drifting motes and a dusk vignette. The game now renders at **640x360 with whole-number window scaling and camera zoom 1.0** (crisp pixels; the view is ~12% closer than the old 0.7 zoom). The Chaos Management Agency was re-themed from sci-fi to cozy arcane office; mechanics are unchanged. Movement: distance-driven 6-frame walk, start hop, dust puffs, idle breathing, softer camera. **Read `docs/ART_BIBLE.md`** for the look rules, research and how the art is made. All 82 flow checks pass. Not yet done: owner play-test of the new feel on iPad; UI panels still use the old style.
 
 **Current milestone: Phase 1b (first station + economy).** The Walk & Fish Slice is done (owner tested on iPad: fishing feels good, full T1 log completed).
 
@@ -183,7 +185,10 @@ project.godot, export_presets.cfg, icon.svg
 .github/workflows/web.yml     # push to main -> web export -> GitHub Pages
 data/fishing_drops.json        # fish tables, tiers, odds
 scenes/main.tscn               # root: switches between sanctuary and pond
-assets/art/                    # baked placeholder PNGs + meta.json (anchors, footprints, lights, room origins)
+assets/art/                    # baked PNGs + meta.json (anchors, footprints, lights, room origins + room light lists, water palettes)
+shaders/                       # water.gdshader (cosmic water), vignette.gdshader
+docs/ART_BIBLE.md              # look rules, research, how the art is made (v0.70)
+docs/references/               # owner concept renders
 scripts/
   game_state.gd    (autoload GameState)  coins, crowns, tackle bag, collection log, time
   save_system.gd   (autoload SaveSystem) versioned JSON save
@@ -191,7 +196,8 @@ scripts/
   art.gd           (autoload Art)        loads baked PNGs and reads meta.json
   pixel_art.gd     (autoload PixelArt)   runtime-drawn fish icons, bobber, light texture
   main.gd           scene switching, camera, background, routes ACTION
-  world_base.gd     isometric room plumbing: grid<->screen, props, blocks, walkable(), lights
+  world_base.gd     isometric room plumbing: grid<->screen, props, blocks, walkable(); lights + halos + flicker, add_room_lights(), add_water(), add_motes()
+  dust.gd           world-space dust puffs under the avatar's feet
   sanctuary.gd      starter room
   pond.gd           Tier 1 pond
   player.gd         avatar movement + facing
@@ -217,7 +223,7 @@ scripts/
 tools/              dev-only, excluded from export
   flow_test.tscn    headless test: cast, miss a beat, hit 3, catch, save/load
   shot.tscn         drives the slice and saves screenshots (needs a display / xvfb)
-  art/gen_art.py    Python (numpy + Pillow) placeholder art generator; run from repo root
+  art/gen_art.py    Python (numpy + Pillow) art generator v2; run from repo root. Modules: core.py (ramps, materials, iso painters), chars.py, rooms.py, rooms2.py, props.py, props2.py, preview.py (engine-free scene preview)
 HANDOFF.md
 ```
 
@@ -235,6 +241,8 @@ HANDOFF.md
 - **Phase 3 (live public zones):** multiplayer fishing / Trade Plaza, WTB/WTT boards, chat, rare-pull broadcasts.
 
 ## 4A. Art Direction (from concept renders, v0.50)
+
+> **v0.70:** the in-game art now follows these renders plus four newer ones (`nexus_plaza_concept.jpg`, `nexus_night_concept.jpg`, `sanctuary_interior_concept.jpg`, and the T3 render). The working rules live in `docs/ART_BIBLE.md`. The notes below remain the description of the target.
 
 Reference files: `docs/references/sanctuary_concept.jpg` (intended sanctuary look) and `docs/references/t3_celestial_cloud_sea.jpg` (example Tier 3 pond). Both are AI-generated concepts: treat them as mood, layout and density targets, not exact designs. Any text inside them (Gazette headlines, labels) is generator noise.
 
@@ -305,6 +313,8 @@ Updates and replaces the earlier written T3 visual notes.
 - **(v0.49) Engine/deploy:** Godot 4.3, GL Compatibility, auto web export to GitHub Pages; first build is the Walk & Fish Slice rather than the whole Phase 1 prompt at once.
 
 ### Open — needs owner decision
+- **(v0.70) Camera distance:** integer scaling fixes the view at 640x360 world pixels on 720p/1080p screens (about 12% closer than the approved 0.7 zoom). If it feels too close, the options are a 2x-only mode on large screens or drawing a smaller-scale art set.
+- **(v0.70) Agency theme:** re-themed from sci-fi lab to cozy arcane office to match the references. Confirm or ask for a different flavour.
 - **(v0.50) Art production:** who makes final sprite art (artist, commissioned, or AI-assisted then cleaned up), and at what avatar size.
 
 ### Deferred / TBD
@@ -318,6 +328,11 @@ Updates and replaces the earlier written T3 visual notes.
 - Version/date collision: an imported PDF was titled v0.42 / Nov 28, 2026 while v0.42–v0.47 were already used; renumbered to v0.48 dated Nov 27, 2026.
 
 ## 6. Gotchas for Developers
+- **(v0.70) Pixel scale is integer-only.** Base viewport 640x360, `stretch/scale_mode="integer"`, `CAMERA_ZOOM = 1.0`. Don't scale sprites or zoom the camera by fractions (build mode's fit-the-floor zoom is the one exception and looks softer).
+- **(v0.70) Art is generated, not hand-edited.** Change `tools/art/*.py` and run `python3 tools/art/gen_art.py` (it deletes and rewrites every PNG in `assets/art/`), then let Godot re-import. Hand-made PNGs would be overwritten: if real art arrives, remove that sprite from the generator.
+- **(v0.70) Frame names changed.** Characters are `avatar_<front|back>_<idle_0|idle_1|walk_0..5|sit>` and `client_<0..5>_<view>_<pose>`; the merchant is `npc_merchant_0/1`.
+- **(v0.70) Room art is painted fully lit;** the dusk comes from `set_ambient()` and the warmth from lights. A room with no lights will look flat and dark-violet. Wall lights come from `meta.json` via `add_room_lights()`.
+- **(v0.70) Water is a shader over a mask** (`water_pond.png`, `water_grotto.png`: alpha = water, red = depth). The room PNG still has baked water underneath as a fallback. Pond shape numbers must still match between `rooms2.py` and `pond.gd`.
 - **Web export must stay single-threaded** (`thread_support=false`); threaded builds need COOP/COEP headers that GitHub Pages doesn't send.
 - **Touch events also arrive as emulated mouse events.** `InputMgr` ignores those so touching the screen doesn't flip the game into keyboard mode.
 - **All time goes through `GameState.now_unix()`.** Never call `Time.get_unix_time_from_system()` directly in gameplay code.
@@ -347,6 +362,7 @@ Updates and replaces the earlier written T3 visual notes.
 - **Interactable prompts** may be a String or a Callable returning a String (used for live prompts like "collect 34 Coins").
 
 ## 7. Changelog
+- **v0.70 (Dec 21, 2026):** full visual overhaul. New art generator (`tools/art/` v2) with hue-shifted palette ramps and banded shading; chibi characters with 6-frame walk; Sanctuary, Nexus (now twilight, with two houses, capsule machines, plaza dressing), Sunlit Park Pond, Crystal Grotto and all three Tycoon Floor sizes repainted; stone-arch portals; new stations, chairs, props, aquarium, sky backdrops. Engine: 640x360 integer scaling at zoom 1.0, per-light halos and flicker, room light lists from meta.json, cosmic water shader, motes, vignette, dust puffs, distance-driven walk animation, softer camera. Added `docs/ART_BIBLE.md` and four reference renders.
 - **v0.1 – v0.47 (Nov 26–27, 2026):** design evolution across prior threads and the merged PDF handoff (see sections above).
 - **v0.48 (Nov 27, 2026):** marked the 4 Rift-exclusive catches TBD.
 - **v0.49 (Nov 27, 2026):** moved the handoff into the repo as `HANDOFF.md`. Added economy guardrails (Salvage-only Crowns faucet, no real-money Crowns, 2% trade tax, Crowns Gacha + booth fee sinks, daily salvage limit, anti-RMT note, healthy-economy principle). Confirmed server time, 32×32 tiles, pulsing-button fishing with optional haptics. Added Build Status, repo layout, gotchas. Started the Walk & Fish Slice.

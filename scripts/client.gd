@@ -74,15 +74,12 @@ func _process(delta: float) -> void:
 	queue_redraw()
 
 func _update_sprite(moving: bool) -> void:
-	if moving:
-		_anim += get_process_delta_time() * 8.0
-	else:
-		_anim = 0.0
-	var f: int = [1, 0, 2, 0][int(_anim) % 4] if moving else 0
+	_anim += get_process_delta_time() * (11.0 if moving else 1.5)
+	var pose := ("walk_%d" % (int(_anim) % 6)) if moving else ("idle_%d" % (int(_anim) % 2))
 	var view := "front" if _facing in ["SE", "SW"] else "back"
-	sprite.texture = Art.tex("client_%d_%s_%d" % [palette, view, f])
+	sprite.texture = Art.tex("client_%d_%s_%s" % [palette, view, pose])
 	sprite.flip_h = _facing in ["SW", "NW"]
-	var a := Art.anchor("client_0_front_0")
+	var a := Art.anchor("client_0_front_idle_0")
 	sprite.offset = -a
 	if sprite.flip_h:
 		sprite.offset.x = -(sprite.texture.get_width() - a.x)
@@ -94,7 +91,7 @@ func face_station(station_rect: Rect2) -> void:
 
 func _draw() -> void:
 	draw_set_transform(Vector2(0, -1), 0, Vector2(1, 0.5))
-	draw_circle(Vector2.ZERO, 9, Color(0, 0, 0, 0.28))
+	draw_circle(Vector2.ZERO, 10, Color(0.08, 0.04, 0.12, 0.32))
 	draw_set_transform(Vector2.ZERO, 0, Vector2.ONE)
 	var head := Vector2(0, -70)
 	if angry:

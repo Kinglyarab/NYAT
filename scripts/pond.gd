@@ -63,8 +63,7 @@ func build() -> void:
 	pond = meta.get("pond", pond)
 	for p in meta.get("piers", []):
 		piers.append(Rect2(p[0], p[1], p[2], p[3]))
-	var shimmer := add_overlay("pond_shimmer_0", "pond")
-	animate(shimmer, [Art.tex("pond_shimmer_0"), Art.tex("pond_shimmer_1"), Art.tex("pond_shimmer_2")], 2.5)
+	add_water("water_pond", "pond", "pond", Vector2(pond[0], pond[1]), Vector2(pond[2], pond[3]))
 
 	for t in [[2.6, 3.4, 0], [5.6, 1.8, 1], [9.0, 1.3, 0], [15.5, 1.4, 2], [19.0, 2.8, 0], [20.0, 6.0, 1], [1.4, 8.2, 2], [19.6, 12.4, 0], [6.4, 16.0, 1], [2.6, 11.4, 0]]:
 		add_prop("prop_tree_%d" % t[2], Vector2(t[0], t[1]))
@@ -77,6 +76,9 @@ func build() -> void:
 		add_prop("prop_reeds", g, false)
 	add_prop("prop_rock", Vector2(3.6, 6.2))
 	add_prop("prop_rock", Vector2(17.6, 15.0))
+	for b in [[4.4, 4.6, 0], [7.4, 2.6, 1], [13.0, 1.6, 2], [18.2, 4.0, 0], [20.2, 9.6, 1], [16.4, 13.6, 2], [9.2, 15.6, 0], [3.4, 9.4, 1], [12.6, 15.8, 2]]:
+		add_prop("prop_bush_%d" % b[2], Vector2(b[0], b[1]))
+	add_prop("prop_signboard", Vector2(9.9, 13.5))
 
 	var portal_g := Vector2(2.7, 12.6)
 	var frames := []
@@ -91,7 +93,11 @@ func build() -> void:
 	spawns["default"] = portal_g + Vector2(pfp.x / 2.0, pfp.y + 0.8)
 	spawns["portal"] = spawns["default"]
 
-	set_ambient(Color(1.0, 0.9, 0.82))
+	# golden hour sliding into dusk: warm-rose ambient, lanterns already lit
+	set_ambient(Color(0.8, 0.68, 0.76))
 	for l in lamps:
-		light_at(l, Color(1.0, 0.78, 0.45), 0.6, 0.5)
-	light_at(portal, Color(0.6, 0.45, 1.0), 0.6, 0.6)
+		light_at(l, Color(1.0, 0.78, 0.45), 0.8, 0.75)
+	light_at(portal, Color(0.6, 0.45, 1.0), 0.7, 0.7)
+	add_light(g2s(Vector2(pond[0], pond[1])), Color(0.45, 0.7, 1.0), 0.45, 2.6, 0.03, 0.1)
+	add_motes("firefly", 46)
+	add_motes("petal", 14)

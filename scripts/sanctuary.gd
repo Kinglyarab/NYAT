@@ -1,6 +1,6 @@
 extends "res://scripts/world_base.gd"
-# Starter sanctuary (isometric). Brick-and-panel walls with a porthole onto the
-# Social Nexus, a cosmic window, neon sign, pendant lamps, the Rickety Wooden Chair
+# Starter sanctuary (isometric). Half-timbered walls, cosmic windows, neon signs,
+# wall lanterns, rugs, an aquarium, pendant lamps, the Rickety Wooden Chair
 # the Nexus Portal and the portal to your Tycoon Floor. This room is your hangout:
 # decor, game furniture and displays (build mode for it comes later).
 
@@ -10,13 +10,21 @@ func build() -> void:
 	bg_name = "bg_space"
 	set_room("sanctuary", "room_sanctuary")
 
-	add_prop("prop_bookshelf", Vector2(0.05, 1.0))
+	add_prop("prop_bookshelf", Vector2(0.05, 0.3))
 	add_prop("prop_sofa", Vector2(3.3, 0.05))
-	var lamp := add_prop("prop_floor_lamp", Vector2(6.2, 0.25))
+	var lamp := add_prop("prop_floor_lamp", Vector2(6.0, 0.25))
 	add_prop("prop_table", Vector2(5.55, 5.7))
 	add_prop("prop_plant", Vector2(0.1, 9.3))
-	add_prop("prop_plant", Vector2(11.3, 0.1))
-	add_prop("prop_plant", Vector2(0.15, 3.0))
+	add_prop("prop_plant_tall", Vector2(11.3, 0.1))
+	add_prop("prop_plant_flower", Vector2(0.15, 3.2))
+	add_prop("prop_plant_tall", Vector2(0.15, 6.4))
+	add_prop("prop_cushions", Vector2(1.7, 1.9), false)
+	add_prop("prop_barrel", Vector2(11.2, 9.2))
+	add_prop("prop_crate", Vector2(10.5, 9.3))
+	# a little aquarium: your catches will live here one day
+	var tank := add_prop("prop_aquarium_0", Vector2(7.5, 0.05))
+	animate(tank, [Art.tex("prop_aquarium_0"), Art.tex("prop_aquarium_1"), Art.tex("prop_aquarium_2"), Art.tex("prop_aquarium_3")], 2.5)
+	light_at(tank, Color(0.4, 0.7, 1.0), 0.7, 0.6)
 
 	var chair_g := Vector2(2.4, 5.6)
 	add_prop("prop_chair", chair_g)
@@ -54,11 +62,11 @@ func build() -> void:
 	spawns["default"] = Vector2(5.0, 3.2)
 	spawns["portal"] = portal_g + Vector2(pfp.x / 2.0, pfp.y + 0.7)
 
-	set_ambient(Color(0.5, 0.43, 0.6))
+	# cool dusk ambient + warm lamps = cosy
+	set_ambient(Color(0.5, 0.44, 0.66))
+	add_room_lights("sanctuary", 0.7)
 	for p in pendants:
-		light_at(p, Color(1.0, 0.78, 0.48), 1.1, 1.0)
-	light_at(lamp, Color(1.0, 0.76, 0.45), 1.0, 0.9)
+		light_at(p, Color(1.0, 0.78, 0.48), 1.0, 1.15)
+	light_at(lamp, Color(1.0, 0.76, 0.45), 1.0, 1.0)
 	light_at(portal, Color(0.55, 0.45, 1.0), 1.0, 0.8)
-	add_light(g2s(Vector2(0, 7.3)) + Vector2(4, -80), Color(0.7, 0.45, 1.0), 0.6, 0.55)   # cosmic window
-	add_light(g2s(Vector2(6.6, 0)) + Vector2(-4, -82), Color(0.7, 0.85, 1.0), 0.6, 0.55)  # porthole
-	add_light(g2s(Vector2(0, 3.2)) + Vector2(0, -100), Color(1.0, 0.4, 0.75), 0.6, 0.6)  # neon sign
+	add_motes("dust", 36)

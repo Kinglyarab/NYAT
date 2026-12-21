@@ -96,7 +96,32 @@ func add_block(r: Rect2) -> void:
 func add_interactable(r: Rect2, prompt: Variant, cb: Callable) -> void:   # prompt: String or Callable -> String
 	interactables.append({"rect": r, "prompt": prompt, "call": cb})
 
-func add_light(pos: Vector2, color: Color, energy: float, scale_: float) -> PointLight2D:
+# ---- lighting and atmosphere
+# The room art is painted "fully lit"; CanvasModulate darkens it to a cool dusk and
+# each lamp adds a warm PointLight2D on top (warm light against cool shadow is what
+# makes the rooms feel cosy). Every light also gets a soft additive halo, a cheap
+# stand-in for bloom, and breathes a little so nothing looks frozen.
+
+const GLOW := {
+	"amber": Color(1.0, 0.72, 0.38), "violet": Color(0.66, 0.48, 1.0), "cyan": Color(0.4, 0.86, 1.0),
+	"pink": Color(1.0, 0.45, 0.72), "teal": Color(0.32, 0.92, 0.78), "green": Color(0.5, 1.0, 0.45),
+	"gold": Color(1.0, 0.86, 0.46), "white": Color(0.9, 0.94, 1.0),
+}
+var _lights: Array = []    # [{light, halo, energy, phase, flicker}]
+var glow_layer: Node2D
+
+func _glow_layer() -> Node2D:
+	if glow_layer == null:
+		glow_layer = Node2D.new()
+		glow_layer.z_index = 25
+		var m := CanvasItemMaterial.new()
+		m.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+		m.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
+		glow_layer.material = m
+		add_child(glow_layer)
+	return glow_layer
+
+func add_light(pos: Vector2, color: Color, energy: float, scale_: float, flicker := 0.05, halo := 0.2) -> PointLight2D:
 	var l := PointLight2D.new()
 	l.texture = PixelArt.light_tex()
 	l.position = pos
@@ -104,22 +129,101 @@ func add_light(pos: Vector2, color: Color, energy: float, scale_: float) -> Poin
 	l.energy = energy
 	l.texture_scale = scale_
 	add_child(l)
+	var h: Sprite2D = null
+	if halo > 0.0:
+		h = Sprite2D.new()
+		h.texture = PixelArt.light_tex()
+		h.use_parent_material = true
+		h.position = pos
+		h.scale = Vector2.ONE * scale_ * 0.5
+		h.modulate = Color(color.r, color.g, color.b, halo * minf(energy, 1.2))
+		_glow_layer().add_child(h)
+	_lights.append({"light": l, "halo": h, "energy": energy, "phase": randf() * TAU, "flicker": flicker,
+		"alpha": halo * minf(energy, 1.2)})
 	return l
 
 func light_at(s: Sprite2D, color: Color, energy: float, scale_: float) -> void:
 	if s.has_meta("light_pos"):
 		add_light(s.get_meta("light_pos"), color, energy, scale_)
 
+# Lights baked into the room art (wall lanterns, windows, neon), listed in meta.json.
+func add_room_lights(room_name: String, gain := 1.0) -> void:
+	for l in Art.room(room_name).get("lights", []):
+		var col: Color = GLOW.get(l[2], GLOW["amber"])
+		add_light(Vector2(l[0], l[1]), col, float(l[3]) * gain, float(l[4]), 0.07 if l[2] == "amber" else 0.03)
+
 func set_ambient(c: Color) -> void:
 	var m := CanvasModulate.new()
 	m.color = c
 	add_child(m)
+
+# Animated cosmic water over a baked mask (see shaders/water.gdshader).
+func add_water(mask_name: String, room_name: String, palette: String, center: Vector2, radii: Vector2) -> Sprite2D:
+	var s := add_overlay(mask_name, room_name)
+	var mat := ShaderMaterial.new()
+	mat.shader = load("res://shaders/water.gdshader")
+	var o: Array = Art.room(room_name).get("origin", [0, 0])
+	mat.set_shader_parameter("origin", Vector2(o[0], o[1]))
+	mat.set_shader_parameter("center", center)
+	mat.set_shader_parameter("radii", radii)
+	var w: Dictionary = Art.meta.get("water", {}).get(palette, {})
+	for key in ["pal", "alt"]:
+		var arr := PackedVector3Array()
+		for hx in w.get(key, []):
+			var c := Color(hx)
+			arr.append(Vector3(c.r, c.g, c.b))
+		mat.set_shader_parameter(key, arr)
+	s.material = mat
+	return s
+
+# Drifting specks: dust in lamplight, fireflies, cave spores, falling petals.
+func add_motes(kind: String, amount := 40) -> CPUParticles2D:
+	var p := CPUParticles2D.new()
+	p.amount = amount
+	p.lifetime = 7.0
+	p.preprocess = 7.0
+	p.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+	p.emission_rect_extents = bounds.size * 0.46
+	p.position = bounds.get_center() + Vector2(0, -20)
+	p.direction = Vector2(0.3, -1)
+	p.spread = 60.0
+	p.gravity = Vector2.ZERO
+	p.initial_velocity_min = 2.0
+	p.initial_velocity_max = 7.0
+	p.scale_amount_min = 1.0
+	p.scale_amount_max = 2.0
+	var g := Gradient.new()
+	var col: Color = {"dust": Color(1.0, 0.86, 0.6), "firefly": Color(0.86, 1.0, 0.5), "spore": Color(0.5, 1.0, 0.92),
+		"star": Color(0.86, 0.8, 1.0), "petal": Color(1.0, 0.72, 0.84)}.get(kind, Color.WHITE)
+	g.set_color(0, Color(col.r, col.g, col.b, 0.0))
+	g.add_point(0.25, Color(col.r, col.g, col.b, 0.75 if kind != "dust" else 0.4))
+	g.add_point(0.6, Color(col.r, col.g, col.b, 0.2))
+	g.add_point(0.8, Color(col.r, col.g, col.b, 0.7 if kind != "dust" else 0.35))
+	g.set_color(g.get_point_count() - 1, Color(col.r, col.g, col.b, 0.0))
+	p.color_ramp = g
+	if kind == "petal":
+		p.direction = Vector2(-0.6, 1)
+		p.initial_velocity_min = 6.0
+		p.initial_velocity_max = 12.0
+	p.z_index = 26
+	var m := CanvasItemMaterial.new()
+	m.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
+	if kind != "petal":
+		m.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	p.material = m
+	add_child(p)
+	return p
 
 func animate(sprite: Sprite2D, frames: Array, fps: float) -> void:
 	_animated.append({"sprite": sprite, "frames": frames, "fps": fps})
 
 func _process(delta: float) -> void:
 	_anim_t += delta
+	for e in _lights:
+		var k: float = 1.0 + (sin(_anim_t * 2.3 + e["phase"]) * 0.6 + sin(_anim_t * 7.1 + e["phase"] * 3.0) * 0.4) * e["flicker"]
+		e["light"].energy = e["energy"] * k
+		if e["halo"] != null:
+			e["halo"].modulate.a = e["alpha"] * k
 	for a in _animated:
 		var frames: Array = a["frames"]
 		a["sprite"].texture = frames[int(_anim_t * a["fps"]) % frames.size()]

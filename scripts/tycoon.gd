@@ -45,12 +45,14 @@ func build() -> void:
 	fx_layer.draw.connect(_draw_fx)
 	add_child(fx_layer)
 
-	set_ambient(Color(0.62, 0.64, 0.74))
+	set_ambient(Color(0.6, 0.55, 0.74))
+	add_room_lights("agency_%d" % int(GameState.tycoon["floor"]))
 	light_at(portal, Color(1.0, 0.6, 0.25), 0.8, 0.7)
 	var fs := GameState.floor_size()
-	for x in range(2, int(fs.x), 4):
-		add_light(g2s(Vector2(x, fs.y * 0.5)) + Vector2(0, -90), Color(0.85, 0.9, 1.0), 0.45, 1.0)
-	add_light(g2s(Vector2(0, fs.y - 1.5)) + Vector2(0, -40), Color(0.5, 1.0, 0.6), 0.5, 0.5)
+	# soft overhead fill so the working floor stays readable
+	for x in range(3, int(fs.x), 5):
+		add_light(g2s(Vector2(x, fs.y * 0.55)), Color(1.0, 0.86, 0.66), 0.4, 1.6, 0.02, 0.0)
+	add_motes("dust", 30)
 	refresh_stations()
 
 # (Re)creates every station's sprite, visuals, collision and interaction.
@@ -233,7 +235,7 @@ func arrival_secs() -> float:
 func spawn_client() -> Node2D:
 	var c := ClientScript.new()
 	c.floor_ = self
-	c.palette = _rng.randi_range(0, 3)
+	c.palette = _rng.randi_range(0, 5)
 	c.patience_max = float(_tcfg().get("patience_secs", 45))
 	c.patience = c.patience_max
 	objects.add_child(c)

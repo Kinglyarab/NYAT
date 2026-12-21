@@ -16,8 +16,7 @@ func build() -> void:
 	pond_n = float(meta.get("n", 2.6))
 	for p in meta.get("piers", []):
 		piers.append(Rect2(p[0], p[1], p[2], p[3]))
-	var shimmer := add_overlay("grotto_shimmer_0", "grotto")
-	animate(shimmer, [Art.tex("grotto_shimmer_0"), Art.tex("grotto_shimmer_1"), Art.tex("grotto_shimmer_2")], 3.0)
+	add_water("water_grotto", "grotto", "grotto", Vector2(pond[0], pond[1]), Vector2(pond[2], pond[3]))
 
 	var glow := {0: Color(0.3, 1.0, 0.9), 1: Color(0.7, 0.55, 1.0), 2: Color(1.0, 0.45, 0.85)}
 	for c in [[1.0, 1.6, 0], [3.6, 0.5, 1], [15.6, 0.8, 2], [0.6, 6.0, 2], [16.4, 9.6, 1], [5.0, 13.4, 0], [13.6, 13.4, 1], [0.8, 10.6, 0]]:
@@ -44,9 +43,10 @@ func build() -> void:
 	spawns["default"] = portal_g + Vector2(pfp.x / 2.0, pfp.y + 0.8)
 	spawns["portal"] = spawns["default"]
 
-	set_ambient(Color(0.42, 0.42, 0.6))
+	set_ambient(Color(0.44, 0.44, 0.66))
+	add_room_lights("grotto")
+	add_motes("spore", 50)
 	for l in lamps:
 		light_at(l, Color(0.4, 1.0, 0.95), 0.9, 0.55)
 	light_at(portal, Color(0.5, 0.85, 1.0), 0.8, 0.7)
-	# the pool itself glows
-	add_light(g2s(Vector2(pond[0], pond[1])), Color(0.3, 0.9, 1.0), 0.9, 1.6)
+

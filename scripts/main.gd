@@ -37,7 +37,7 @@ var arch_ui: Control
 var flex_chair: Node2D
 var fade: ColorRect
 var busy := false
-const CAMERA_ZOOM := 0.7   # < 1 shows more of the world (0.7 = ~43% wider view than 1.0)
+const CAMERA_ZOOM := 1.0   # art is drawn 1:1; the window scales it by whole numbers (see project.godot)
 var _cam_pos := Vector2.ZERO
 
 func _ready() -> void:
@@ -52,10 +52,22 @@ func _ready() -> void:
 	add_child(bgl)
 	bg = TextureRect.new()
 	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	bg.stretch_mode = TextureRect.STRETCH_SCALE
+	bg.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	bg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	bgl.add_child(bg)
+
+	# dusk vignette over the world, under the UI
+	var fxl := CanvasLayer.new()
+	fxl.layer = 5
+	add_child(fxl)
+	var vig := ColorRect.new()
+	vig.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	vig.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var vm := ShaderMaterial.new()
+	vm.shader = load("res://shaders/vignette.gdshader")
+	vig.material = vm
+	fxl.add_child(vig)
 
 	var ui := CanvasLayer.new()
 	ui.layer = 10
@@ -169,7 +181,7 @@ func go_to(loc: String, spawn: String, instant := false) -> void:
 func _cam_target() -> Vector2:
 	var vs := get_viewport_rect().size / camera.zoom
 	var b: Rect2 = world.bounds
-	var p: Vector2 = player.position + Vector2(0, -28) + player.screen_facing() * 18.0
+	var p: Vector2 = player.position + Vector2(0, -24) + player.screen_facing() * 22.0
 	var out := Vector2.ZERO
 	for i in 2:
 		if b.size[i] <= vs[i]:
@@ -191,7 +203,7 @@ func _process(delta: float) -> void:
 		cam_t = b.get_center() + Vector2(0, 40.0 / zoom_target)
 	var z := lerpf(camera.zoom.x, zoom_target, 1.0 - exp(-delta * 6.0))
 	camera.zoom = Vector2(z, z)
-	_cam_pos = _cam_pos.lerp(cam_t, 1.0 - exp(-delta * 6.0))
+	_cam_pos = _cam_pos.lerp(cam_t, 1.0 - exp(-delta * 4.5))
 	camera.global_position = _cam_pos.round()
 	GameState.tick_stations(delta, GameState.location == "tycoon" and not busy and not build_ui.visible)
 	if busy or modal_open() or fishing.active():

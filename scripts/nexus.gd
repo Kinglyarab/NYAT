@@ -24,7 +24,7 @@ func in_area(g: Vector2) -> bool:
 	return g.distance_to(center) < radius - 0.45
 
 func build() -> void:
-	bg_name = "bg_day"
+	bg_name = "bg_day"   # twilight sky
 	set_room("nexus", "room_nexus")
 	var meta := Art.room("nexus")
 	var c: Array = meta.get("center", [9, 9])
@@ -54,7 +54,7 @@ func build() -> void:
 		if open:
 			animate(spr, frames, 8.0)
 			var col: Color = {"": Color(0.6, 0.45, 1.0), "_t1": Color(0.5, 1.0, 0.6), "_t2": Color(0.5, 0.85, 1.0), "_t3": Color(1.0, 0.5, 0.85)}[info["style"]]
-			light_at(spr, col, 0.7, 0.7)
+			light_at(spr, col, 0.9, 0.8)
 		else:
 			spr.modulate = Color(0.45, 0.42, 0.5)
 		var k: String = key
@@ -65,25 +65,51 @@ func build() -> void:
 	# Sell & Salvage stand
 	var stall_p: Array = meta.get("stall", [12.2, 10.9])
 	var mer_p: Array = meta.get("merchant", [13.0, 10.35])
-	var merchant := add_prop("npc_merchant", Vector2(mer_p[0], mer_p[1]), false)
-	merchant.set_meta("bob", true)
-	add_prop("prop_stall", Vector2(stall_p[0], stall_p[1]))
+	var merchant := add_prop("npc_merchant_0", Vector2(mer_p[0], mer_p[1]), false)
+	animate(merchant, [Art.tex("npc_merchant_0"), Art.tex("npc_merchant_1")], 1.6)
+	var stall_spr := add_prop("prop_stall", Vector2(stall_p[0], stall_p[1]))
 	var sfp := Art.footprint("prop_stall")
 	add_block(Rect2(Vector2(mer_p[0], mer_p[1]) - Vector2(0.4, 0.2), Vector2(1.2, 0.9)))
 	add_interactable(Rect2(Vector2(stall_p[0], stall_p[1] + sfp.y), Vector2(sfp.x, 0.7)), "Sell & Salvage",
 		func(): main.open_market())
 	_merchant = merchant
 
-	for g in [Vector2(6.0, 15.8), Vector2(12.2, 15.6), Vector2(2.2, 6.0), Vector2(15.6, 6.2), Vector2(16.0, 12.0)]:
+	for g in [Vector2(6.0, 15.8), Vector2(12.2, 15.6), Vector2(1.5, 10.6), Vector2(11.0, 3.6), Vector2(16.0, 12.0), Vector2(6.9, 3.6)]:
 		add_prop("prop_tree_%d" % (int(g.x) % 3), g)
+	# half-timbered houses along the back of the plaza, windows lit
+	for h in [["prop_house_1", Vector2(1.6, 5.6)], ["prop_house_0", Vector2(12.9, 4.9)]]:
+		var hs := add_prop(h[0], h[1])
+		var top_left: Vector2 = hs.position + hs.offset
+		var wl: Array = Art.sprite(h[0]).get("lights", [])
+		for i in range(0, wl.size(), 2):
+			add_light(top_left + Vector2(wl[i][0], wl[i][1]), GLOW["amber"], 0.7, 0.5, 0.04, 0.25)
+		var cols := ["amber", "pink", "cyan", "gold"]
+		var ll: Array = Art.sprite(h[0]).get("lanterns", [])
+		for i in ll.size():
+			add_light(top_left + Vector2(ll[i][0], ll[i][1]), GLOW[cols[i % 4]], 0.35, 0.3, 0.1, 0.3)
 	for g in [Vector2(5.0, 12.8), Vector2(11.0, 6.4), Vector2(6.2, 6.0), Vector2(12.6, 13.2)]:
 		var lp := add_prop("prop_lamp_post", g)
-		light_at(lp, Color(1.0, 0.8, 0.5), 0.35, 0.45)
+		light_at(lp, Color(1.0, 0.78, 0.45), 0.95, 0.9)
 	add_prop("prop_bench", Vector2(4.4, 13.8))
 	add_prop("prop_bench", Vector2(9.6, 14.6))
 
+	# plaza dressing: capsule machines (future Gacha), barrels, crates, flowers
+	for i in 3:
+		add_prop("prop_gacha_%d" % i, Vector2(14.3 + i * 0.85, 8.9 - i * 0.45))
+	add_prop("prop_barrel", Vector2(14.6, 11.2))
+	add_prop("prop_crate", Vector2(14.7, 11.9))
+	add_prop("prop_barrel", Vector2(11.5, 11.0))
+	add_prop("prop_signboard", Vector2(12.4, 12.1))
+	add_prop("prop_signboard", Vector2(3.9, 10.9))
+	for b in [[3.2, 12.6, 0], [7.6, 16.2, 1], [14.4, 14.0, 2], [16.6, 9.9, 0], [10.6, 0.9, 2], [6.6, 2.2, 0], [4.9, 6.9, 1], [3.4, 4.4, 2], [12.0, 7.4, 0]]:
+		add_prop("prop_bush_%d" % b[2], Vector2(b[0], b[1]))
+	light_at(stall_spr, Color(1.0, 0.78, 0.45), 0.9, 0.8)
+	add_light(g2s(center) + Vector2(0, -20), Color(0.6, 0.5, 1.0), 0.8, 1.5, 0.04, 0.3)
 	spawns["default"] = spawns.get("home", Vector2(4, 11))
-	set_ambient(Color(1.0, 0.98, 0.95))
+	# twilight: cool violet ambient, every lantern doing real work
+	set_ambient(Color(0.56, 0.52, 0.78))
+	add_motes("firefly", 34)
+	add_motes("star", 24)
 
 var _merchant: Sprite2D
 var _bt := 0.0
@@ -91,8 +117,7 @@ var _bt := 0.0
 func _process(delta: float) -> void:
 	super._process(delta)
 	_bt += delta
-	if _merchant != null:
-		_merchant.offset.y = -Art.anchor("npc_merchant").y + roundf(sin(_bt * 2.0) * 0.6) + (Art.footprint("npc_merchant").x + Art.footprint("npc_merchant").y) * 8.0
+	pass
 
 func _portal_prompt(key: String) -> Variant:
 	return func() -> String:

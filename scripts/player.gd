@@ -5,10 +5,10 @@ extends Node2D
 
 const WorldBase := preload("res://scripts/world_base.gd")
 
-const SPEED := 100.0       # screen px/s
-const SPEED_X := SPEED     # (kept for the walk-cycle timing)
-const ACCEL := 30.0       # reach full speed in ~0.1s
-const DECEL := 45.0       # stop almost instantly when the stick/key is released
+const SPEED := 104.0       # screen px/s
+const ACCEL := 26.0        # reach full speed in ~0.12s: quick, with a hint of weight
+const DECEL := 42.0        # stop almost instantly when the stick/key is released
+const STRIDE := 6.5        # screen px travelled per walk frame (keeps feet from sliding)
 
 # facing name -> grid direction
 const DIRS := {"SE": Vector2(1, 0), "SW": Vector2(0, 1), "NE": Vector2(0, -1), "NW": Vector2(-1, 0)}
@@ -24,6 +24,12 @@ signal stood_up
 var _vel := Vector2.ZERO    # screen-space velocity
 var _anim_t := 0.0
 var _frame := 0
+var _pose := "idle_0"
+var _idle_t := 0.0
+var _was_moving := false
+var _hop := 0.0            # little 1-2 px lift when setting off
+var _last_dir := Vector2.ZERO
+var dust: Node2D           # world-space dust puffs (footsteps, starts, stops, turns)
 var sprite: Sprite2D
 
 func _ready() -> void:
@@ -34,7 +40,14 @@ func _ready() -> void:
 
 func _draw() -> void:
 	draw_set_transform(Vector2(0, -1), 0, Vector2(1, 0.5))
-	draw_circle(Vector2.ZERO, 10, Color(0, 0, 0, 0.3))
+	draw_circle(Vector2.ZERO, 11, Color(0.08, 0.04, 0.12, 0.34))
+
+func _puff(n: int, spread := 5.0) -> void:
+	if dust == null and world != null:
+		dust = preload("res://scripts/dust.gd").new()
+		world.floor_layer.add_child(dust)
+	if dust != null:
+		dust.puff(position, n, spread)
 
 func place(g: Vector2) -> void:
 	gpos = g
@@ -81,12 +94,33 @@ func _physics_process(delta: float) -> void:
 		position = WorldBase.g2s(gpos)
 	if input.length() > 0.2:
 		_set_facing_from(input)
-	if _vel.length() > 12.0:
-		_anim_t += delta * (_vel.length() / SPEED_X) * 8.0
-		_frame = [1, 0, 2, 0][int(_anim_t) % 4]
+	var speed := _vel.length()
+	var moving := speed > 12.0
+	if moving:
+		var prev := int(_anim_t)
+		_anim_t += speed * delta / STRIDE
+		_frame = int(_anim_t) % 6
+		_pose = "walk_%d" % _frame
+		if int(_anim_t) != prev and _frame % 3 == 0:
+			_puff(1, 2.0)                      # a foot lands
+			Sfx.play("tick", 0.7 + randf() * 0.25, -14.0)
+		var dir := _vel.normalized()
+		if not _was_moving:
+			_hop = 1.0
+			_puff(3)
+		elif _last_dir != Vector2.ZERO and dir.dot(_last_dir) < 0.2:
+			_puff(3)                           # sharp turn
+		_last_dir = dir
+		_idle_t = 0.0
 	else:
+		if _was_moving:
+			_puff(2)
 		_anim_t = 0.0
-		_frame = 0
+		_idle_t += delta
+		_pose = "idle_%d" % (int(_idle_t * 1.6) % 2)
+		_last_dir = Vector2.ZERO
+	_was_moving = moving
+	_hop = maxf(0.0, _hop - delta * 9.0)
 	_update_sprite()
 
 func _set_facing_from(s: Vector2) -> void:
@@ -105,15 +139,17 @@ func _update_sprite() -> void:
 	if sprite == null:
 		return
 	var view := "front" if facing in ["SE", "SW"] else "back"
-	var f := 3 if sitting else _frame
-	sprite.texture = Art.tex("avatar_%s_%d" % [view, f])
+	var pose := "sit" if sitting else _pose
+	sprite.texture = Art.tex("avatar_%s_%s" % [view, pose])
 	sprite.flip_h = facing in ["SW", "NW"]
-	var a := Art.anchor("avatar_front_0")
+	var a := Art.anchor("avatar_front_idle_0")
 	sprite.offset = -a
 	if sprite.flip_h:
 		sprite.offset.x = -(sprite.texture.get_width() - a.x)
 	if sitting:
 		sprite.offset.y -= seat_raise
+	elif _hop > 0.0:
+		sprite.offset.y -= roundf(sin(_hop * PI) * 2.0)
 
 func face(dir: String) -> void:
 	facing = dir
