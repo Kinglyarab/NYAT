@@ -108,6 +108,9 @@ func _ready() -> void:
 	arch_ui.closed.connect(_on_log_closed)
 	arch_ui.chosen.connect(_on_archetype_chosen)
 	hud.build_pressed.connect(toggle_build)
+	hud.rush_pressed.connect(_start_rush)
+	hud.hire_pressed.connect(_hire_helper)
+	GameState.rank_up.connect(_on_rank_up)
 	GameState.caught.connect(_on_caught)
 
 	# stations kept earning (in Chill) while you were away
@@ -139,6 +142,7 @@ func go_to(loc: String, spawn: String, instant := false) -> void:
 	move_child(world, 0)
 	world.build()
 	bg.texture = Art.tex(world.bg_name)
+	hud.floor_ = world if loc == "tycoon" else null
 	player = PlayerScript.new()
 	player.world = world
 	world.objects.add_child(player)
@@ -231,6 +235,9 @@ func _process(delta: float) -> void:
 	if Input.is_action_just_pressed("build") and GameState.location == "tycoon":
 		toggle_build()
 		return
+	if Input.is_action_just_pressed("rush") and GameState.location == "tycoon":
+		_start_rush()
+		return
 	if Input.is_action_just_pressed("sit"):
 		if player.sitting:
 			player.stand_up()
@@ -287,6 +294,27 @@ func _on_chair_equipped(_id: String) -> void:
 
 func modal_open() -> bool:
 	return log_ui.visible or chair_ui.visible or station_ui.visible or market_ui.visible or build_ui.visible or arch_ui.visible
+
+func _start_rush() -> void:
+	if GameState.location != "tycoon" or world == null or not world.has_method("start_rush"):
+		return
+	if not world.start_rush():
+		Sfx.play("miss", 0.8)
+		if not GameState.unlocked("rush"):
+			hud.toast("Earn your first star to unlock Rush Hour")
+		elif GameState.rush_wait() > 0:
+			hud.toast("The bell is cooling down: %ds" % GameState.rush_wait())
+
+func _hire_helper() -> void:
+	if GameState.location == "tycoon" and world != null and world.has_method("hire_helper"):
+		world.hire_helper()
+
+func _on_rank_up(def: Dictionary) -> void:
+	Sfx.play("new_entry")
+	hud.show_result("New star!  %s" % def.get("title", ""), [
+		"Reward: +%d Coins" % int(def.get("reward", 0)),
+		str(def.get("unlock_text", "")),
+	], "star")
 
 func toggle_build() -> void:
 	if GameState.location != "tycoon" or GameState.tycoon["archetype"] == "" or fishing.active():

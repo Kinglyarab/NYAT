@@ -279,6 +279,10 @@ MERCHANT = {"skin": 1, "hair": "silver", "style": "part", "top": "gold", "pants"
             "extra": "apron", "hat": "crown"}
 
 
+HELPER = {"skin": 3, "hair": "red", "style": "spiky", "top": "purple", "pants": "iron", "accent": "gold",
+          "extra": "apron", "hat": "horns", "eye": hx("ffd45a")}
+
+
 def gen_chars():
     names = []
     ps = poses()
@@ -295,6 +299,10 @@ def gen_chars():
                 n = "client_%d_%s_%s" % (k, view, pn)
                 save(draw_char(view, spec, pose), n, (AX, AY))
                 names.append(n)
+    for view in ("front", "back"):
+        for pn, pose in ps.items():
+            if pn != "sit":
+                save(draw_char(view, HELPER, pose), "helper_%s_%s" % (view, pn), (AX, AY))
     for i in range(2):
         save(draw_char("front", MERCHANT, ps["idle_%d" % i]), "npc_merchant_%d" % i, (AX, AY), footprint=[0.4, 0.4])
     return names

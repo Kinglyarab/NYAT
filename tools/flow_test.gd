@@ -46,30 +46,22 @@ func _ready() -> void:
 	while f.state != f.S.RHYTHM:
 		await get_tree().process_frame
 	print("rhythm tempo=", f.tempo_name)
-	var cards := 0
-	while f.pulled < 4:
-		if f.state == f.S.CARD:
-			cards += 1
-			await _sec(0.4)
-			await _press()
-			continue
-		await _hit_next(f)
-	if f.state == f.S.CARD:
-		cards += 1   # the 4th pull was itself a new entry
-	_check(GameState.bag.size() == 4, "4 fish pulled into the Tackle Bag (got %d)" % GameState.bag.size())
-	_check(cards >= 1, "first pull was a new entry and showed the full card")
-	_check(cards == GameState.clog.size(), "full card only for new entries (%d cards, %d entries)" % [cards, GameState.clog.size()])
-	# a missed note resets progress toward the next fish but keeps fishing
-	while f.state == f.S.CARD:
-		await _sec(0.4)
-		await _press()
+	# every hit lands fish; a new entry shows a card without stopping the rhythm
 	await _hit_next(f)
-	_check(f.progress == 1 or f.state == f.S.CARD, "one hit counts toward the next fish")
+	_check(f.pulled >= 1 and GameState.bag.size() == f.pulled, "the first hit lands fish straight into the Tackle Bag (%d)" % f.pulled)
+	_check(f.new_entries >= 1 and f.state == f.S.RHYTHM, "a new entry is celebrated without pausing the rhythm")
+	while f.streak < 8 and f.state == f.S.RHYTHM:
+		await _hit_next(f)
+	_check(f.flow_mult() == 2, "a streak of 8 builds Flow x2 (streak %d)" % f.streak)
+	var before_pull: int = f.pulled
+	await _hit_next(f)
+	_check(f.pulled - before_pull >= 2, "Flow x2 lands at least 2 fish per hit (+%d)" % (f.pulled - before_pull))
+	_check(GameState.bag.size() == f.pulled, "every fish reaches the Tackle Bag (%d)" % GameState.bag.size())
 	if f.state == f.S.RHYTHM:
 		var k: int = f.next_note
 		while f.clock < f.note_time(k) + f.WINDOW_GOOD + 0.05:
 			await get_tree().process_frame
-		_check(f.progress == 0 and f.state == f.S.RHYTHM, "a missed note resets progress, fish still on")
+		_check(f.flow_mult() == 1 and f.state == f.S.RHYTHM, "a missed note drops Flow a step, fish still on")
 		# early tap
 		var k2: int = f.next_note
 		while f.clock < f.note_time(k2) - 0.25:
@@ -81,6 +73,18 @@ func _ready() -> void:
 		_check(f.state == f.S.IDLE, "fish drift off when you stop hitting notes")
 	else:
 		f.cancel()
+	# selling a big haul is one pass, and the save stores the bag as counts
+	var haul := GameState.bag.size()
+	for i in 3000:
+		GameState.bag.append("pond_minnow")
+	var sell_c0 := GameState.coins
+	GameState.sell("pond_minnow", 3000)
+	_check(GameState.coins - sell_c0 == 3000 * GameState.sell_value("pond_minnow") and GameState.bag.size() == haul, "selling 3,000 fish at once works")
+	SaveSystem.save_game()
+	var bag_kept := GameState.bag.size()
+	GameState.bag = []
+	SaveSystem.load_game()
+	_check(GameState.bag.size() == bag_kept, "the Tackle Bag survives save/load as counts (%d)" % bag_kept)
 
 	# --- flex chairs
 	p.place(Vector2(9.0, 15.0))
@@ -259,14 +263,14 @@ func _ready() -> void:
 	Engine.time_scale = 4.0
 	GameState.tycoon["hype"] = 60.0
 	var served0 := int(GameState.tycoon["served"])
-	var coins0 := GameState.coins
+	var lad_c0 := GameState.coins
 	tw.spawn_client()
-	var waited := 0.0
-	while int(GameState.tycoon["served"]) < served0 + 2 and waited < 40.0:
+	var lad_wait := 0.0
+	while int(GameState.tycoon["served"]) < served0 + 2 and lad_wait < 40.0:
 		await _sec(0.5)
-		waited += 0.5
+		lad_wait += 0.5
 	_check(int(GameState.tycoon["served"]) >= served0 + 2, "a client checks in at the desk and gets served at the machine")
-	_check(GameState.coins > coins0, "clients pay Coins (%d)" % (GameState.coins - coins0))
+	_check(GameState.coins > lad_c0, "clients pay Coins (%d)" % (GameState.coins - lad_c0))
 	_check(float(GameState.tycoon["hype"]) > 60.0, "served clients raise Hype")
 	# a jam stalls service
 	tw.clear_clients()
@@ -274,10 +278,10 @@ func _ready() -> void:
 	var cj = tw.spawn_client()
 	cj.state = cj.S.TO_JOB
 	cj.job = "quantum"
-	waited = 0.0
-	while not cj.serving and waited < 20.0:
+	lad_wait = 0.0
+	while not cj.serving and lad_wait < 20.0:
 		await _sec(0.25)
-		waited += 0.25
+		lad_wait += 0.25
 	await _sec(1.0)
 	_check(cj.serving and cj.progress == 0.0, "a jammed station can't serve its client")
 	var pat: float = cj.patience
@@ -350,6 +354,50 @@ func _ready() -> void:
 	q["last_unix"] = GameState.now_unix() - 3600
 	var off := GameState.apply_offline(sid)
 	_check(off == GameState.station_buffer_cap(sid), "an hour away fills storage up to its cap (%d)" % off)
+	# --- the business ladder: stars, Rush Hour, Imp Intern
+	var biz: Dictionary = GameState.tycoon
+	biz["stars"] = 0
+	biz["served"] = 5
+	biz["earned"] = 120
+	for id0 in GameState.stations:
+		GameState.stations[id0]["level"] = maxi(2, int(GameState.stations[id0]["level"]))
+		break
+	var star_c0 := GameState.coins
+	_check(GameState.check_rank_up() and GameState.stars() == 1, "finishing a star's three goals earns the star")
+	_check(GameState.coins - star_c0 == 150 and GameState.unlocked("rush"), "the first star pays 150 Coins and unlocks Rush Hour")
+	_check(GameState.current_goals().size() == 3 and not GameState.check_rank_up(), "the next star's goals take over")
+	if GameState.location != "tycoon":
+		main.go_to("tycoon", "portal")
+		await _sec(1.2)
+	var rfl = main.world
+	biz["rush_ready_at"] = 0
+	_check(rfl.start_rush() and rfl.rush_on, "the bell starts a Rush Hour")
+	_check(rfl.arrival_secs() < 5.0 and not rfl.start_rush(), "clients arrive much faster during the rush, and it can't be stacked")
+	rfl.rush_served = 16
+	rfl.rush_earned = 400
+	rfl.rush_t = 0.05
+	var star_c1 := GameState.coins
+	await _sec(0.4)
+	_check(not rfl.rush_on and int(biz["rushes"]) == 1 and int(biz["rush_grade"]) >= 3, "the rush ends with a grade (best: %s)" % GameState.GRADES[int(biz["rush_grade"])])
+	_check(GameState.coins > star_c1 and GameState.rush_wait() > 0, "a good grade pays a bonus and the bell cools down")
+	biz["stars"] = 2
+	GameState.coins = 1000
+	rfl.hire_helper()
+	await _sec(0.8)
+	_check(int(biz["helpers"]) == 1 and rfl.helpers.size() == 1 and GameState.coins == 400, "an Imp Intern can be hired for 600 Coins")
+	var star_jid: String = GameState.stations.keys()[0]
+	for id1 in GameState.stations:
+		if GameState.station_def(id1).has("jam"):
+			star_jid = id1
+	GameState.stations[star_jid]["jammed"] = true
+	GameState.stations[star_jid]["jammed_at"] = GameState.now_unix()
+	var star_wait := 0.0
+	while GameState.stations[star_jid]["jammed"] and star_wait < 14.0:
+		await _sec(0.5)
+		star_wait += 0.5
+	_check(not GameState.stations[star_jid]["jammed"], "the Imp Intern walks over and fixes a jam (%.1fs)" % star_wait)
+	main.go_to("sanctuary", "agency")
+	await _sec(1.2)
 	# save migration from the v1 format (one station keyed by type, no position)
 	var v1 := {"version": 1, "stations": {"quantum_synthesizer": {"level": 3, "mode": "chill", "buffer": 5.0, "chaos": 0.0, "jammed": false, "smooth_until": 0, "last_unix": 0}}}
 	var v2: Dictionary = SaveSystem._migrate(v1)

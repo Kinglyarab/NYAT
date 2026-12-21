@@ -103,8 +103,8 @@ func _draw() -> void:
 		var rar: String = c.get("rarity", "common")
 		var col := GameState.rarity_color_of(rar)
 		var eq := id == GameState.equipped_chair
-		draw_rect(cr, Color("231830"))
-		draw_rect(cr, col if (eq or i == _sel) else Color("4a3a50"), false, 2.0 if eq else 1.0)
+		draw_rect(cr, Color("2a1826"))
+		draw_rect(cr, col if (eq or i == _sel) else Color("6a4a54"), false, 2.0 if eq else 1.0)
 		if i == _sel and not InputMgr.is_touch():
 			draw_rect(cr.grow(3), Color(1, 1, 1, 0.25 + 0.15 * sin(_t * 5.0)), false, 1.0)
 		_draw_chair_icon(id, Rect2(cr.position + Vector2(6, 6), Vector2(cr.size.x - 12, 92)))

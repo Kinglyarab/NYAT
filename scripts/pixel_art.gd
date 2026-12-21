@@ -3,7 +3,7 @@ extends Node
 # data/fishing_drops.json colours), the bobber and the light texture.
 # Rooms, props and the avatar are baked PNGs in assets/art (see Art autoload).
 
-const OUT := Color("1e1520")
+const OUT := Color("241528")
 var _cache: Dictionary = {}
 
 # ---------------------------------------------------------------- helpers
@@ -157,7 +157,7 @@ func fish_icon(id: String) -> Texture2D:
 		if art.get("shine", false):
 			_r(img, int(cx - 5), int(cy - 4), 8, 1, Color("ffffff"))
 		if not art.get("no_eye", false):
-			_r(img, int(cx + rx - 4), int(cy - 2), 2, 2, Color("1e1520"))
+			_r(img, int(cx + rx - 4), int(cy - 2), 2, 2, Color("241528"))
 			_p(img, int(cx + rx - 4), int(cy - 2), Color("ffffff"))
 		else:
 			_p(img, int(cx + rx - 4), int(cy - 2), body.darkened(0.15))
@@ -181,9 +181,9 @@ func _crab_icon(art: Dictionary) -> Texture2D:
 	# claws
 	_ell(img, 4, 6, 3, 2.5, shell)
 	_ell(img, 24, 6, 3, 2.5, shell)
-	_r(img, 4, 4, 1, 2, Color("1e1520"))
-	_r(img, 24, 4, 1, 2, Color("1e1520"))
-	_r(img, 11, 4, 1, 2, Color("1e1520")); _r(img, 17, 4, 1, 2, Color("1e1520"))
+	_r(img, 4, 4, 1, 2, Color("241528"))
+	_r(img, 24, 4, 1, 2, Color("241528"))
+	_r(img, 11, 4, 1, 2, Color("241528")); _r(img, 17, 4, 1, 2, Color("241528"))
 	_outline(img)
 	return _tex(img)
 
@@ -195,7 +195,7 @@ func _chest_icon(kind := "wood") -> Texture2D:
 	_r(img, 2, 7, 22, 12, body); _r(img, 2, 7, 22, 1, body.lightened(0.2))
 	_r(img, 3, 2, 20, 6, lid); _r(img, 3, 2, 20, 1, lid.lightened(0.25))
 	_r(img, 2, 8, 22, 2, band); _r(img, 6, 2, 2, 17, band); _r(img, 18, 2, 2, 17, band)
-	_r(img, 11, 9, 4, 4, lock); _p(img, 12, 11, Color("1e1520"))
+	_r(img, 11, 9, 4, 4, lock); _p(img, 12, 11, Color("241528"))
 	_p(img, 4, 16, moss); _p(img, 5, 15, moss); _p(img, 21, 5, moss)
 	if kind == "crystal":
 		_r(img, 9, 0, 2, 3, Color("8ff0f0")); _r(img, 15, 0, 2, 2, Color("b48cff")); _p(img, 12, 1, Color("ffffff"))

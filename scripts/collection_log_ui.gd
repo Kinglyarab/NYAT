@@ -100,8 +100,8 @@ func _draw() -> void:
 		var pt := int(GameState.ponds[pid].get("tier", 1))
 		var open := GameState.tier_unlocked(pt)
 		var sel := pid == pond_id
-		draw_rect(tr, Color("3a2848") if sel else Color("261b30"))
-		draw_rect(tr, Color("d4a24c") if sel else Color("4a3a50"), false, 1.0)
+		draw_rect(tr, Color("55303a") if sel else Color("261b30"))
+		draw_rect(tr, Color("d4a24c") if sel else Color("6a4a54"), false, 1.0)
 		var label := "T%d  %s" % [pt, GameState.ponds[pid].get("name", "?")]
 		if not open:
 			label += "  (locked)"
@@ -124,8 +124,8 @@ func _draw() -> void:
 		var cy := top + (i / cols) * (ch + gap)
 		var cell := Rect2(cx, cy, cw, ch)
 		var have := GameState.clog.has(id)
-		draw_rect(cell, Color("231830"))
-		draw_rect(cell, GameState.rarity_color(id) if have else Color("4a3a50"), false, 1.0)
+		draw_rect(cell, Color("2a1826"))
+		draw_rect(cell, GameState.rarity_color(id) if have else Color("6a4a54"), false, 1.0)
 		var icon := PixelArt.fish_icon(id)
 		var isz := Vector2(icon.get_width(), icon.get_height()) * iscale
 		var ip := Vector2(cx + cw / 2.0 - isz.x / 2.0, cy + 8)
@@ -148,7 +148,7 @@ func _draw() -> void:
 
 # Names that don't fit the cell wrap onto two lines.
 func _name(n: String, at: Vector2, max_w: float, col: Color) -> void:
-	var font := ThemeDB.fallback_font
+	var font := preload("res://scripts/ui_draw.gd").font()
 	if font.get_string_size(n, HORIZONTAL_ALIGNMENT_LEFT, -1, 9).x <= max_w or not (" " in n):
 		UiDraw.text(self, at, n, 9, col, true)
 		return

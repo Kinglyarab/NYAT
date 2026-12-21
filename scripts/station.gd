@@ -110,7 +110,7 @@ func _draw() -> void:
 	if st["jammed"]:
 		# alarm bubble
 		var c := p + Vector2(0, bob)
-		draw_circle(c, 11, Color("1e1520"))
+		draw_circle(c, 11, Color("241528"))
 		draw_circle(c, 9, Color("ff5a44") if int(_t * 4) % 2 == 0 else Color("c8382a"))
 		draw_rect(Rect2(c + Vector2(-1.5, -6), Vector2(3, 8)), Color.WHITE)
 		draw_rect(Rect2(c + Vector2(-1.5, 3), Vector2(3, 3)), Color.WHITE)
@@ -118,16 +118,16 @@ func _draw() -> void:
 	var n := int(st["buffer"])
 	if n <= 0:
 		return
-	var font := ThemeDB.fallback_font
+	var font := preload("res://scripts/ui_draw.gd").font()
 	var s := str(n)
 	var w := font.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x
 	var box := Rect2(p + Vector2(-(w + 22) / 2.0, -9 + bob), Vector2(w + 22, 17))
-	draw_rect(box.grow(1), Color("1e1520"))
+	draw_rect(box.grow(1), Color("241528"))
 	draw_rect(box, Color(0.16, 0.11, 0.21, 0.92))
 	var full := n >= GameState.station_buffer_cap(station_id)
 	draw_rect(box, Color("f5d77a") if full else Color("a8783a"), false, 1.0)
 	var cc := box.position + Vector2(9, 8.5)
-	draw_circle(cc, 5, Color("1e1520"))
+	draw_circle(cc, 5, Color("241528"))
 	draw_circle(cc, 4, Color("e8b84a"))
 	draw_circle(cc, 2, Color("f5d77a"))
 	draw_string(font, box.position + Vector2(17, 12.5), s, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color("f5d77a"))
@@ -155,6 +155,6 @@ func _draw_paper_pile() -> void:
 	var p := _front_point()
 	for i in 7:
 		var o := Vector2((i % 4) * 7 - 10, -(i / 4) * 4 + (i % 2) * 2)
-		draw_rect(Rect2(p + o - Vector2(5, 3), Vector2(10, 6)), Color("1e1520"))
+		draw_rect(Rect2(p + o - Vector2(5, 3), Vector2(10, 6)), Color("241528"))
 		draw_rect(Rect2(p + o - Vector2(4, 2), Vector2(8, 4)), Color("f2f0ea"))
 		draw_rect(Rect2(p + o - Vector2(3, 1), Vector2(5, 1)), Color("8a8478"))

@@ -18,7 +18,12 @@ const TEMPOS := {"slow": 0.84, "medium": 0.66, "fast": 0.52}   # seconds per bea
 const WINDOW_GOOD := 0.15
 const WINDOW_PERFECT := 0.06
 const EARLY_GRACE := 0.32     # a tap this far before a note counts as an early miss
-const NOTES_PER_FISH := 3
+const NOTES_PER_FISH := 1     # every hit lands fish (kept for older UI code)
+const FISH_GOOD := 1          # fish per Good hit, before Flow
+const FISH_PERFECT := 2       # fish per Perfect hit, before Flow
+const FLOW_AT := [8, 20, 40]  # streak needed for Flow x2, x3, x4 (Frenzy)
+const STAR_BONUS := 8         # extra fish from a shooting-star note, before Flow
+const STAR_EVERY := [10, 16]  # a star note turns up every 10-16 beats
 const GIVE_UP_MISSES := 8     # this many missed notes in a row and the fish swim off
 const COUNT_IN := 2.0         # beats before the first note reaches the hit zone
 
@@ -54,7 +59,31 @@ var judgement_t := 9.0
 var _last_beat_sound := -1
 var _leaps: Array = []        # [{id, t}] fish arcing from the water to the player
 var card_id := ""
+var tally := {}               # rarity -> fish caught this session
+var new_entries := 0
+var flow_flash := 9.0         # seconds since Flow last changed tier
+var star_flash := 9.0         # seconds since the last Starfall
+var _next_star := 12
+var _bursts: Array = []       # [{n, t}] "+N" pops over the bobber
 var _rng := RandomNumberGenerator.new()
+
+func flow_tier() -> int:
+	var t := 0
+	for a in FLOW_AT:
+		if streak >= a:
+			t += 1
+	return t
+
+func flow_mult() -> int:
+	return flow_tier() + 1
+
+# 0..1 progress toward the next Flow tier (1 at Frenzy).
+func flow_progress() -> float:
+	var t := flow_tier()
+	if t >= FLOW_AT.size():
+		return 1.0
+	var lo: int = 0 if t == 0 else FLOW_AT[t - 1]
+	return float(streak - lo) / float(FLOW_AT[t] - lo)
 
 func _ready() -> void:
 	_rng.randomize()
@@ -74,6 +103,9 @@ func start(p: Node2D, w: Node2D, target: Vector2) -> void:
 	_t = 0.0
 	pulled = 0
 	best_streak = 0
+	streak = 0
+	tally = {}
+	new_entries = 0
 	var rh: Dictionary = GameState.ponds.get(w.pond_id(), {}).get("rhythm", {})
 	doubles_chance = float(rh.get("doubles", 0.0))
 	holds_chance = float(rh.get("holds", 0.0))
@@ -85,7 +117,7 @@ func _side() -> float:
 
 func rod_tip() -> Vector2:
 	var back: bool = player.facing in ["NE", "NW"]
-	return player.position + Vector2(_side() * (26 if back else 30), -58 if back else -44)
+	return player.position + Vector2(_side() * (24 if back else 30), -52 if back else -40)
 
 func cancel(msg := "Reeled in") -> void:
 	if state == S.IDLE:
@@ -94,9 +126,19 @@ func cancel(msg := "Reeled in") -> void:
 	player.frozen = false
 	ui.show_state()
 	if msg != "":
-		ui.toast(msg if pulled == 0 else "%s  ·  %d fish this session" % [msg, pulled])
+		ui.toast(msg if pulled == 0 else "%s  ·  %s" % [msg, session_summary()])
+	GameState.flush_save()
 	queue_redraw()
 	finished.emit()
+
+func session_summary() -> String:
+	var parts: Array = ["%d fish" % pulled]
+	for r in ["exotic", "ultra_rare", "rare", "uncommon"]:
+		if int(tally.get(r, 0)) > 0:
+			parts.append("%d %s" % [tally[r], GameState.rarity_label_of(r).to_lower()])
+	if new_entries > 0:
+		parts.append("%d new" % new_entries)
+	return ", ".join(parts)
 
 func _ensure_notes(k: int) -> void:
 	while notes.size() <= k:
@@ -115,7 +157,10 @@ func _gen_next() -> void:
 		notes.append({"t": t + interval * 0.5, "kind": "tap", "dur": 0.0, "pair": true})
 		_gen_beat += 1
 	else:
-		notes.append({"t": t, "kind": "tap", "dur": 0.0, "pair": false})
+		var star := _gen_beat >= _next_star
+		if star:
+			_next_star = _gen_beat + _rng.randi_range(STAR_EVERY[0], STAR_EVERY[1])
+		notes.append({"t": t, "kind": "tap", "dur": 0.0, "pair": false, "star": star})
 		_gen_beat += 1
 
 func note_time(k: int) -> float:
@@ -135,6 +180,7 @@ func _begin_rhythm() -> void:
 	holding = -1
 	progress = 0
 	misses_in_row = 0
+	_next_star = _rng.randi_range(6, 10)
 	_last_beat_sound = -int(COUNT_IN) - 1
 	state = S.RHYTHM
 
@@ -144,6 +190,11 @@ func _process(delta: float) -> void:
 	clock += delta
 	_t += delta
 	judgement_t += delta
+	flow_flash += delta
+	star_flash += delta
+	for b in _bursts:
+		b["t"] += delta
+	_bursts = _bursts.filter(func(b): return b["t"] < 0.7)
 	for l in _leaps:
 		l["t"] += delta
 	_leaps = _leaps.filter(func(l): return l["t"] < 0.6)
@@ -159,7 +210,7 @@ func _process(delta: float) -> void:
 			if k >= 1.0:
 				state = S.WAITING
 				_t = 0.0
-				_wait = _rng.randf_range(1.0, 2.2)
+				_wait = _rng.randf_range(0.5, 1.1)
 				Sfx.play("tick", 0.8)
 				ui.show_state()
 		S.WAITING:
@@ -173,10 +224,7 @@ func _process(delta: float) -> void:
 		S.RHYTHM:
 			_update_rhythm(pressed, held)
 		S.CARD:
-			bobber_pos = bobber_target
-			if pressed and _t > 0.35:
-				ui.hide_card()
-				_begin_rhythm()
+			_begin_rhythm()   # (legacy state: new entries no longer pause the rhythm)
 	queue_redraw()
 
 func _update_rhythm(pressed: bool, held: bool) -> void:
@@ -238,47 +286,69 @@ func _update_rhythm(pressed: bool, held: bool) -> void:
 func _judge(k: int, result: String, label := "") -> void:
 	judged[k] = result
 	judgement_t = 0.0
+	var before := flow_tier()
 	if result == "miss":
 		last_judgement = label if label != "" else "Miss"
+		# cosy, not punishing: a miss drops Flow one step instead of wiping it
+		streak = 0 if before <= 1 else int(FLOW_AT[before - 2])
 		progress = 0
-		streak = 0
 		misses_in_row += 1
 		Sfx.play("miss")
+		if flow_tier() != before:
+			flow_flash = 0.0
 		if misses_in_row >= GIVE_UP_MISSES:
 			cancel("The fish drifted off")
 		return
 	last_judgement = "Perfect!" if result == "perfect" else "Good"
-	Sfx.play("perfect" if result == "perfect" else "hit")
+	Sfx.play("perfect" if result == "perfect" else "hit", 1.0 + before * 0.06)
 	InputMgr.vibrate(15)
 	misses_in_row = 0
 	streak += 1
 	best_streak = maxi(best_streak, streak)
-	progress += 1
-	if progress >= NOTES_PER_FISH:
-		progress = 0
-		_pull_fish()
+	progress = 1
+	if flow_tier() != before:
+		flow_flash = 0.0
+		Sfx.play("chime", 1.0 + flow_tier() * 0.12)
+		InputMgr.vibrate(40)
+	var n: int = (FISH_PERFECT if result == "perfect" else FISH_GOOD) * flow_mult()
+	if notes[k].get("star", false):
+		n += STAR_BONUS * flow_mult()
+		star_flash = 0.0
+		last_judgement = "Starfall!"
+		Sfx.play("new_entry", 1.2, -4.0)
+		InputMgr.vibrate(60)
+	_pull_fish(n)
 
-func _pull_fish() -> void:
-	var id := GameState.roll_fish(world.pond_id())
-	var is_new := GameState.record_catch(id)
-	pulled += 1
-	_leaps.append({"id": id, "t": 0.0})
-	if is_new:
+# Lands n fish at once. Each is its own roll on the pond's table.
+func _pull_fish(n := 1) -> void:
+	var got_new := false
+	for i in n:
+		var id := GameState.roll_fish(world.pond_id())
+		var is_new := GameState.record_catch(id)
+		var rar: String = GameState.fish(id).get("rarity", "common")
+		tally[rar] = int(tally.get(rar, 0)) + 1
+		pulled += 1
+		if _leaps.size() < 10:
+			_leaps.append({"id": id, "t": -0.04 * (i % 6)})
+		if is_new:
+			got_new = true
+			new_entries += 1
+			card_id = id
+			ui.show_catch(id, true)
+		elif rar != "common":
+			ui.preview(id)
+	_bursts.append({"n": n, "t": 0.0})
+	if got_new:
 		Sfx.play("new_entry")
 		InputMgr.vibrate(80)
-		state = S.CARD
-		_t = 0.0
-		card_id = id
-		ui.show_catch(id, true)
 	else:
-		Sfx.play("catch", 1.0, -3.0)
-		ui.preview(id)
+		Sfx.play("catch", 1.0 + minf(n, 12) * 0.02, -5.0)
 
 func _draw() -> void:
 	if state == S.IDLE or player == null:
 		return
 	var tip := rod_tip()
-	var hand := player.position + Vector2(_side() * 10, -28)
+	var hand := player.position + Vector2(_side() * 11, -16)
 	var bend := 0.0
 	if state == S.RHYTHM:
 		bend = 3.0 * exp(-fposmod(clock - beat0, interval) * 8.0)
@@ -294,9 +364,20 @@ func _draw() -> void:
 	var rr := 6.0 + fmod(clock * 6.0, 8.0)
 	draw_arc(bobber_target + Vector2(0, 3), rr, 0, TAU, 16, Color(1, 1, 1, 0.25), 1.0)
 	draw_texture(PixelArt.bobber_tex(), bobber_pos - Vector2(4, 6))
+	if star_flash < 0.5:
+		for i in 10:
+			var a := i * TAU / 10.0 + star_flash * 3.0
+			var rr2 := 10.0 + star_flash * 90.0
+			draw_rect(Rect2(bobber_target + Vector2(cos(a), sin(a) * 0.5) * rr2 - Vector2(1, 1), Vector2(3, 3)), Color(1, 0.95, 0.6, 1.0 - star_flash * 2.0))
+	for b in _bursts:
+		var bk: float = b["t"] / 0.7
+		var bc := Color(1, 0.96, 0.7, 1.0 - bk)
+		preload("res://scripts/ui_draw.gd").text(self, bobber_target + Vector2(0, -14 - bk * 18.0), "+%d" % b["n"], 11 if b["n"] < 6 else 14, bc, true)
 	for l in _leaps:
+		if l["t"] < 0.0:
+			continue
 		var k: float = l["t"] / 0.6
-		var p := bobber_target.lerp(player.position + Vector2(0, -40), k) + Vector2(0, -sin(k * PI) * 40.0)
+		var p := bobber_target.lerp(player.position + Vector2(0, -28), k) + Vector2(0, -sin(k * PI) * 40.0)
 		var icon := PixelArt.fish_icon(l["id"])
 		draw_texture(icon, p - icon.get_size() / 2.0)
 		if k < 0.2:

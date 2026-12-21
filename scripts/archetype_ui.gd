@@ -54,7 +54,7 @@ func _draw() -> void:
 		var line := ""
 		for w in words:
 			var test := (line + " " + w).strip_edges()
-			if ThemeDB.fallback_font.get_string_size(test, HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x > cr.size.x - 8:
+			if preload("res://scripts/ui_draw.gd").font().get_string_size(test, HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x > cr.size.x - 8:
 				UiDraw.text(self, Vector2(cr.get_center().x, y), line, 10, col if a["open"] else Color(1, 1, 1, 0.4), true)
 				y += 12
 				line = w
@@ -64,7 +64,7 @@ func _draw() -> void:
 		_wrap(a["blurb"] if a["open"] else "Coming soon", Vector2(cr.position.x + 5, y + 14), cr.size.x - 10, Color(1, 1, 1, 0.65 if a["open"] else 0.35))
 
 func _wrap(text: String, at: Vector2, w: float, col: Color) -> void:
-	var font := ThemeDB.fallback_font
+	var font := preload("res://scripts/ui_draw.gd").font()
 	var line := ""
 	var y := at.y
 	for word in text.split(" "):
@@ -92,7 +92,7 @@ func _icon(id: String, c: Vector2, col: Color) -> void:
 		"casino":
 			draw_rect(Rect2(c + Vector2(-9, -9), Vector2(18, 18)), col)
 			for p in [Vector2(-4, -4), Vector2(4, 4), Vector2(0, 0)]:
-				draw_circle(c + p, 2, Color("1e1520"))
+				draw_circle(c + p, 2, Color("241528"))
 		_:
 			draw_circle(c + Vector2(0, -3), 8, col)
 			draw_rect(Rect2(c + Vector2(-1, 3), Vector2(2, 9)), col)

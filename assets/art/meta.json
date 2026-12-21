@@ -1207,6 +1207,102 @@
     60
    ]
   },
+  "helper_back_idle_0": {
+   "anchor": [
+    24,
+    60
+   ]
+  },
+  "helper_back_idle_1": {
+   "anchor": [
+    24,
+    60
+   ]
+  },
+  "helper_back_walk_0": {
+   "anchor": [
+    24,
+    60
+   ]
+  },
+  "helper_back_walk_1": {
+   "anchor": [
+    24,
+    60
+   ]
+  },
+  "helper_back_walk_2": {
+   "anchor": [
+    24,
+    60
+   ]
+  },
+  "helper_back_walk_3": {
+   "anchor": [
+    24,
+    60
+   ]
+  },
+  "helper_back_walk_4": {
+   "anchor": [
+    24,
+    60
+   ]
+  },
+  "helper_back_walk_5": {
+   "anchor": [
+    24,
+    60
+   ]
+  },
+  "helper_front_idle_0": {
+   "anchor": [
+    24,
+    60
+   ]
+  },
+  "helper_front_idle_1": {
+   "anchor": [
+    24,
+    60
+   ]
+  },
+  "helper_front_walk_0": {
+   "anchor": [
+    24,
+    60
+   ]
+  },
+  "helper_front_walk_1": {
+   "anchor": [
+    24,
+    60
+   ]
+  },
+  "helper_front_walk_2": {
+   "anchor": [
+    24,
+    60
+   ]
+  },
+  "helper_front_walk_3": {
+   "anchor": [
+    24,
+    60
+   ]
+  },
+  "helper_front_walk_4": {
+   "anchor": [
+    24,
+    60
+   ]
+  },
+  "helper_front_walk_5": {
+   "anchor": [
+    24,
+    60
+   ]
+  },
   "npc_merchant_0": {
    "anchor": [
     24,

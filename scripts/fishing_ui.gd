@@ -23,7 +23,7 @@ func _ready() -> void:
 func bar_rect() -> Rect2:
 	var vs := get_viewport_rect().size
 	var w := minf(vs.x - 32, 460)
-	return Rect2(vs.x / 2.0 - w / 2.0, vs.y - 52, w, 36)
+	return Rect2(vs.x / 2.0 - w / 2.0, vs.y - 50, w, 38)
 
 func hit_x() -> float:
 	return bar_rect().position.x + 40
@@ -82,43 +82,67 @@ func _input(event: InputEvent) -> void:
 		_mouse_down = true
 	if pos == Vector2.INF:
 		return
-	if not _card_on and pos.distance_to(cancel_center()) <= 18.0:
+	if pos.distance_to(cancel_center()) <= 18.0:
 		fishing.cancel()
 	else:
 		_click = true
 
 func _process(delta: float) -> void:
-	if _fishing_state() != 0 or _card_on:
+	if _card_on:
 		_card_t += delta
+		if _card_t > 3.2:
+			_card_on = false
+	if _fishing_state() != 0 or _card_on or visible:
 		queue_redraw()
-	elif visible:
-		queue_redraw()
+
+const FLOW_COL := [Color("f8eed6"), Color("6fe0c8"), Color("c8a0ff"), Color("ffd45a")]
+const FLOW_NAME := ["Flow", "Flow x2", "Flow x3", "FRENZY x4"]
 
 func _draw() -> void:
 	var st := _fishing_state()
-	if st == 0:
-		return
-	if st == fishing.S.CASTING or st == fishing.S.WAITING:
-		var b := bar_rect()
-		UiDraw.panel(self, b)
-		var dots := ".".repeat(1 + int(fishing.clock * 3.0) % 3)
-		UiDraw.text(self, b.get_center() + Vector2(0, 5), "Waiting for a bite" + dots, 12, Color(1, 1, 1, 0.85), true)
-		_draw_cancel()
-		return
-	if st == fishing.S.RHYTHM:
-		_draw_bar()
-		_draw_cancel()
+	if st != 0:
+		if st == fishing.S.CASTING or st == fishing.S.WAITING:
+			var b := bar_rect()
+			UiDraw.panel(self, b)
+			_channel(b)
+			var dots := ".".repeat(1 + int(fishing.clock * 3.0) % 3)
+			var msg := "Casting" if st == fishing.S.CASTING else "Something's nibbling"
+			UiDraw.text(self, b.get_center() + Vector2(0, 4), msg + dots, 11, UiDraw.CREAM, true)
+			_draw_cancel()
+		elif st == fishing.S.RHYTHM:
+			_draw_bar()
+			_draw_cancel()
 	if _card_on:
 		_draw_card()
 
+func _channel(b: Rect2) -> Rect2:
+	var ch := Rect2(b.position.x + 8, b.position.y + 8, b.size.x - 16, b.size.y - 16)
+	UiDraw.rrect(self, ch.grow(1), UiDraw.INK, 3)
+	UiDraw.rrect(self, ch, Color("1a2c4a"), 2)
+	draw_rect(Rect2(ch.position.x + 2, ch.position.y + 1, ch.size.x - 4, 2), Color("264272"))
+	return ch
+
 func _draw_cancel() -> void:
 	var cc := cancel_center()
-	draw_circle(cc, 13, Color(0, 0, 0, 0.5))
-	draw_arc(cc, 13, 0, TAU, 24, Color(1, 1, 1, 0.6), 1.5)
-	UiDraw.text(self, cc + Vector2(0, 5), "X", 12, Color(1, 1, 1, 0.85), true)
+	UiDraw.rrect(self, Rect2(cc - Vector2(11, 11), Vector2(22, 22)).grow(1), UiDraw.INK, 4)
+	UiDraw.rrect(self, Rect2(cc - Vector2(11, 11), Vector2(22, 22)), UiDraw.PAPER_LIP, 3)
+	UiDraw.rrect(self, Rect2(cc - Vector2(11, 11), Vector2(22, 20)), UiDraw.PAPER, 3)
+	UiDraw.text(self, cc + Vector2(0, 3), "x", 12, UiDraw.PAPER_INK, true, true)
 	var cl := InputMgr.cancel_label()
 	if cl != "":
-		UiDraw.text(self, cc + Vector2(-24, 5), cl, 9, Color(1, 1, 1, 0.6), true)
+		UiDraw.text(self, cc + Vector2(0, -15), cl, 8, UiDraw.MUTED, true)
+
+# A note is a little fish swimming toward the lure.
+func _fish_note(c: Vector2, r: float, body: Color, belly: Color) -> void:
+	var tail := PackedVector2Array([c + Vector2(r * 0.7, 0), c + Vector2(r * 1.7, -r * 0.75), c + Vector2(r * 1.7, r * 0.75)])
+	draw_colored_polygon(PackedVector2Array([tail[0] + Vector2(-1, 0), tail[1] + Vector2(1.5, -1.5), tail[2] + Vector2(1.5, 1.5)]), UiDraw.INK)
+	draw_set_transform(c, 0, Vector2(1.0, 0.72))
+	draw_circle(Vector2.ZERO, r + 1.2, UiDraw.INK)
+	draw_circle(Vector2.ZERO, r, body)
+	draw_circle(Vector2(0, r * 0.35), r * 0.7, belly)
+	draw_set_transform(Vector2.ZERO, 0, Vector2.ONE)
+	draw_colored_polygon(tail, body)
+	draw_rect(Rect2(c + Vector2(-r * 0.55, -r * 0.3), Vector2(2, 2)), UiDraw.INK)
 
 func _draw_bar() -> void:
 	var b := bar_rect()
@@ -126,17 +150,22 @@ func _draw_bar() -> void:
 	var clock: float = f.clock
 	var since := fposmod(clock - f.beat0, f.interval)
 	var pulse := exp(-since * 9.0)
-	UiDraw.panel(self, b)
-	# track
-	var ty := b.get_center().y
-	draw_rect(Rect2(b.position.x + 8, ty - 1, b.size.x - 16, 2), Color(1, 1, 1, 0.12))
-	# beat lines drifting with the notes
+	var tier: int = f.flow_tier()
+	var fcol: Color = FLOW_COL[tier]
+	# Frenzy: the whole plank glows
+	if tier >= 3:
+		UiDraw.rrect(self, b.grow(5), Color(1.0, 0.83, 0.35, 0.25 + pulse * 0.25), 6)
+	UiDraw.panel(self, b, fcol if tier > 0 else UiDraw.TRIM)
+	var ch := _channel(b)
+	var ty := ch.get_center().y
 	var hx := hit_x()
-	var span := b.end.x - 10 - hx
-	# hit zone
-	var zr := 13.0 + pulse * 3.0
-	draw_circle(Vector2(hx, ty), zr + 3, Color(1, 0.85, 0.4, 0.15 + pulse * 0.25))
-	draw_arc(Vector2(hx, ty), zr, 0, TAU, 28, Color("ffd8a0"), 2.0)
+	var span := ch.end.x - 6 - hx
+	# the lure: a ring that breathes on the beat
+	var zr := 11.0 + pulse * 2.5
+	draw_circle(Vector2(hx, ty), zr + 4, Color(fcol.r, fcol.g, fcol.b, 0.12 + pulse * 0.25))
+	draw_arc(Vector2(hx, ty), zr, 0, TAU, 28, UiDraw.INK, 4.0)
+	draw_arc(Vector2(hx, ty), zr, 0, TAU, 28, fcol, 2.0)
+	draw_rect(Rect2(hx - 1, ty - 3, 2, 6), Color(fcol.r, fcol.g, fcol.b, 0.5))
 	# notes
 	var k: int = maxi(0, f.next_note - 3)
 	while true:
@@ -148,72 +177,84 @@ func _draw_bar() -> void:
 		var res = f.judged.get(k, "")
 		var hold: bool = n["kind"] == "hold"
 		var tail_t: float = n["t"] + n["dur"] - clock
-		var tail_x := minf(hx + tail_t / LEAD * span, b.end.x - 10)
+		var tail_x := minf(hx + tail_t / LEAD * span, ch.end.x - 4)
+		var wob := sin(clock * 9.0 + k * 1.7) * 1.2
 		if hold and (res == "" or res == "holding"):
 			var hx0 := maxf(x, hx) if res == "holding" else x
 			if tail_x > hx0:
-				draw_rect(Rect2(hx0, ty - 5, tail_x - hx0, 10), Color(0, 0, 0, 0.45))
-				draw_rect(Rect2(hx0, ty - 4, tail_x - hx0, 8), Color("4fe8d8") if res == "holding" else Color("2fa8b8"))
-				draw_circle(Vector2(tail_x, ty), 5, Color("8ff0f0"))
+				UiDraw.rrect(self, Rect2(hx0, ty - 5, tail_x - hx0, 10), UiDraw.INK, 3)
+				UiDraw.rrect(self, Rect2(hx0, ty - 4, tail_x - hx0, 8), Color("6fe0c8") if res == "holding" else Color("3aa89c"), 3)
+				draw_rect(Rect2(hx0 + 2, ty - 3, maxf(0.0, tail_x - hx0 - 4), 1), Color("c8fff0"))
 			if res == "":
-				draw_circle(Vector2(x, ty + 1), 10, Color(0, 0, 0, 0.5))
-				draw_circle(Vector2(x, ty), 9, Color("4fe8d8"))
-				draw_circle(Vector2(x - 2, ty - 2), 3, Color(1, 1, 1, 0.6))
+				_fish_note(Vector2(x, ty + wob), 7.0, Color("6fe0c8"), Color("d8fff4"))
 			else:
-				draw_arc(Vector2(hx, ty), 15.0 + sin(clock * 20.0) * 1.5, 0, TAU, 24, Color("8ff0f0"), 2.0)
+				draw_arc(Vector2(hx, ty), 14.0 + sin(clock * 20.0) * 1.5, 0, TAU, 24, Color("a8fff0"), 2.0)
 		elif res == "":
 			if t < -0.2:
 				k += 1
 				continue
-			var pair: bool = n["pair"]
-			var col := Color("ffb84a") if pair else Color("ff6a5a")
-			var r := 7.0 if pair else 8.0
-			draw_circle(Vector2(x, ty + 1), r + 1, Color(0, 0, 0, 0.5))
-			draw_circle(Vector2(x, ty), r, col)
-			draw_circle(Vector2(x - 2, ty - 2), 3, Color(1, 1, 1, 0.5))
+			if n.get("star", false):
+				var sc := Vector2(x, ty + wob)
+				UiDraw.star(self, sc, 10.0, UiDraw.INK)
+				UiDraw.star(self, sc, 8.0, Color("ffd45a"))
+				UiDraw.star(self, sc + Vector2(-1, -1), 4.0, Color("fff6c8"))
+				draw_rect(Rect2(sc + Vector2(10 + fmod(clock * 30.0, 6.0), -1), Vector2(3, 1)), Color(1, 0.9, 0.5, 0.7))
+			elif n["pair"]:
+				_fish_note(Vector2(x, ty + wob), 5.0, Color("ffb85a"), Color("fff0c8"))
+			else:
+				_fish_note(Vector2(x, ty + wob), 6.5, Color("ff8a70"), Color("ffe4d0"))
 		elif res != "miss" and res != "holding" and t > -0.3:
 			var a := clampf(1.0 + t / 0.3, 0.0, 1.0)
-			draw_arc(Vector2(hx, ty), 14.0 + (1.0 - a) * 12.0, 0, TAU, 24, Color(0.5, 1, 0.6, a), 2.0)
+			draw_arc(Vector2(hx, ty), 13.0 + (1.0 - a) * 12.0, 0, TAU, 24, Color(fcol.r, fcol.g, fcol.b, a), 2.0)
 		k += 1
 		if k > f.next_note + 14:
 			break
-	# progress pips toward the next fish
-	for i in f.NOTES_PER_FISH:
-		var pc := Vector2(b.position.x + 22 + i * 16, b.position.y - 10)
-		draw_circle(pc, 6, UiDraw.INK)
-		draw_circle(pc, 4.5, Color("ffd84a") if i < f.progress else Color("4a3a50"))
-	UiDraw.text(self, Vector2(b.position.x + 22 + 3 * 16, b.position.y - 6), "next fish", 9, Color(1, 1, 1, 0.6))
-	# judgement + streak
+	# Flow badge (left, above the plank)
+	var fb := Rect2(b.position.x, b.position.y - 22, 118, 17)
+	UiDraw.rrect(self, fb.grow(1), UiDraw.INK, 3)
+	UiDraw.rrect(self, fb, UiDraw.BG, 2)
+	UiDraw.text(self, fb.position + Vector2(6, 12), FLOW_NAME[tier], 10, fcol, false, true)
+	var mw := 44.0
+	UiDraw.meter(self, Rect2(fb.end.x - mw - 6, fb.position.y + 5, mw, 6), f.flow_progress(), fcol)
+	if f.flow_flash < 0.8 and tier > 0:
+		var fa: float = 1.0 - f.flow_flash / 0.8
+		UiDraw.text(self, Vector2(b.get_center().x, b.position.y - 44 - (1.0 - fa) * 10.0), FLOW_NAME[tier] + "!", 16, Color(fcol.r, fcol.g, fcol.b, fa), true, true)
+	# session tally (right)
+	var tl := "%d fish" % f.pulled
+	var tw := UiDraw.text_w(tl, 10) + 14
+	var tb := Rect2(b.end.x - 36 - tw, b.position.y - 22, tw, 17)
+	UiDraw.rrect(self, tb.grow(1), UiDraw.INK, 3)
+	UiDraw.rrect(self, tb, UiDraw.BG, 2)
+	UiDraw.text(self, tb.position + Vector2(7, 12), tl, 10, UiDraw.CREAM)
+	# judgement
 	if f.judgement_t < 0.5:
 		var a: float = 1.0 - f.judgement_t / 0.5
-		var jc: Color = Color("7dff8a") if f.last_judgement == "Perfect!" else (Color("ffe08a") if f.last_judgement == "Good" else (Color("8ff0f0") if f.last_judgement == "Hold!" else Color("ff8a8a")))
+		var jc: Color = Color("9dffa8") if f.last_judgement == "Perfect!" else (Color("ffe9a0") if f.last_judgement == "Good" else (Color("a8fff0") if f.last_judgement == "Hold!" else (Color("ffd45a") if f.last_judgement == "Starfall!" else Color("ffa0a0"))))
 		jc.a = a
-		UiDraw.text(self, Vector2(hx, b.position.y - 26 - (1.0 - a) * 8.0), f.last_judgement, 13, jc, true)
-	if f.streak >= 3:
-		UiDraw.text(self, Vector2(b.get_center().x, b.position.y - 6), "Streak x%d" % f.streak, 11, Color("f5d77a"), true)
-	UiDraw.text(self, Vector2(b.end.x - 100, b.position.y - 6), "%s · %d caught" % [f.tempo_name, f.pulled], 9, Color(1, 1, 1, 0.6), true)
+		UiDraw.text(self, Vector2(b.get_center().x, b.position.y - 8 - (1.0 - a) * 8.0), f.last_judgement, 13, jc, true, true)
+	# gentle first-cast hint
+	if f.pulled == 0 and clock - f.beat0 < f.interval * 6.0:
+		var hint := "Tap as each fish reaches the ring" if InputMgr.is_touch() else "Press %s as each fish reaches the ring" % InputMgr.action_label()
+		UiDraw.text(self, Vector2(b.get_center().x, b.position.y - 28), hint, 10, UiDraw.CREAM, true)
 
+# New Collection Log entry: a parchment card drops in at the top. It never stops the rhythm.
 func _draw_card() -> void:
 	var vs := get_viewport_rect().size
-	draw_rect(Rect2(Vector2.ZERO, vs), Color(0, 0, 0, 0.35))
-	var k := clampf(_card_t / 0.18, 0.0, 1.0)
-	var sz := Vector2(240, 150) * (0.85 + 0.15 * k)
-	var r := Rect2(vs / 2.0 - sz / 2.0, sz)
+	var k := clampf(_card_t / 0.22, 0.0, 1.0)
+	var out := clampf((_card_t - 2.8) / 0.4, 0.0, 1.0)
+	var y := lerpf(-70.0, 34.0, k * k * (3.0 - 2.0 * k)) - out * 110.0
+	var r := Rect2(vs.x / 2.0 - 110, y, 220, 58)
 	var col := GameState.rarity_color(_card_id)
-	for i in 12:
-		var a := _card_t * 0.6 + i * TAU / 12.0
-		var p1 := vs / 2.0 + Vector2(cos(a), sin(a)) * 60.0
-		var p2 := vs / 2.0 + Vector2(cos(a), sin(a)) * 170.0
-		draw_line(p1, p2, Color(col.r, col.g, col.b, 0.18), 10.0)
-	UiDraw.panel(self, r, col)
+	for i in 10:
+		var a := _card_t * 0.8 + i * TAU / 10.0
+		var c0 := r.get_center()
+		draw_line(c0 + Vector2(cos(a), sin(a) * 0.5) * 60.0, c0 + Vector2(cos(a), sin(a) * 0.5) * 150.0, Color(col.r, col.g, col.b, 0.16 * (1.0 - out)), 8.0)
+	UiDraw.paper(self, r)
+	draw_rect(Rect2(r.position.x + 3, r.position.y + 3, 4, r.size.y - 8), col.darkened(0.15))
 	var icon := PixelArt.fish_icon(_card_id)
-	var isz := Vector2(icon.get_width(), icon.get_height()) * 3.0
-	draw_texture_rect(icon, Rect2(Vector2(vs.x / 2.0 - isz.x / 2.0, r.position.y + 14), isz), false)
-	var y := r.position.y + 14 + isz.y + 18
-	UiDraw.text(self, Vector2(vs.x / 2.0, y), GameState.fish(_card_id).get("name", "?"), 16, col, true)
-	UiDraw.text(self, Vector2(vs.x / 2.0, y + 16), GameState.rarity_line(_card_id), 11, Color(1, 1, 1, 0.85), true)
-	var pulse := 0.75 + 0.25 * sin(_card_t * 6.0)
-	UiDraw.text(self, Vector2(vs.x / 2.0, y + 32), "NEW COLLECTION LOG ENTRY!", 11, Color(1.0, 0.85, 0.3, pulse), true)
-	var cont := "Tap to keep fishing" if InputMgr.is_touch() else "%s to keep fishing" % InputMgr.action_label()
-	if _card_t > 0.35:
-		UiDraw.text(self, Vector2(vs.x / 2.0, r.end.y + 16), cont, 10, Color(1, 1, 1, 0.75), true)
+	var isz := Vector2(icon.get_width(), icon.get_height()) * 2.0
+	draw_texture_rect(icon, Rect2(Vector2(r.position.x + 14, r.get_center().y - isz.y / 2.0), isz), false)
+	var tx := r.position.x + 22 + isz.x
+	UiDraw.text(self, Vector2(tx, r.position.y + 18), "New in your Collection Log!", 9, Color("b8742a"), false, true)
+	UiDraw.text(self, Vector2(tx, r.position.y + 35), GameState.fish(_card_id).get("name", "?"), 14, UiDraw.PAPER_INK, false, true)
+	UiDraw.text(self, Vector2(tx, r.position.y + 49), GameState.rarity_line(_card_id), 9, col.darkened(0.45))

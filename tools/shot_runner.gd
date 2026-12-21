@@ -34,6 +34,34 @@ func _ready() -> void:
 	main.player.face("NE")
 	await _wait(1.4)
 	await _shot("05_pond")
+	main.player.place(Vector2(11.5, 9.6))
+	main.player.face("NE")
+	await _wait(0.3)
+	var f = main.fishing
+	f.start(main.player, main.world, Vector2(11.5, 8.0))
+	main.touch.fishing_mode = true
+	var guard := 0
+	while f.state != f.S.RHYTHM and guard < 60:
+		guard += 1
+		await _wait(0.1)
+	await _wait(1.2)
+	await _shot("08_fishing_start")
+	f.streak = 22
+	f.flow_flash = 0.0
+	f._pull_fish(6)
+	main.fishing_ui.show_catch("lily_koi", true)
+	await _wait(0.5)
+	await _shot("09_fishing_flow")
+	f.cancel()
+	await _wait(0.3)
+	main.toggle_log()
+	await _wait(0.5)
+	await _shot("10_collection_log")
+	main.log_ui.close()
+	main.open_market()
+	await _wait(0.5)
+	await _shot("11_market")
+	main.market_ui.close()
 	GameState.clog["sunlit_park_pond"] = {}
 	main.go_to("grotto", "portal")
 	await _wait(2.0)
@@ -61,6 +89,22 @@ func _ready() -> void:
 	Engine.time_scale = 1.0
 	await _wait(0.3)
 	await _shot("07_agency")
+	GameState.tycoon["stars"] = 1
+	GameState.tycoon["rush_ready_at"] = 0
+	w.start_rush()
+	await _wait(3.5)
+	w.combo = 4
+	await _shot("12_rush_hour")
+	w.rush_t = 0.05
+	await _wait(1.0)
+	await _shot("13_rush_result")
+	main.use_station("quantum_synthesizer_1")
+	await _wait(0.5)
+	await _shot("14_station_panel")
+	main.station_ui.close()
+	main.toggle_build()
+	await _wait(0.8)
+	await _shot("15_build")
 	get_tree().quit()
 
 func _wait(s: float) -> void:

@@ -133,8 +133,26 @@ func record_catch(id: String) -> bool:
 	bag.append(id)
 	caught.emit(id, is_new)
 	changed.emit()
-	SaveSystem.save_game()
+	# fishing lands many fish a second: save new entries at once, the rest in batches
+	if is_new:
+		SaveSystem.save_game()
+	else:
+		_save_dirty = true
 	return is_new
+
+var _save_dirty := false
+var _save_t := 0.0
+
+func _process(delta: float) -> void:
+	_save_t += delta
+	if _save_dirty and _save_t >= 4.0:
+		flush_save()
+
+func flush_save() -> void:
+	if _save_dirty:
+		_save_dirty = false
+		_save_t = 0.0
+		SaveSystem.save_game()
 
 func clog_total() -> int:
 	return clog.size()
@@ -196,6 +214,20 @@ func seconds_to_reset() -> int:
 func bag_count(id: String) -> int:
 	return bag.count(id)
 
+# Removes up to n of an item from the bag in one pass. Returns how many were removed.
+func _take_from_bag(id: String, n: int) -> int:
+	if n <= 0:
+		return 0
+	var left := n
+	var out: Array = []
+	for b in bag:
+		if left > 0 and b == id:
+			left -= 1
+		else:
+			out.append(b)
+	bag = out
+	return n - left
+
 func bag_kinds() -> Array:
 	var out: Array = []
 	for id in bag:
@@ -206,10 +238,7 @@ func bag_kinds() -> Array:
 
 # Sells up to n of an item for Coins. Returns Coins earned.
 func sell(id: String, n: int) -> int:
-	var sold := 0
-	while sold < n and bag.has(id):
-		bag.erase(id)
-		sold += 1
+	var sold := _take_from_bag(id, n)
 	var earned := sold * sell_value(id)
 	coins += earned
 	if sold > 0:
@@ -226,11 +255,8 @@ func salvage(id: String, n: int) -> int:
 	if salvage_day != utc_day():
 		salvage_day = utc_day()
 		salvage_today = 0
-	var done := 0
-	while done < n and bag.has(id) and salvage_left() >= v:
-		bag.erase(id)
-		salvage_today += v
-		done += 1
+	var done := _take_from_bag(id, mini(n, salvage_left() / v))
+	salvage_today += done * v
 	var earned := done * v
 	crowns += earned
 	if done > 0:
@@ -251,7 +277,8 @@ func sell_all_rarity(rarity: String) -> int:
 # Overdrive and chaos only run while the player is on the Tycoon Floor ("present");
 # away, stations earn their passive Coins at the Chill rate with no chaos.
 
-var tycoon: Dictionary = {"archetype": "", "floor": 0, "hype": 20.0, "served": 0}
+var tycoon: Dictionary = {"archetype": "", "floor": 0, "hype": 20.0, "served": 0, "stars": 0, "earned": 0,
+	"fixed": 0, "rushes": 0, "rush_grade": 0, "rush_ready_at": 0, "helpers": 0}
 signal tycoon_changed
 
 func _new_station(type := "quantum_synthesizer", pos := Vector2.ZERO) -> Dictionary:
@@ -433,6 +460,7 @@ func station_fix(id: String) -> int:
 	var d := station_def(id)
 	st["jammed"] = false
 	st["chaos"] = 0.0
+	tycoon["fixed"] = int(tycoon.get("fixed", 0)) + 1
 	var base: float = maxf(float(d.get("coins_per_min", 0)), 6.0) * _level_mult(id)
 	var bonus := int(base * float(d.get("fix_bonus_minutes", 3)))
 	coins += bonus
@@ -562,7 +590,126 @@ func add_hype(d: float) -> void:
 # finished_job: true when a client's whole visit is done (counts as "served").
 func client_paid(station_id: String, amount: int, finished_job := false) -> void:
 	coins += amount
+	tycoon["earned"] = int(tycoon.get("earned", 0)) + amount
 	if finished_job:
 		tycoon["served"] = int(tycoon.get("served", 0)) + 1
 	changed.emit()
 	station_changed.emit(station_id)
+
+# ---- the business ladder: stars, goals, Rush Hour, helpers
+# Each star has three goals (economy.json -> tycoon.ranks). Finishing all three pays
+# a reward and unlocks the next toy: Rush Hour, Imp Interns, VIP clients...
+
+signal rank_up(def: Dictionary)
+const GRADES := ["", "C", "B", "A", "S"]
+
+func stars() -> int:
+	return int(tycoon.get("stars", 0))
+
+func ranks() -> Array:
+	return economy.get("tycoon", {}).get("ranks", [])
+
+func unlocked(feature: String) -> bool:
+	var rs := ranks()
+	for i in mini(stars(), rs.size()):
+		if rs[i].get("unlock", "") == feature:
+			return true
+	return false
+
+func goal_value(key: String) -> float:
+	match key:
+		"served": return float(tycoon.get("served", 0))
+		"earned": return float(tycoon.get("earned", 0))
+		"fixed": return float(tycoon.get("fixed", 0))
+		"hype": return float(tycoon.get("hype", 0))
+		"stations": return float(stations.size())
+		"floor": return float(tycoon.get("floor", 0))
+		"rushes": return float(tycoon.get("rushes", 0))
+		"rush_grade": return float(tycoon.get("rush_grade", 0))
+		"helpers": return float(tycoon.get("helpers", 0))
+		"max_level":
+			var m := 0
+			for id in stations:
+				m = maxi(m, int(stations[id]["level"]))
+			return float(m)
+		"synergies":
+			for id in stations:
+				if not synergies(id).is_empty():
+					return 1.0
+			return 0.0
+	return 0.0
+
+# Goals of the star being worked on: [{text, value, target, done}], or [] at the top.
+func current_goals() -> Array:
+	var rs := ranks()
+	if stars() >= rs.size():
+		return []
+	var out: Array = []
+	for g in rs[stars()].get("goals", []):
+		var v := goal_value(g["key"])
+		out.append({"text": g["text"], "value": minf(v, float(g["target"])), "target": float(g["target"]), "done": v >= float(g["target"])})
+	return out
+
+func check_rank_up() -> bool:
+	var gs := current_goals()
+	if gs.is_empty() or tycoon.get("archetype", "") == "":
+		return false
+	for g in gs:
+		if not g["done"]:
+			return false
+	var def: Dictionary = ranks()[stars()]
+	tycoon["stars"] = stars() + 1
+	coins += int(def.get("reward", 0))
+	rank_up.emit(def)
+	tycoon_changed.emit()
+	changed.emit()
+	SaveSystem.save_game()
+	return true
+
+func rush_cfg() -> Dictionary:
+	return economy.get("tycoon", {}).get("rush", {})
+
+func rush_wait() -> int:
+	return maxi(0, int(tycoon.get("rush_ready_at", 0)) - now_unix())
+
+func rush_grade_for(served: int, walkouts: int) -> String:
+	var score := served - walkouts * 2
+	var g: Dictionary = rush_cfg().get("grades", {})
+	var add := int(rush_cfg().get("grade_per_floor", 3)) * int(tycoon.get("floor", 0))
+	for k in ["S", "A", "B"]:
+		if score >= int(g.get(k, 99)) + add:
+			return k
+	return "C"
+
+# Records a finished Rush Hour. Returns {grade, bonus}.
+func finish_rush(served: int, walkouts: int, earned: int) -> Dictionary:
+	var grade := rush_grade_for(served, walkouts)
+	var bonus := int(round(earned * float(rush_cfg().get("bonus", {}).get(grade, 0.0))))
+	coins += bonus
+	tycoon["rushes"] = int(tycoon.get("rushes", 0)) + 1
+	tycoon["rush_grade"] = maxi(int(tycoon.get("rush_grade", 0)), GRADES.find(grade))
+	tycoon["rush_ready_at"] = now_unix() + int(rush_cfg().get("cooldown_secs", 120))
+	add_hype(float(rush_cfg().get("hype", {}).get(grade, 0)))
+	changed.emit()
+	SaveSystem.save_game()
+	return {"grade": grade, "bonus": bonus}
+
+func helper_slots() -> int:
+	return (1 if unlocked("helper") else 0) + (1 if unlocked("helper2") else 0)
+
+func helper_price() -> int:
+	var arr: Array = economy.get("tycoon", {}).get("helper", {}).get("price", [600])
+	return int(arr[mini(int(tycoon.get("helpers", 0)), arr.size() - 1)])
+
+func can_hire_helper() -> bool:
+	return int(tycoon.get("helpers", 0)) < helper_slots() and coins >= helper_price()
+
+func hire_helper() -> bool:
+	if not can_hire_helper():
+		return false
+	coins -= helper_price()
+	tycoon["helpers"] = int(tycoon.get("helpers", 0)) + 1
+	tycoon_changed.emit()
+	changed.emit()
+	SaveSystem.save_game()
+	return true

@@ -19,6 +19,16 @@ var popups: Array = []                  # [{pos, text, col, t}]
 var build_overlay: Node2D
 var paused_for_build := false
 var _spawn_t := 2.0
+var helpers: Array = []
+# Rush Hour (see GameState.finish_rush): a short burst of fast clients with a combo
+var rush_on := false
+var rush_t := 0.0
+var rush_served := 0
+var rush_walkouts := 0
+var rush_earned := 0
+var combo := 0
+var _rank_t := 0.0
+const HelperScript := preload("res://scripts/helper.gd")
 var _rng := RandomNumberGenerator.new()
 var _station_layer_props: Array = []
 
@@ -226,11 +236,48 @@ func _tcfg() -> Dictionary:
 
 func max_clients() -> int:
 	var arr: Array = _tcfg().get("max_clients", [4])
-	return int(arr[clampi(int(GameState.tycoon["floor"]), 0, arr.size() - 1)])
+	return int(arr[clampi(int(GameState.tycoon["floor"]), 0, arr.size() - 1)]) + (int(GameState.rush_cfg().get("extra_clients", 4)) if rush_on else 0)
 
 func arrival_secs() -> float:
 	var k := float(GameState.tycoon["hype"]) / 100.0
-	return lerpf(float(_tcfg().get("arrival_secs_low_hype", 13)), float(_tcfg().get("arrival_secs_high_hype", 4)), k)
+	var s := lerpf(float(_tcfg().get("arrival_secs_low_hype", 13)), float(_tcfg().get("arrival_secs_high_hype", 4)), k)
+	return s * (float(GameState.rush_cfg().get("arrival_mult", 0.3)) if rush_on else 1.0)
+
+func can_rush() -> bool:
+	return GameState.unlocked("rush") and not rush_on and GameState.rush_wait() <= 0 and _pick("intake") != "" and not paused_for_build
+
+func start_rush() -> bool:
+	if not can_rush():
+		return false
+	rush_on = true
+	rush_t = float(GameState.rush_cfg().get("secs", 60))
+	rush_served = 0
+	rush_walkouts = 0
+	rush_earned = 0
+	combo = 0
+	_spawn_t = 0.2
+	Sfx.play("new_entry", 1.3)
+	main.hud.banner("Rush Hour!", "Fees x%.1f  ·  keep the combo going, no walk-outs" % float(GameState.rush_cfg().get("fee_mult", 1.5)))
+	return true
+
+func _end_rush() -> void:
+	rush_on = false
+	var res := GameState.finish_rush(rush_served, rush_walkouts, rush_earned)
+	Sfx.play("new_entry" if res["grade"] in ["S", "A"] else "catch")
+	main.hud.show_result("Rush Hour: %s" % res["grade"], [
+		"Clients served: %d" % rush_served,
+		"Walk-outs: %d" % rush_walkouts,
+		"Earned: %d Coins" % rush_earned,
+		"Grade bonus: +%d Coins" % res["bonus"],
+	], res["grade"])
+
+func _sync_helpers() -> void:
+	while helpers.size() < int(GameState.tycoon.get("helpers", 0)):
+		var h := HelperScript.new()
+		h.floor_ = self
+		objects.add_child(h)
+		h.place(GameState.door_point() + Vector2(0.6, -0.4 * helpers.size()))
+		helpers.append(h)
 
 func spawn_client() -> Node2D:
 	var c := ClientScript.new()
@@ -251,6 +298,21 @@ func _process(delta: float) -> void:
 	fx_layer.queue_redraw()
 	if paused_for_build or (main != null and main.busy):
 		return
+	_rank_t += delta
+	if _rank_t > 0.5:
+		_rank_t = 0.0
+		GameState.check_rank_up()
+		_sync_helpers()
+	for h in helpers:
+		var others: Array = []
+		for o in helpers:
+			if o != h and o.task_station != "":
+				others.append(o.task_station)
+		h.think(delta, others)
+	if rush_on:
+		rush_t -= delta
+		if rush_t <= 0.0:
+			_end_rush()
 	if _pick("intake") != "":
 		_spawn_t -= delta
 		if _spawn_t <= 0.0 and clients.size() < max_clients():
@@ -310,6 +372,9 @@ func _queue_step(c, delta: float) -> void:
 		c.patience -= delta * (1.5 if st["jammed"] else 1.0)
 		if c.patience <= 0.0:
 			c.angry = true
+			combo = 0
+			if rush_on:
+				rush_walkouts += 1
 			GameState.add_hype(float(_tcfg().get("hype_walkout", -6)))
 			popup(c.position + Vector2(0, -80), "Walked out", Color("ff8a8a"))
 			_leave(c, false)
@@ -320,7 +385,7 @@ func _complete(c, sid: String) -> void:
 	c.progress = 0.0
 	var fee := GameState.client_fee(sid)
 	if c.state == c.S.INTAKE:
-		if GameState.has_milestone(sid, "vip_desk") and _rng.randf() < float(_tcfg().get("vip_chance", 0.15)):
+		if (GameState.has_milestone(sid, "vip_desk") or GameState.unlocked("vip")) and _rng.randf() < float(_tcfg().get("vip_chance", 0.15)):
 			c.vip = true
 		GameState.client_paid(sid, fee)
 		popup(c.position + Vector2(0, -80), "+%d" % fee, Color("f5d77a"))
@@ -336,6 +401,15 @@ func _complete(c, sid: String) -> void:
 	else:
 		if c.vip:
 			fee *= int(_tcfg().get("vip_mult", 3))
+		combo += 1
+		if rush_on:
+			var rc := GameState.rush_cfg()
+			var cm := 1.0 + float(rc.get("combo_step", 0.05)) * minf(combo - 1, float(rc.get("combo_cap", 10)))
+			fee = int(round(fee * float(rc.get("fee_mult", 1.5)) * cm))
+			rush_served += 1
+			rush_earned += fee
+			if combo >= 3:
+				popup(c.position + Vector2(0, -94), "Combo x%d" % combo, Color("ffb0e0"))
 		GameState.client_paid(sid, fee, true)
 		GameState.add_hype(float(_tcfg().get("hype_served", 3)))
 		popup(c.position + Vector2(0, -80), ("VIP +%d" if c.vip else "+%d") % fee, Color("ffd84a") if c.vip else Color("f5d77a"))
@@ -350,6 +424,15 @@ func _leave(c, _happy: bool) -> void:
 	c.serving = false
 	c.state = c.S.LEAVING
 
+func hire_helper() -> void:
+	if GameState.hire_helper():
+		_sync_helpers()
+		Sfx.play("new_entry", 1.1)
+		main.hud.toast("An Imp Intern joined the agency: fixes jams and empties full stations")
+	else:
+		Sfx.play("miss", 0.8)
+		main.hud.toast("An Imp Intern costs %d Coins" % GameState.helper_price())
+
 func clear_clients() -> void:
 	for c in clients:
 		c.queue_free()
@@ -363,7 +446,7 @@ func popup(pos: Vector2, text: String, col: Color) -> void:
 	popups.append({"pos": pos, "text": text, "col": col, "t": 0.0})
 
 func _draw_fx() -> void:
-	var font := ThemeDB.fallback_font
+	var font := preload("res://scripts/ui_draw.gd").font()
 	for p in popups:
 		var a := clampf(1.2 - p["t"], 0.0, 1.0)
 		var pos: Vector2 = p["pos"] + Vector2(0, -p["t"] * 22.0)

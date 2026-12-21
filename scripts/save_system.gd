@@ -15,7 +15,7 @@ func save_game() -> void:
 		"coins": GameState.coins,
 		"crowns": GameState.crowns,
 		"clog": GameState.clog,
-		"bag": GameState.bag,
+		"bag": _bag_counts(),
 		"location": GameState.location,
 		"chairs_owned": GameState.chairs_owned,
 		"equipped_chair": GameState.equipped_chair,
@@ -29,6 +29,12 @@ func save_game() -> void:
 		push_warning("Could not write save file")
 		return
 	f.store_string(JSON.stringify(data))
+
+func _bag_counts() -> Dictionary:
+	var out := {}
+	for id in GameState.bag:
+		out[id] = int(out.get(id, 0)) + 1
+	return out
 
 func load_game() -> bool:
 	if not FileAccess.file_exists(PATH):
@@ -51,9 +57,16 @@ func load_game() -> bool:
 			clog[k] = int(data["clog"][k])
 	GameState.clog = clog
 	var bag := []
-	for id in data.get("bag", []):
-		if GameState.fish_db.has(id):
-			bag.append(id)
+	var saved_bag = data.get("bag", [])
+	if typeof(saved_bag) == TYPE_DICTIONARY:      # {fish_id: count} (v0.80+)
+		for id in saved_bag:
+			if GameState.fish_db.has(id):
+				for i in int(saved_bag[id]):
+					bag.append(id)
+	else:                                          # older saves: a plain list
+		for id in saved_bag:
+			if GameState.fish_db.has(id):
+				bag.append(id)
 	GameState.bag = bag
 	for c in data.get("chairs_owned", []):
 		if GameState.chair_db.has(c) and not (c in GameState.chairs_owned):

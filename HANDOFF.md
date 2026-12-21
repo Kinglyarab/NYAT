@@ -1,6 +1,6 @@
 # N.Y.A.T (Not Your Average Tycoon) — Development Handoff
 
-- **Version:** 0.70 (Visual overhaul: new art, lighting, cosmic water, movement feel)
+- **Version:** 0.80 (Cosy UI, high-volume Flow fishing, business ladder with Rush Hour and Imp Interns)
 - **Last Updated:** December 21, 2026
 - **Target Platform:** Cross-platform 2.5D top-down pixel art (iOS/Android phones, iPad/tablets, Desktop/Steam)
 - **Repo:** github.com/kinglyarab/nyat — playable web build at kinglyarab.github.io/NYAT
@@ -11,6 +11,18 @@
 ---
 
 ## 0. Build Status (what actually exists in the repo right now)
+
+> **v0.80 (Dec 21, 2026): UI, fishing and tycoon loop.** All 94 flow checks pass. Not yet play-tested by the owner; every new number is a placeholder in `data/economy.json`.
+>
+> **UI ("cosy workshop").** One shared style in `scripts/ui_draw.gd`: walnut panels with a stitched gold line and rounded pixel corners, parchment buttons with a pressable lip, parchment cards for good news, key-cap prompts, toast pills, a hanging-sign banner. Rounded Fredoka font (`assets/fonts/`, SIL OFL). Research takeaways used: cosy UI is warm, soft-cornered, low-contrast and consistent; show only what is needed; abundance and low stakes over pressure.
+>
+> **Fishing ("Flow").** Same rhythm bar the owner liked, rebuilt for volume. Every hit lands fish (Good 1, Perfect 2). A streak builds **Flow x2 / x3 / x4 (Frenzy)** at 8 / 20 / 40, multiplying fish per hit. A miss only drops Flow one step. **Shooting-star notes** every 10-16 beats give a Starfall of +8 fish (times Flow). New Collection Log entries drop in as a card **without stopping the rhythm**. Notes are little fish swimming to a lure ring. Bites come in 0.5-1.1 s. Expected haul is roughly 150-500 fish a minute depending on skill (was ~30), so a 1-in-5,000 fish is minutes, not hours. Sell values were cut (common 2 -> 1, uncommon 15 -> 6, rare 60 -> 30, ultra 250 -> 150, exotic 600 -> 500) to keep Coins per minute level with the business. The bag saves as counts and sells in one pass.
+>
+> **Tycoon loop (the business ladder).** Borrowed from tycoon research: visible cause and effect, short interlocking goals, a new toy each time a layer is mastered, setbacks as problems not failures, star ratings, and idle-game "managers".
+> - **Stars (0-5):** each star has 3 goals shown as a to-do card on the floor. Finishing them pays Coins and unlocks the next toy. Star 1 Open for Business -> Rush Hour. Star 2 Local Favourite -> Imp Intern. Star 3 Well-Oiled Chaos -> VIP clients. Star 4 Talk of the Nexus -> second Intern. Star 5 Not Your Average Tycoon -> Legend (Prestige hook, not built).
+> - **Rush Hour** (button or R / RB): 60 s of clients arriving ~3x faster, fees x1.5, a combo (+5% per client served in a row, broken by a walk-out), then a graded result card (S/A/B/C) with a bonus and Hype. 2 min cooldown.
+> - **Imp Intern** (600, then 2,400 Coins): walks to jammed stations and fixes them, and empties stations whose storage is 60% full.
+> - Moment-to-moment loop: clients in -> serve -> Coins -> upgrade/buy/place -> more Hype -> more clients; ring the bell for a burst; hire help so the floor runs while you fish.
 
 > **v0.70 visual overhaul (Dec 21, 2026).** Every sprite, room and backdrop was repainted by a new art generator to match the owner's concept renders (4 new ones in `docs/references/`): chibi characters (~2.3 heads, 48x64, idle x2 / walk x6 / sit), half-timbered lantern-lit rooms, cobbled twilight Nexus with houses, stone-arch portals, animated cosmic water (shader), halos, flicker, drifting motes and a dusk vignette. The game now renders at **640x360 with whole-number window scaling and camera zoom 1.0** (crisp pixels; the view is ~12% closer than the old 0.7 zoom). The Chaos Management Agency was re-themed from sci-fi to cozy arcane office; mechanics are unchanged. Movement: distance-driven 6-frame walk, start hop, dust puffs, idle breathing, softer camera. **Read `docs/ART_BIBLE.md`** for the look rules, research and how the art is made. All 82 flow checks pass. Not yet done: owner play-test of the new feel on iPad; UI panels still use the old style.
 
@@ -328,6 +340,10 @@ Updates and replaces the earlier written T3 visual notes.
 - Version/date collision: an imported PDF was titled v0.42 / Nov 28, 2026 while v0.42–v0.47 were already used; renumbered to v0.48 dated Nov 27, 2026.
 
 ## 6. Gotchas for Developers
+- **(v0.80) All UI goes through `scripts/ui_draw.gd`.** `button()` with an empty label draws a dark "slot" for callers that paint their own icon and light text; with a label it is a parchment button with dark text. Text on `paper()` must use `UiDraw.PAPER_INK`.
+- **(v0.80) Fishing volume and economy are tied.** `FISH_GOOD`, `FISH_PERFECT`, `FLOW_AT`, `STAR_BONUS` in `fishing.gd` set fish per minute; `sell_coins` in `economy.json` was cut to match. Change them together.
+- **(v0.80) `record_catch` no longer saves on every fish** (new entries save at once, the rest every 4 s and when fishing ends via `GameState.flush_save()`).
+- **(v0.80) Business ladder data** lives in `economy.json -> tycoon.ranks / rush / helper`; goal keys are resolved in `GameState.goal_value()`. New `tycoon` save keys must be added to the default dict in `game_state.gd` or they will not load.
 - **(v0.70) Pixel scale is integer-only.** Base viewport 640x360, `stretch/scale_mode="integer"`, `CAMERA_ZOOM = 1.0`. Don't scale sprites or zoom the camera by fractions (build mode's fit-the-floor zoom is the one exception and looks softer).
 - **(v0.70) Art is generated, not hand-edited.** Change `tools/art/*.py` and run `python3 tools/art/gen_art.py` (it deletes and rewrites every PNG in `assets/art/`), then let Godot re-import. Hand-made PNGs would be overwritten: if real art arrives, remove that sprite from the generator.
 - **(v0.70) Frame names changed.** Characters are `avatar_<front|back>_<idle_0|idle_1|walk_0..5|sit>` and `client_<0..5>_<view>_<pose>`; the merchant is `npc_merchant_0/1`.
@@ -362,6 +378,7 @@ Updates and replaces the earlier written T3 visual notes.
 - **Interactable prompts** may be a String or a Callable returning a String (used for live prompts like "collect 34 Coins").
 
 ## 7. Changelog
+- **v0.80 (Dec 21, 2026):** cosy UI restyle (shared `ui_draw.gd`, Fredoka font, HUD to-do card, key-cap prompts, result cards); fishing reworked for volume (fish per hit, Flow x1-x4, star notes, non-blocking new-entry card, fish-shaped notes) with sell values rebalanced and the bag saved as counts; business ladder (5 stars x 3 goals), Rush Hour with combo and grades, Imp Intern helper (`scripts/helper.gd`), VIPs unlocked by star 3; 94 flow checks.
 - **v0.70 (Dec 21, 2026):** full visual overhaul. New art generator (`tools/art/` v2) with hue-shifted palette ramps and banded shading; chibi characters with 6-frame walk; Sanctuary, Nexus (now twilight, with two houses, capsule machines, plaza dressing), Sunlit Park Pond, Crystal Grotto and all three Tycoon Floor sizes repainted; stone-arch portals; new stations, chairs, props, aquarium, sky backdrops. Engine: 640x360 integer scaling at zoom 1.0, per-light halos and flicker, room light lists from meta.json, cosmic water shader, motes, vignette, dust puffs, distance-driven walk animation, softer camera. Added `docs/ART_BIBLE.md` and four reference renders.
 - **v0.1 – v0.47 (Nov 26–27, 2026):** design evolution across prior threads and the merged PDF handoff (see sections above).
 - **v0.48 (Nov 27, 2026):** marked the 4 Rift-exclusive catches TBD.

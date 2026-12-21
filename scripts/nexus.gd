@@ -166,7 +166,7 @@ func _add_label(spr: Sprite2D, title: String, status: String, open: bool) -> voi
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	l.add_theme_font_size_override("font_size", 8)
 	l.add_theme_color_override("font_color", Color("fff6d8") if open else Color("c8c0d0"))
-	l.add_theme_color_override("font_outline_color", Color("1e1520"))
+	l.add_theme_color_override("font_outline_color", Color("241528"))
 	l.add_theme_constant_override("outline_size", 3)
 	l.size = Vector2(160, 24)
 	var front: Vector2 = spr.position + spr.offset + Vector2(spr.texture.get_width() / 2.0, 0)

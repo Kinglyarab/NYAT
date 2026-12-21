@@ -106,28 +106,28 @@ func _draw() -> void:
 	if job != "" and state in [S.TO_JOB, S.JOB]:
 		var col := Color("4fc3e8") if job == "quantum" else Color("6fe05a")
 		var bob := sin(Time.get_ticks_msec() / 250.0) * 1.5
-		draw_circle(head + Vector2(0, bob), 6, Color("1e1520"))
+		draw_circle(head + Vector2(0, bob), 6, Color("241528"))
 		draw_circle(head + Vector2(0, bob), 5, col)
 		draw_circle(head + Vector2(-2, bob - 2), 1.5, Color(1, 1, 1, 0.8))
 		if vip:
 			draw_rect(Rect2(head + Vector2(-5, bob - 10), Vector2(10, 3)), Color("ffd84a"))
 	elif state == S.TO_INTAKE or state == S.INTAKE:
-		draw_rect(Rect2(head + Vector2(-4, -5), Vector2(8, 10)), Color("1e1520"))
+		draw_rect(Rect2(head + Vector2(-4, -5), Vector2(8, 10)), Color("241528"))
 		draw_rect(Rect2(head + Vector2(-3, -4), Vector2(6, 8)), Color("f2f0ea"))
 		draw_rect(Rect2(head + Vector2(-2, -2), Vector2(4, 1)), Color("8a8478"))
 		draw_rect(Rect2(head + Vector2(-2, 0), Vector2(4, 1)), Color("8a8478"))
 	if serving:
 		var r := Rect2(head + Vector2(-12, 10), Vector2(24, 3))
-		draw_rect(r.grow(1), Color("1e1520"))
+		draw_rect(r.grow(1), Color("241528"))
 		draw_rect(Rect2(r.position, Vector2(r.size.x * progress, r.size.y)), Color("7dff8a"))
 	elif patience < patience_max * 0.6 and state != S.LEAVING:
 		var r2 := Rect2(head + Vector2(-12, 10), Vector2(24, 3))
 		var k := patience / patience_max
-		draw_rect(r2.grow(1), Color("1e1520"))
+		draw_rect(r2.grow(1), Color("241528"))
 		draw_rect(Rect2(r2.position, Vector2(r2.size.x * k, r2.size.y)), Color(1.0, 0.3 + k, 0.2))
 
 func _bubble(p: Vector2, col: Color) -> void:
-	draw_circle(p, 8, Color("1e1520"))
+	draw_circle(p, 8, Color("241528"))
 	draw_circle(p, 7, col)
 
 func _heart(p: Vector2, col: Color) -> void:
