@@ -295,12 +295,12 @@ def prop_portal(style=""):
     ra, rb, gl = PORTAL_STYLES[style]
     A, B = R[ra], R[rb]
     for f in range(6):
-        c, a = canvas(w, d, 92, margin=10)
+        c, a = canvas(w, d, 104, margin=10)
         c.box(-0.06, 0.0, w + 0.06, d, 0, 5, STONE)
-        c.box(0.02, 0.06, 0.3, d - 0.05, 5, 58, STONE, edge=False)
-        c.box(w - 0.3, 0.06, w - 0.02, d - 0.05, 5, 58, STONE, edge=False)
+        c.box(0.02, 0.06, 0.3, d - 0.05, 5, 70, STONE, edge=False)
+        c.box(w - 0.3, 0.06, w - 0.02, d - 0.05, 5, 70, STONE, edge=False)
         u, z = c.plane_l(d - 0.05)
-        uc, zc = w * 16, 58.0
+        uc, zc = w * 16, 70.0
         rr = np.hypot(u - uc, z - zc)
         ro, ri = w * 16 - 0.6, w * 16 - 9.6
         arch = (z >= zc) & (rr < ro) & (rr >= ri)
@@ -316,7 +316,7 @@ def prop_portal(style=""):
         c.put(back, R["stone"][5])
         # the swirl
         hole = ((np.abs(u - uc) < ri) & (z > 5) & (z < zc)) | ((z >= zc) & (rr < ri))
-        zm = 40.0
+        zm = 47.0
         pr = np.hypot((u - uc), (z - zm) * 0.8)
         pa = np.arctan2((z - zm) * 0.8, u - uc)
         sw = np.sin(pa * 2 + pr * 0.42 - f * (math.pi / 3))
@@ -331,13 +331,13 @@ def prop_portal(style=""):
         ks = (np.abs(u - uc) < 4) & (z > zc + ri - 1) & (z < zc + ro + 3)
         c.put(ks, R["gold"].ix(np.where(u < uc, 4.6, 3.2)))
         c.put((np.abs(u - uc) + np.abs(z - (zc + (ri + ro) / 2 + 1)) < 2.6), A[5 + (f % 2)])
-        for k in range(4):
+        for k in range(5):
             zz = 14 + k * 11
             on = ((f + k) % 6) < 4
             for uu in (5.0, w * 32 - 6.0):
                 rm = (np.abs(u - uu) < 1.6) & (np.abs(z - zz) < 2.6) & ((np.abs(u - uu) < 0.6) | (np.abs(z - zz - (k % 2) * 2 + 1) < 0.7))
                 c.put(rm & (c.a[:, :, 3] > 0), A[5] if on else R["stone"][1])
-        lx, ly = c.P(w / 2, d, 40)
+        lx, ly = c.P(w / 2, d, 47)
         fin(c, "prop_portal%s_%d" % (style, f), a, w, d, light=(lx, ly))
 
 

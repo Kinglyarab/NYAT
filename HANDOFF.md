@@ -1,6 +1,6 @@
 # N.Y.A.T (Not Your Average Tycoon) — Development Handoff
 
-- **Version:** 0.84 (character creator: two bodies, 16 haircuts, layered outfits and accessories)
+- **Version:** 0.85 (characters a third bigger, to scale with furniture; character creator)
 - **Last Updated:** December 21, 2026
 - **Target Platform:** Cross-platform 2.5D top-down pixel art (iOS/Android phones, iPad/tablets, Desktop/Steam)
 - **Repo:** github.com/kinglyarab/nyat — playable web build at kinglyarab.github.io/NYAT
@@ -16,7 +16,7 @@
 >
 > **No chibi avatars. Ever.** Characters have humanoid proportions, **locked at 3.5 heads tall** (see section 4B). The v0.70 chibi placeholders were removed in v0.83; the avatar, clients, Intern and merchant all use the approved body now.
 
-> **v0.84 (Dec 21, 2026): character creator.** All 111 flow checks pass; not yet play-tested by the owner. New players start in it; later it is the **Wardrobe** button (V key, controller L3; on the shop floor Build takes the button's place, so use the key or go home). Male and female bodies, 8 + 8 haircuts (all usable on both), 4 hats, 4 tops, 4 bottoms, 4 shoes, plus gloves, wrists, 2 glasses, backpack and wings, all recolourable. Turn, walk preview, Surprise me. Everything is free for now: which items cost Coins, Crowns or drops is undecided. How it works and how to add items: `docs/CHARACTER_CREATOR.md`.
+> **v0.84 (Dec 21, 2026): character creator.** All 114 flow checks pass (as of v0.85); not yet play-tested by the owner. New players start in it; later it is the **Wardrobe** button (V key, controller L3; on the shop floor Build takes the button's place, so use the key or go home). Male and female bodies, 8 + 8 haircuts (all usable on both), 4 hats, 4 tops, 4 bottoms, 4 shoes, plus gloves, wrists, 2 glasses, backpack and wings, all recolourable. Turn, walk preview, Surprise me. Everything is free for now: which items cost Coins, Crowns or drops is undecided. How it works and how to add items: `docs/CHARACTER_CREATOR.md`.
 
 > **v0.80 (Dec 21, 2026): UI, fishing and tycoon loop.** Not yet play-tested by the owner; every new number is a placeholder in `data/economy.json`.
 >
@@ -310,17 +310,19 @@ This is the final body. Every avatar, client, NPC and cosmetic is drawn to it. S
 
 **3.5 heads tall.** Measured from the approved adventurer (front). The other approved figures are 101 to 108 px tall, so allow about 4 px either way for hair, boots and pose; the skeleton does not change.
 
-| Measure | Master px | In today's game (half) |
+| Measure | Master px | In the game (x 2/3, since v0.85) |
 |---|---|---|
-| Standing height, hair to sole | **104** | **52** |
-| Head incl. hair (height x width) | 30 x 30 | 15 x 15 |
-| Eye line / chin / shoulder, from the top | 21 / 30 / 35 | ~10 / 15 / ~17 |
-| Elbow / belt | 54 / 55 | 27 / ~27 |
-| Fingertips / tunic hem | 69 / 70 | ~34 / 35 |
-| Boot cuff / sole | 83 / 104 | ~41 / 52 |
-| Width: body with arms / feet stance | 38 / 31 | 19 / ~15 |
-| Canvas, all layers | 128 x 144 | 64 x 72 |
-| Feet anchor in the canvas | (64, 136) | (32, 68) |
+| Standing height, hair to sole | **104** | **69** |
+| Head incl. hair (height x width) | 30 x 30 | 20 x 20 |
+| Eye line / chin / shoulder, from the top | 21 / 30 / 35 | 14 / 20 / 23 |
+| Elbow / belt | 54 / 55 | 36 / 37 |
+| Fingertips / tunic hem | 69 / 70 | 46 / 47 |
+| Boot cuff / sole | 83 / 104 | 55 / 69 |
+| Width: body with arms / feet stance | 38 / 31 | 25 / 21 |
+| Canvas, all layers | 128 x 144 | 85 x 96 |
+| Feet anchor in the canvas | (64, 136) | (43, 91) |
+
+**World scale (v0.85, owner feedback: "the player is too small compared to everything else").** A person is 69 world units. Build props to that: chair seat 17 (knee), table 17 (low), counter 26 to 29, doorway or portal opening at least 80, room wall 120. Size is one constant, `Looks.SCALE`; never scale one character on its own. The Nexus houses are still smaller than life (their doors are about waist to chest high) and get fixed when the Nexus is rebuilt.
 
 **Cosmetic slots** (master px from the top of the hair; negative is above it). Zones overlap on purpose so clothes layer.
 
@@ -339,6 +341,7 @@ Front view draw order: back, body, legs, feet, torso, head. In the back view the
 ## 5. Decision Log, Contradictions & Open Questions
 
 ### Settled
+- **(v0.85) Characters are 69 world units tall** (was 52), so furniture sits at the right height beside them.
 - **(v0.84) Two body styles, male and female, sharing one skeleton** so poses, hats and accessories work on both. Creator minimum set by the owner: 8 + 8 haircuts, 4 hats, 4 tops, 4 bottoms, 4 shoes, and open slots for gloves, glasses, wristwear, backpacks and more.
 - **(v0.83) Art is made at double density:** 104 px avatar, 128x64 px floor tiles, 2 art pixels per world unit. Owner's reason: faces, eyes, expressions, hair and outfits must be readable. World units, collision and UI coordinates are unchanged (640x360 logical view).
 - **(v0.82) Avatar proportions are final:** 3.5 heads, 104 px master sprite, section 4B.
@@ -386,7 +389,7 @@ Front view draw order: back, body, legs, feet, torso, head. In the back view the
 - Version/date collision: an imported PDF was titled v0.42 / Nov 28, 2026 while v0.42–v0.47 were already used; renumbered to v0.48 dated Nov 27, 2026.
 
 ## 6. Gotchas for Developers
-- **(v0.83) Double-density sprites:** draw at 2x and add `"scale": 0.5` to the sprite's entry in `meta.json` (anchor and light are in that sprite's own pixels; footprint stays in tiles). `Art.apply_density()` handles size, linear filter and `shaders/crisp.gdshader`, which keeps pixels even when one art pixel is 1.5 screen pixels (iPad, 1080p). `add_prop`, `add_hanging`, flex chairs and `Art.pose()` all support it. Rooms, props and stations are still the old single-density placeholders; room images and water masks do not have density support yet.
+- **(v0.83) Double-density sprites:** draw at 2x and add `"scale": 0.5` (props; characters use `Looks.SCALE` = 2/3) to the sprite's entry in `meta.json` (anchor and light are in that sprite's own pixels; footprint stays in tiles). `Art.apply_density()` handles size, linear filter and `shaders/crisp.gdshader`, which keeps pixels even when one art pixel is 1.5 screen pixels (iPad, 1080p). `add_prop`, `add_hanging`, flex chairs and `Art.pose()` all support it. Rooms, props and stations are still the old single-density placeholders; room images and water masks do not have density support yet.
 - **(v0.84) Characters are composed at runtime.** Never load `avatar_*`, `client_*` or `helper_*` sprites: they are gone. Use `Looks.compose(look)` and `Looks.pose()`. `assets/char/*.png` are imported as `Image`, not textures, and are made by `creator.py` (not `gen_art.py`).
 - **(v0.84) A composed sheet costs about 25 ms the first time on a desktop** (recolouring). NPC looks are a fixed cast of 10 built a piece per frame by `Looks.warm_cast()`; don't generate a new look per client.
 - **(v0.83) The merchant and approved avatar art** come from `docs/concepts/avatar/ref_front.png` and `ref_back.png`; the generator needs those files.
@@ -428,6 +431,7 @@ Front view draw order: back, body, legs, feet, torso, head. In the back view the
 - **Interactable prompts** may be a String or a Callable returning a String (used for live prompts like "collect 34 Coins").
 
 ## 7. Changelog
+- **v0.85 (Dec 21, 2026):** characters a third bigger everywhere (player, clients, Intern, merchant); sitting, rod, shadows, bubbles, step length and queue spacing refitted; portals taller; scale checks added to the flow test.
 - **v0.84 (Dec 21, 2026):** character creator and Wardrobe; layered looks for the player, 10 varied clients and the Intern; looks saved and repaired on load; Sanctuary spawn moved out from behind a lamp; old single-piece avatar sprites removed. Meshy: 7 images, 63 credits.
 - **v0.83 (Dec 21, 2026):** double-density art support; approved humanoid avatar in game with idle, blink, walk, sit, fishing and a happy face; clients, Intern and merchant on the same body; seated avatars rest hips on the seat. Known gap: clients and the Intern lost their hats, horns and capes, which return as real cosmetics.
 - **v0.82 (Dec 21, 2026):** avatar proportions locked from the approved concept sheet (section 4B, `data/avatar_spec.json`, `tools/art/avatar_spec.py`). No gameplay change.

@@ -8,9 +8,9 @@ const WorldBase := preload("res://scripts/world_base.gd")
 const SPEED := 104.0       # screen px/s
 const ACCEL := 26.0        # reach full speed in ~0.12s: quick, with a hint of weight
 const DECEL := 42.0        # stop almost instantly when the stick/key is released
-const STRIDE := 5.0        # screen px travelled per walk frame (keeps feet from sliding)
+const STRIDE := 6.7        # screen px travelled per walk frame (keeps feet from sliding)
 
-const SIT_DROP := 7.0       # hips, not feet, rest at seat height (world px)
+const SIT_DROP := 13.0       # hips, not feet, rest at seat height (world px)
 
 # facing name -> grid direction
 const DIRS := {"SE": Vector2(1, 0), "SW": Vector2(0, 1), "NE": Vector2(0, -1), "NW": Vector2(-1, 0)}
@@ -51,7 +51,7 @@ func _ready() -> void:
 
 func _draw() -> void:
 	draw_set_transform(Vector2(0, -1), 0, Vector2(1, 0.5))
-	draw_circle(Vector2.ZERO, 11, Color(0.08, 0.04, 0.12, 0.34))
+	draw_circle(Vector2.ZERO, 14, Color(0.08, 0.04, 0.12, 0.34))
 
 func _puff(n: int, spread := 5.0) -> void:
 	if dust == null and world != null:
@@ -163,7 +163,7 @@ func _update_sprite() -> void:
 		up = roundf(sin(_hop * PI) * 4.0) / 2.0
 	Looks.pose(sprite, _sheet, view, pose, facing in ["SW", "NW"], up)
 	# seated: slide forward so the shins hang off the front of the seat
-	sprite.position = screen_facing() * 4.0 if sitting else Vector2.ZERO
+	sprite.position = screen_facing() * 5.0 if sitting else Vector2.ZERO
 
 func face(dir: String) -> void:
 	facing = dir

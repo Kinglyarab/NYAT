@@ -30,16 +30,16 @@
   }
  },
  "game": {
-  "height": 52,
+  "height": 69,
   "canvas": [
-   64,
-   72
+   85,
+   96
   ],
   "feet_anchor": [
-   32,
-   68
+   43,
+   91
   ],
-  "scale_from_master": 0.5
+  "scale_from_master": 0.6667
  },
  "cosmetic_slots": {
   "_notes": "Design zones in master px, y from the top of the hair (negative = above it). Zones overlap so clothes can layer. Draw order is for the front view; in the back view 'back' draws last.",

@@ -222,7 +222,7 @@ def store(a, name, **extra):
     h = min(112, CH - OY)
     c[OY:OY + h, OX:OX + WW] = a[:h]
     Image.fromarray(c, "RGBA").save(os.path.join(OUT, name + ".png"))
-    META["sprites"][name] = {"anchor": [AX, AY], "scale": 0.5, **extra}
+    META["sprites"][name] = {"anchor": [AX, AY], "scale": 0.6667, **extra}
 
 
 def character(prefix, look=None, eye="brown", sit=False, fish=False):

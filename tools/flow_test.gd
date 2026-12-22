@@ -11,6 +11,7 @@ func _ready() -> void:
 	add_child(main)
 	await _sec(0.5)
 	await _creator()
+	_scale_check()
 	main.go_to("pond", "portal")
 	await _sec(1.0)
 	var w = main.world
@@ -473,6 +474,14 @@ func _creator() -> void:
 	_check(not c.visible and JSON.stringify(GameState.look) == saved, "Esc in the Wardrobe undoes the changes")
 	var junk: Dictionary = Looks.clean({"body": "zz", "skin": "nope", "items": {"hat": "hat_gone", "top": ""}, "colors": 5})
 	_check(junk["body"] == "m" and junk["items"]["top"] == "top_tunic" and junk["items"]["hat"] == "", "a damaged look is repaired")
+
+# People and furniture share one scale: seats at the knee, portals taller than a person.
+func _scale_check() -> void:
+	var tall := 104.0 * Looks.SCALE
+	var seat: float = float(Art.meta["sprites"]["prop_chair"]["seat_z"]) / tall
+	_check(seat > 0.2 and seat < 0.3, "a chair seat is at knee height (%.2f of a person)" % seat)
+	_check(is_equal_approx(main.player.sprite.scale.y, Looks.SCALE), "the player is drawn at the shared character size")
+	_check(absf(float(Art.meta["sprites"]["npc_merchant_0"]["scale"]) - Looks.SCALE) < 0.01, "the merchant is the same size as everyone else")
 
 func _pixels(sheet: Dictionary) -> int:
 	return hash((sheet["front_idle_0"] as AtlasTexture).atlas.get_image().get_data())

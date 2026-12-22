@@ -8,18 +8,18 @@ var _work := 0.0
 var _idle := 0.0
 
 func _update_sprite(moving: bool) -> void:
-	_anim += get_process_delta_time() * (13.0 if moving else 1.5)
+	_anim += get_process_delta_time() * (10.0 if moving else 1.5)
 	var pose := ("walk_%d" % (int(_anim) % 8)) if moving else ("idle_%d" % (int(_anim) % 2))
 	var view := "front" if _facing in ["SE", "SW"] else "back"
 	Looks.pose(sprite, Looks.intern(), view, pose, _facing in ["SW", "NW"])
 
 func _draw() -> void:
 	draw_set_transform(Vector2(0, -1), 0, Vector2(1, 0.5))
-	draw_circle(Vector2.ZERO, 10, Color(0.08, 0.04, 0.12, 0.32))
+	draw_circle(Vector2.ZERO, 13, Color(0.08, 0.04, 0.12, 0.32))
 	draw_set_transform(Vector2.ZERO, 0, Vector2.ONE)
 	if _work > 0.0:
 		var UiDraw := preload("res://scripts/ui_draw.gd")
-		UiDraw.meter(self, Rect2(-12, -66, 24, 4), _work, Color("6fe0c8"))
+		UiDraw.meter(self, Rect2(-12, -86, 24, 4), _work, Color("6fe0c8"))
 
 # Called by the floor every frame.
 func think(delta: float, busy_with: Array) -> void:
@@ -65,12 +65,12 @@ func think(delta: float, busy_with: Array) -> void:
 		if _work >= 1.0:
 			if task == "fix":
 				var b := GameState.station_fix(task_station)
-				floor_.popup(position + Vector2(0, -74), "Fixed! +%d" % b, Color("9dffa8"))
+				floor_.popup(position + Vector2(0, -94), "Fixed! +%d" % b, Color("9dffa8"))
 				Sfx.play("chime", 1.2, -6.0)
 			else:
 				var n := GameState.station_collect(task_station)
 				if n > 0:
-					floor_.popup(position + Vector2(0, -74), "+%d" % n, Color("f5d77a"))
+					floor_.popup(position + Vector2(0, -94), "+%d" % n, Color("f5d77a"))
 					Sfx.play("tick", 1.5, -6.0)
 			task = ""
 			task_station = ""

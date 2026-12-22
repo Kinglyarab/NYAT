@@ -193,7 +193,7 @@ func go_to(loc: String, spawn: String, instant := false) -> void:
 func _cam_target() -> Vector2:
 	var vs := get_viewport_rect().size / camera.zoom
 	var b: Rect2 = world.bounds
-	var p: Vector2 = player.position + Vector2(0, -24) + player.screen_facing() * 22.0
+	var p: Vector2 = player.position + Vector2(0, -32) + player.screen_facing() * 22.0
 	var out := Vector2.ZERO
 	for i in 2:
 		if b.size[i] <= vs[i]:

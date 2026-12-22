@@ -199,10 +199,10 @@ func queue_spot(id: String, k: int) -> Vector2:
 	var base := service_spot(id, 0)
 	var fs := GameState.floor_size()
 	for dir in [Vector2(0, 1), Vector2(1, 0), Vector2(-1, 0)]:
-		var p: Vector2 = base + dir * 0.6 * (k + 1)
+		var p: Vector2 = base + dir * 0.75 * (k + 1)
 		if p.x > 0.3 and p.y > 0.3 and p.x < fs.x - 0.3 and p.y < fs.y - 0.3 and not astar.is_point_solid(_cell(p)):
 			return p
-	return base + Vector2(0.3 * (k + 1), 0.3 * (k + 1))
+	return base + Vector2(0.4 * (k + 1), 0.4 * (k + 1))
 
 func _load(id: String) -> float:
 	return float(queues.get(id, []).size()) / float(GameState.station_capacity(id))
@@ -382,7 +382,7 @@ func _queue_step(c, delta: float) -> void:
 			if rush_on:
 				rush_walkouts += 1
 			GameState.add_hype(float(_tcfg().get("hype_walkout", -6)))
-			popup(c.position + Vector2(0, -80), "Walked out", Color("ff8a8a"))
+			popup(c.position + Vector2(0, -98), "Walked out", Color("ff8a8a"))
 			_leave(c, false)
 
 func _complete(c, sid: String) -> void:
@@ -394,7 +394,7 @@ func _complete(c, sid: String) -> void:
 		if (GameState.has_milestone(sid, "vip_desk") or GameState.unlocked("vip")) and _rng.randf() < float(_tcfg().get("vip_chance", 0.15)):
 			c.vip = true
 		GameState.client_paid(sid, fee)
-		popup(c.position + Vector2(0, -80), "+%d" % fee, Color("f5d77a"))
+		popup(c.position + Vector2(0, -98), "+%d" % fee, Color("f5d77a"))
 		Sfx.play("tick", 1.5, -6.0)
 		var jobs := _job_types()
 		if jobs.is_empty():
@@ -415,10 +415,10 @@ func _complete(c, sid: String) -> void:
 			rush_served += 1
 			rush_earned += fee
 			if combo >= 3:
-				popup(c.position + Vector2(0, -94), "Combo x%d" % combo, Color("ffb0e0"))
+				popup(c.position + Vector2(0, -114), "Combo x%d" % combo, Color("ffb0e0"))
 		GameState.client_paid(sid, fee, true)
 		GameState.add_hype(float(_tcfg().get("hype_served", 3)))
-		popup(c.position + Vector2(0, -80), ("VIP +%d" if c.vip else "+%d") % fee, Color("ffd84a") if c.vip else Color("f5d77a"))
+		popup(c.position + Vector2(0, -98), ("VIP +%d" if c.vip else "+%d") % fee, Color("ffd84a") if c.vip else Color("f5d77a"))
 		Sfx.play("catch", 1.4, -8.0)
 		c.happy_t = 1.0
 		_leave(c, true)

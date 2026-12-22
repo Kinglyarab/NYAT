@@ -74,7 +74,7 @@ func _process(delta: float) -> void:
 	queue_redraw()
 
 func _update_sprite(moving: bool) -> void:
-	_anim += get_process_delta_time() * (13.0 if moving else 1.5)
+	_anim += get_process_delta_time() * (10.0 if moving else 1.5)
 	var pose := ("walk_%d" % (int(_anim) % 8)) if moving else ("idle_%d" % (int(_anim) % 2))
 	var view := "front" if _facing in ["SE", "SW"] else "back"
 	Looks.pose(sprite, Looks.npc(palette), view, pose, _facing in ["SW", "NW"])
@@ -86,9 +86,9 @@ func face_station(station_rect: Rect2) -> void:
 
 func _draw() -> void:
 	draw_set_transform(Vector2(0, -1), 0, Vector2(1, 0.5))
-	draw_circle(Vector2.ZERO, 10, Color(0.08, 0.04, 0.12, 0.32))
+	draw_circle(Vector2.ZERO, 13, Color(0.08, 0.04, 0.12, 0.32))
 	draw_set_transform(Vector2.ZERO, 0, Vector2.ONE)
-	var head := Vector2(0, -70)
+	var head := Vector2(0, -88)
 	if angry:
 		_bubble(head, Color("ff5a44"))
 		draw_rect(Rect2(head + Vector2(-1, -6), Vector2(2, 7)), Color.WHITE)

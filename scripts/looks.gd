@@ -5,6 +5,11 @@ extends Node
 # character is a single sprite however many items it wears. Item art and pose data come from
 # assets/char/ (tools/art/creator.py); slots, layer order and palettes from data/creator.json.
 
+# World size of one character pixel. 104 px master * 2/3 = a 69-unit person, so a chair
+# seat (17) is at the knee and a counter (29) below the elbow. On iPad (x3) one
+# character pixel is exactly 2 screen pixels. Change size here, never per character.
+const SCALE := 2.0 / 3.0
+
 const REF := 165.0        # grey level that shows a tint's exact colour
 const REF_SKIN := 200.0
 
@@ -271,13 +276,13 @@ func thumb(look: Dictionary, slot: String, id: String) -> Texture2D:
 # Shows one frame of a composed sheet with the feet on the sprite's origin.
 func pose(s: Sprite2D, sheet: Dictionary, view: String, pose_name: String, flip: bool, raise := 0.0) -> void:
 	s.texture = sheet["%s_%s" % [view, pose_name]]
-	Art.make_double_density(s)
+	Art.make_double_density(s, SCALE)
 	var a := Vector2(db["anchor"][0], db["anchor"][1])
 	s.flip_h = flip
 	s.offset = -a
 	if flip:
 		s.offset.x = -(canvas().x - a.x)
-	s.offset.y -= raise * 2.0
+	s.offset.y -= raise / SCALE
 
 # ---- NPCs: a small cast of random looks, built the first time each one is needed
 

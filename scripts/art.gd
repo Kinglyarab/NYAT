@@ -42,11 +42,11 @@ func density(name: String) -> float:
 
 var _crisp: ShaderMaterial
 
-func make_double_density(s: Sprite2D) -> void:
+func make_double_density(s: Sprite2D, k := 0.5) -> void:
 	if _crisp == null:
 		_crisp = ShaderMaterial.new()
 		_crisp.shader = load("res://shaders/crisp.gdshader")
-	s.scale = Vector2(0.5, 0.5)
+	s.scale = Vector2(k, k)
 	s.material = _crisp
 	s.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 
@@ -54,7 +54,7 @@ func apply_density(s: Sprite2D, name: String) -> float:
 	var k := density(name)
 	s.scale = Vector2(k, k)
 	if k != 1.0:
-		make_double_density(s)
+		make_double_density(s, k)
 	return k
 
 func room(name: String) -> Dictionary:

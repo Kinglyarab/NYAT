@@ -118,7 +118,7 @@ func _side() -> float:
 
 func rod_tip() -> Vector2:
 	var back: bool = player.facing in ["NE", "NW"]
-	return player.position + Vector2(_side() * (30 if back else 36), -56 if back else -48)
+	return player.position + Vector2(_side() * (40 if back else 48), -75 if back else -64)
 
 func cancel(msg := "Reeled in") -> void:
 	if state == S.IDLE:
@@ -352,7 +352,7 @@ func _draw() -> void:
 	if state == S.IDLE or player == null:
 		return
 	var tip := rod_tip()
-	var hand := player.position + Vector2(_side() * 15, -26)
+	var hand := player.position + Vector2(_side() * 20, -35)
 	var bend := 0.0
 	if state == S.RHYTHM:
 		bend = 3.0 * exp(-fposmod(clock - beat0, interval) * 8.0)
@@ -381,7 +381,7 @@ func _draw() -> void:
 		if l["t"] < 0.0:
 			continue
 		var k: float = l["t"] / 0.6
-		var p := bobber_target.lerp(player.position + Vector2(0, -28), k) + Vector2(0, -sin(k * PI) * 40.0)
+		var p := bobber_target.lerp(player.position + Vector2(0, -37), k) + Vector2(0, -sin(k * PI) * 40.0)
 		var icon := PixelArt.fish_icon(l["id"])
 		draw_texture(icon, p - icon.get_size() / 2.0)
 		if k < 0.2:
