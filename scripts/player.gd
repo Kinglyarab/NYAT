@@ -36,7 +36,14 @@ var _last_dir := Vector2.ZERO
 var dust: Node2D           # world-space dust puffs (footsteps, starts, stops, turns)
 var sprite: Sprite2D
 
+var _sheet: Dictionary = {}
+
+func wear(look: Dictionary) -> void:
+	_sheet = Looks.compose(look)
+	_update_sprite()
+
 func _ready() -> void:
+	_sheet = Looks.compose(GameState.look)
 	sprite = Sprite2D.new()
 	sprite.centered = false
 	add_child(sprite)
@@ -143,7 +150,7 @@ func _set_facing_from(s: Vector2) -> void:
 		facing = "NE" if right else "NW"
 
 func _update_sprite() -> void:
-	if sprite == null:
+	if sprite == null or _sheet.is_empty():
 		return
 	var view := "front" if facing in ["SE", "SW"] else "back"
 	var pose := "sit" if sitting else _pose
@@ -154,7 +161,7 @@ func _update_sprite() -> void:
 		pose = "fish_happy" if cheer > 0.0 else "fish"
 	elif _hop > 0.0:
 		up = roundf(sin(_hop * PI) * 4.0) / 2.0
-	Art.pose(sprite, "avatar_%s_%s" % [view, pose], facing in ["SW", "NW"], up)
+	Looks.pose(sprite, _sheet, view, pose, facing in ["SW", "NW"], up)
 	# seated: slide forward so the shins hang off the front of the seat
 	sprite.position = screen_facing() * 4.0 if sitting else Vector2.ZERO
 

@@ -98,7 +98,8 @@ proportions (never chibi), with outfits and gear that read clearly.
 | File | What it paints |
 |---|---|
 | `core.py` | Palette ramps, noise, materials (planks, plaster, cobble, bricks, shingles), iso box/cylinder/foliage painters, outline |
-| `chars_hd.py` | Avatar, 6 clients, Intern, merchant from the approved design: idle, blink, walk x8, sit, fish; expressions, eye colours, recolours |
+| `creator.py` | Bodies, hair, clothes and accessories as layers, with poses (`docs/CHARACTER_CREATOR.md`) |
+| `chars_hd.py` | The merchant |
 | `rooms.py` | Room shell, flat-authored wall dressing (windows, shelves, banners, lanterns, neon, vines), the Sanctuary |
 | `rooms2.py` | Pond island, Nexus plaza, Crystal Grotto, Tycoon Floor shells, sky backdrops, water masks |
 | `props.py` | Furniture, aquarium, portals, trees, benches, lamp posts, well, stall, capsule machines |

@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://dcq6tveepq5uk"
+path="res://.godot/imported/hat_bucket_r.png-399cf1c02e2abe9f40e8ee8c992e8c9f.image"
+
+[deps]
+
+source_file="res://assets/char/hat_bucket_r.png"
+dest_files=["res://.godot/imported/hat_bucket_r.png-399cf1c02e2abe9f40e8ee8c992e8c9f.image"]
+
+[params]
+

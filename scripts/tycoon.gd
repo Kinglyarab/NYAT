@@ -34,6 +34,7 @@ var _station_layer_props: Array = []
 
 func build() -> void:
 	_rng.randomize()
+	Looks.warm_cast()
 	bg_name = "bg_space"
 	set_room("agency_%d" % int(GameState.tycoon["floor"]), "room_agency_%d" % int(GameState.tycoon["floor"]))
 	# portal home
@@ -279,10 +280,15 @@ func _sync_helpers() -> void:
 		h.place(GameState.door_point() + Vector2(0.6, -0.4 * helpers.size()))
 		helpers.append(h)
 
+var _cast: Array = []
+
 func spawn_client() -> Node2D:
 	var c := ClientScript.new()
 	c.floor_ = self
-	c.palette = _rng.randi_range(0, 5)
+	if _cast.is_empty():                 # deal the cast like cards: no twins in the queue
+		_cast = range(Looks.CAST)
+		_cast.shuffle()
+	c.palette = _cast.pop_back()
 	c.patience_max = float(_tcfg().get("patience_secs", 45))
 	c.patience = c.patience_max
 	objects.add_child(c)

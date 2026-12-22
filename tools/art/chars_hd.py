@@ -256,10 +256,8 @@ HELPER = {"top": (.80, .60, 1.4), "hair": (.0, .85, 1.7), "skin": (.01, .62, .92
 
 
 def gen_chars():
-    character("avatar", sit=True, fish=True)
-    for n, (look, eye) in enumerate(CLIENTS):
-        character("client_%d" % n, look, eye)
-    character("helper", HELPER, "amber")
+    """The player, clients and the Intern are layered looks now (creator.py, scripts/looks.gd).
+    Only the merchant is still a single drawing."""
     m = load("merchant")
     for i in range(2):
         s = m.copy()

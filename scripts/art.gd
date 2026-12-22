@@ -42,27 +42,20 @@ func density(name: String) -> float:
 
 var _crisp: ShaderMaterial
 
+func make_double_density(s: Sprite2D) -> void:
+	if _crisp == null:
+		_crisp = ShaderMaterial.new()
+		_crisp.shader = load("res://shaders/crisp.gdshader")
+	s.scale = Vector2(0.5, 0.5)
+	s.material = _crisp
+	s.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+
 func apply_density(s: Sprite2D, name: String) -> float:
 	var k := density(name)
 	s.scale = Vector2(k, k)
 	if k != 1.0:
-		if _crisp == null:
-			_crisp = ShaderMaterial.new()
-			_crisp.shader = load("res://shaders/crisp.gdshader")
-		s.material = _crisp
-		s.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+		make_double_density(s)
 	return k
-
-# Shows a character frame with its feet on the node's origin. `raise` is in world px.
-func pose(s: Sprite2D, name: String, flip: bool, raise := 0.0) -> void:
-	s.texture = tex(name)
-	var k := apply_density(s, name)
-	var a := anchor(name)
-	s.flip_h = flip
-	s.offset = -a
-	if flip:
-		s.offset.x = -(s.texture.get_width() - a.x)
-	s.offset.y -= raise / k
 
 func room(name: String) -> Dictionary:
 	return meta.get("rooms", {}).get(name, {})

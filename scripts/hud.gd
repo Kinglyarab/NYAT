@@ -17,6 +17,8 @@ var chairs_btn: Button
 var build_btn: Button
 signal chairs_pressed
 signal build_pressed
+signal wardrobe_pressed
+var wardrobe_btn: Button
 signal rush_pressed
 signal hire_pressed
 var rush_btn: Button
@@ -78,6 +80,12 @@ func _ready() -> void:
 	build_btn.offset_bottom = 124
 	build_btn.pressed.connect(func(): build_pressed.emit())
 	add_child(build_btn)
+	wardrobe_btn = log_btn.duplicate(0) as Button
+	wardrobe_btn.text = "Wardrobe"
+	wardrobe_btn.offset_top = 100
+	wardrobe_btn.offset_bottom = 124
+	wardrobe_btn.pressed.connect(func(): wardrobe_pressed.emit())
+	add_child(wardrobe_btn)
 	rush_btn = log_btn.duplicate(0) as Button
 	rush_btn.text = "Rush Hour"
 	rush_btn.offset_top = 130
@@ -170,6 +178,10 @@ func _draw() -> void:
 		UiDraw.text(self, Vector2(vs.x - 124, 87), cl, 9, Color(1, 1, 1, 0.6), true)
 	var on_floor: bool = GameState.location == "tycoon" and GameState.tycoon["archetype"] != ""
 	build_btn.visible = on_floor
+	# the shop floor needs this spot for Build; the V key / L3 still opens it there
+	wardrobe_btn.visible = not on_floor
+	if not on_floor and InputMgr.wardrobe_label() != "":
+		UiDraw.text(self, Vector2(vs.x - 124, 117), InputMgr.wardrobe_label(), 9, Color(1, 1, 1, 0.6), true)
 	if on_floor:
 		var bl := InputMgr.build_label()
 		if bl != "":

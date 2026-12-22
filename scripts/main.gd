@@ -34,6 +34,7 @@ var station_ui: Control
 var market_ui: Control
 var build_ui: Control
 var arch_ui: Control
+var creator_ui: Control
 var flex_chair: Node2D
 var fade: ColorRect
 var busy := false
@@ -91,6 +92,8 @@ func _ready() -> void:
 	ui.add_child(build_ui)
 	arch_ui = ArchetypeUiScript.new()
 	ui.add_child(arch_ui)
+	creator_ui = preload("res://scripts/creator_ui.gd").new()
+	ui.add_child(creator_ui)
 	fade = ColorRect.new()
 	fade.color = Color(0.05, 0.03, 0.08, 1)
 	fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -108,6 +111,9 @@ func _ready() -> void:
 	arch_ui.closed.connect(_on_log_closed)
 	arch_ui.chosen.connect(_on_archetype_chosen)
 	hud.build_pressed.connect(toggle_build)
+	hud.wardrobe_pressed.connect(open_creator)
+	creator_ui.look_changed.connect(_on_look)
+	creator_ui.closed.connect(_on_log_closed)
 	hud.rush_pressed.connect(_start_rush)
 	hud.hire_pressed.connect(_hire_helper)
 	GameState.rank_up.connect(_on_rank_up)
@@ -122,6 +128,8 @@ func _ready() -> void:
 
 	var loc := GameState.location if GameState.location in ["sanctuary", "pond", "nexus", "grotto", "tycoon"] else "sanctuary"
 	go_to(loc, "default", true)
+	if not GameState.look_made:
+		open_creator()
 
 func go_to(loc: String, spawn: String, instant := false) -> void:
 	if busy:
@@ -229,6 +237,9 @@ func _process(delta: float) -> void:
 	if Input.is_action_just_pressed("log"):
 		toggle_log()
 		return
+	if Input.is_action_just_pressed("wardrobe"):
+		open_creator()
+		return
 	if Input.is_action_just_pressed("chairs"):
 		toggle_chairs()
 		return
@@ -293,7 +304,7 @@ func _on_chair_equipped(_id: String) -> void:
 		sit_in_chair()
 
 func modal_open() -> bool:
-	return log_ui.visible or chair_ui.visible or station_ui.visible or market_ui.visible or build_ui.visible or arch_ui.visible
+	return log_ui.visible or chair_ui.visible or station_ui.visible or market_ui.visible or build_ui.visible or arch_ui.visible or creator_ui.visible
 
 func _start_rush() -> void:
 	if GameState.location != "tycoon" or world == null or not world.has_method("start_rush"):
@@ -337,7 +348,7 @@ func _on_archetype_chosen(arch: String) -> void:
 	hud.banner("Chaos Management Agency", "Your Intake Desk is ready. Clients are on their way!")
 
 func _open_modal(m: Control) -> void:
-	for other in [log_ui, chair_ui, station_ui, market_ui, build_ui, arch_ui]:
+	for other in [log_ui, chair_ui, station_ui, market_ui, build_ui, arch_ui, creator_ui]:
 		if other != m and other.visible:
 			other.close()
 	player.frozen = true
@@ -357,6 +368,18 @@ func use_station(id: String) -> void:
 func open_market() -> void:
 	_open_modal(market_ui)
 	market_ui.open()
+
+func open_creator() -> void:
+	if creator_ui.visible or player == null or (fishing != null and fishing.active()):
+		return
+	_open_modal(creator_ui)
+	creator_ui.start(GameState.look, not GameState.look_made)
+
+func _on_look(look: Dictionary) -> void:
+	GameState.look = look
+	GameState.look_made = true
+	player.wear(look)
+	SaveSystem.save_game()
 
 func toggle_chairs() -> void:
 	if fishing != null and fishing.active():

@@ -78,6 +78,14 @@ func chairs_label() -> String:
 			return "C"
 	return "Select"
 
+func wardrobe_label() -> String:
+	match mode:
+		Mode.TOUCH:
+			return ""
+		Mode.KEYBOARD:
+			return "V"
+	return "L3"
+
 func build_label() -> String:
 	match mode:
 		Mode.TOUCH:
@@ -100,7 +108,7 @@ func vibrate(ms: int) -> void:
 		Input.vibrate_handheld(ms)
 
 func _setup_actions() -> void:
-	var acts := ["move_left", "move_right", "move_up", "move_down", "action", "log", "cancel", "sit", "chairs", "build", "rush"]
+	var acts := ["move_left", "move_right", "move_up", "move_down", "action", "log", "cancel", "sit", "chairs", "build", "rush", "wardrobe"]
 	for a in acts:
 		if InputMap.has_action(a):
 			InputMap.erase_action(a)
@@ -116,6 +124,8 @@ func _setup_actions() -> void:
 	_key("chairs", KEY_C)
 	_key("build", KEY_B)
 	_key("rush", KEY_R)
+	_key("wardrobe", KEY_V)
+	_btn("wardrobe", JOY_BUTTON_LEFT_STICK)
 	_btn("move_left", JOY_BUTTON_DPAD_LEFT)
 	_btn("move_right", JOY_BUTTON_DPAD_RIGHT)
 	_btn("move_up", JOY_BUTTON_DPAD_UP)

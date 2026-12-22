@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://2h3i6qyifcxe"
+path="res://.godot/imported/face_f_neutral_r.png-7c0c3e80dc35254bbbbe51278db2c5f1.image"
+
+[deps]
+
+source_file="res://assets/char/face_f_neutral_r.png"
+dest_files=["res://.godot/imported/face_f_neutral_r.png-7c0c3e80dc35254bbbbe51278db2c5f1.image"]
+
+[params]
+

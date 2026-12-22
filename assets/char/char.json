@@ -1,0 +1,1156 @@
+{
+ "anchor": [
+  64,
+  136
+ ],
+ "canvas": [
+  128,
+  144
+ ],
+ "expressions": [
+  [
+   "neutral",
+   "Neutral"
+  ],
+  [
+   "happy",
+   "Cheerful"
+  ],
+  [
+   "surprised",
+   "Surprised"
+  ],
+  [
+   "determined",
+   "Determined"
+  ]
+ ],
+ "items": {
+  "back_pack": {
+   "bodies": "mf",
+   "fit": true,
+   "name": "Explorer pack",
+   "slot": "back"
+  },
+  "back_wings": {
+   "bodies": "mf",
+   "name": "Fairy wings",
+   "slot": "back"
+  },
+  "bottom_breeches": {
+   "bodies": "mf",
+   "fit": true,
+   "name": "Puffed breeches",
+   "slot": "bottom"
+  },
+  "bottom_cargos": {
+   "bodies": "mf",
+   "fit": true,
+   "name": "Baggy cargos",
+   "name_f": "Pleated skirt",
+   "slot": "bottom"
+  },
+  "bottom_slacks": {
+   "bodies": "mf",
+   "fit": true,
+   "name": "Slim slacks",
+   "slot": "bottom"
+  },
+  "bottom_trousers": {
+   "bodies": "mf",
+   "fit": true,
+   "name": "Travel trousers",
+   "slot": "bottom"
+  },
+  "glasses_round": {
+   "bodies": "mf",
+   "fit": true,
+   "name": "Round glasses",
+   "slot": "glasses"
+  },
+  "glasses_star": {
+   "bodies": "mf",
+   "fit": true,
+   "name": "Star shades",
+   "slot": "glasses"
+  },
+  "gloves_mitts": {
+   "bodies": "mf",
+   "fit": true,
+   "name": "Leather gloves",
+   "slot": "gloves"
+  },
+  "hair_f1": {
+   "bodies": "mf",
+   "home": "f",
+   "name": "Long straight",
+   "slot": "hair"
+  },
+  "hair_f2": {
+   "bodies": "mf",
+   "home": "f",
+   "name": "Bob",
+   "slot": "hair"
+  },
+  "hair_f3": {
+   "bodies": "mf",
+   "home": "f",
+   "name": "High ponytail",
+   "slot": "hair"
+  },
+  "hair_f4": {
+   "bodies": "mf",
+   "home": "f",
+   "name": "Twin braids",
+   "slot": "hair"
+  },
+  "hair_f5": {
+   "bodies": "mf",
+   "home": "f",
+   "name": "Long waves",
+   "slot": "hair"
+  },
+  "hair_f6": {
+   "bodies": "mf",
+   "home": "f",
+   "name": "Space buns",
+   "slot": "hair"
+  },
+  "hair_f7": {
+   "bodies": "mf",
+   "home": "f",
+   "name": "Pixie",
+   "slot": "hair"
+  },
+  "hair_f8": {
+   "bodies": "mf",
+   "home": "f",
+   "name": "Big curls",
+   "slot": "hair"
+  },
+  "hair_m1": {
+   "bodies": "mf",
+   "home": "m",
+   "name": "Tousled",
+   "slot": "hair"
+  },
+  "hair_m2": {
+   "bodies": "mf",
+   "home": "m",
+   "name": "Side part",
+   "slot": "hair"
+  },
+  "hair_m3": {
+   "bodies": "mf",
+   "home": "m",
+   "name": "Buzz cut",
+   "slot": "hair"
+  },
+  "hair_m4": {
+   "bodies": "mf",
+   "home": "m",
+   "name": "Undercut",
+   "slot": "hair"
+  },
+  "hair_m5": {
+   "bodies": "mf",
+   "home": "m",
+   "name": "Spiky",
+   "slot": "hair"
+  },
+  "hair_m6": {
+   "bodies": "mf",
+   "home": "m",
+   "name": "Curly crop",
+   "slot": "hair"
+  },
+  "hair_m7": {
+   "bodies": "mf",
+   "home": "m",
+   "name": "Shoulder length",
+   "slot": "hair"
+  },
+  "hair_m8": {
+   "bodies": "mf",
+   "home": "m",
+   "name": "Man bun",
+   "slot": "hair"
+  },
+  "hat_beanie": {
+   "bodies": "mf",
+   "name": "Bobble beanie",
+   "slot": "hat"
+  },
+  "hat_bucket": {
+   "bodies": "mf",
+   "name": "Fishing hat",
+   "slot": "hat"
+  },
+  "hat_cap": {
+   "bodies": "mf",
+   "name": "Baseball cap",
+   "slot": "hat"
+  },
+  "hat_wizard": {
+   "bodies": "mf",
+   "name": "Wizard hat",
+   "slot": "hat"
+  },
+  "shoes_boots": {
+   "bodies": "mf",
+   "fit": true,
+   "name": "Tall boots",
+   "slot": "shoes"
+  },
+  "shoes_greaves": {
+   "bodies": "mf",
+   "fit": true,
+   "name": "Armoured greaves",
+   "slot": "shoes"
+  },
+  "shoes_shoes": {
+   "bodies": "mf",
+   "fit": true,
+   "name": "Dress shoes",
+   "slot": "shoes"
+  },
+  "shoes_sneakers": {
+   "bodies": "mf",
+   "fit": true,
+   "name": "High-tops",
+   "slot": "shoes"
+  },
+  "top_armour": {
+   "bodies": "mf",
+   "fit": true,
+   "name": "Light armour",
+   "slot": "top"
+  },
+  "top_hoodie": {
+   "bodies": "mf",
+   "fit": true,
+   "name": "Cosy hoodie",
+   "slot": "top"
+  },
+  "top_tunic": {
+   "bodies": "mf",
+   "fit": true,
+   "name": "Adventurer tunic",
+   "slot": "top"
+  },
+  "top_vest": {
+   "bodies": "mf",
+   "fit": true,
+   "name": "Shirt and waistcoat",
+   "slot": "top"
+  },
+  "wrist_bangles": {
+   "bodies": "mf",
+   "fit": true,
+   "name": "Chunky bangles",
+   "slot": "wrist"
+  }
+ },
+ "parts": {
+  "back_pack_f_o": [
+   46,
+   59,
+   30,
+   33,
+   1
+  ],
+  "back_pack_f_r": [
+   43,
+   62,
+   43,
+   36,
+   1
+  ],
+  "back_pack_m_o": [
+   46,
+   59,
+   31,
+   32,
+   1
+  ],
+  "back_pack_m_r": [
+   42,
+   59,
+   48,
+   42,
+   1
+  ],
+  "back_wings_r": [
+   33,
+   40,
+   59,
+   62,
+   1
+  ],
+  "body_f_a": [
+   41,
+   67,
+   54,
+   39,
+   10
+  ],
+  "body_f_l": [
+   42,
+   93,
+   43,
+   48,
+   10
+  ],
+  "body_f_r": [
+   51,
+   38,
+   27,
+   62,
+   1
+  ],
+  "body_m_a": [
+   41,
+   67,
+   54,
+   40,
+   10
+  ],
+  "body_m_l": [
+   42,
+   93,
+   43,
+   48,
+   10
+  ],
+  "body_m_r": [
+   52,
+   38,
+   27,
+   62,
+   1
+  ],
+  "bottom_breeches_f_l": [
+   48,
+   93,
+   34,
+   32,
+   10
+  ],
+  "bottom_breeches_f_r": [
+   51,
+   85,
+   28,
+   17,
+   1
+  ],
+  "bottom_breeches_f_xl": [
+   47,
+   106,
+   27,
+   12,
+   10
+  ],
+  "bottom_breeches_m_l": [
+   48,
+   93,
+   34,
+   32,
+   10
+  ],
+  "bottom_breeches_m_r": [
+   51,
+   85,
+   28,
+   17,
+   1
+  ],
+  "bottom_breeches_m_xl": [
+   47,
+   106,
+   33,
+   13,
+   10
+  ],
+  "bottom_cargos_f_r": [
+   49,
+   85,
+   30,
+   43,
+   1
+  ],
+  "bottom_cargos_f_xl": [
+   63,
+   113,
+   17,
+   11,
+   10
+  ],
+  "bottom_cargos_m_l": [
+   44,
+   93,
+   39,
+   38,
+   10
+  ],
+  "bottom_cargos_m_r": [
+   51,
+   85,
+   27,
+   17,
+   1
+  ],
+  "bottom_cargos_m_xl": [
+   60,
+   107,
+   14,
+   11,
+   10
+  ],
+  "bottom_slacks_f_l": [
+   47,
+   93,
+   35,
+   44,
+   10
+  ],
+  "bottom_slacks_f_r": [
+   51,
+   85,
+   28,
+   17,
+   1
+  ],
+  "bottom_slacks_f_xl": [
+   47,
+   95,
+   34,
+   35,
+   10
+  ],
+  "bottom_slacks_m_l": [
+   46,
+   93,
+   36,
+   42,
+   10
+  ],
+  "bottom_slacks_m_r": [
+   51,
+   85,
+   27,
+   17,
+   1
+  ],
+  "bottom_slacks_m_xl": [
+   47,
+   104,
+   34,
+   26,
+   10
+  ],
+  "bottom_trousers_f_l": [
+   47,
+   93,
+   35,
+   40,
+   10
+  ],
+  "bottom_trousers_f_r": [
+   53,
+   85,
+   23,
+   17,
+   1
+  ],
+  "bottom_trousers_f_xl": [
+   47,
+   95,
+   34,
+   35,
+   10
+  ],
+  "bottom_trousers_m_l": [
+   45,
+   93,
+   37,
+   40,
+   10
+  ],
+  "bottom_trousers_m_r": [
+   53,
+   85,
+   23,
+   17,
+   1
+  ],
+  "bottom_trousers_m_xl": [
+   47,
+   104,
+   34,
+   15,
+   10
+  ],
+  "face_f_determined_r": [
+   60,
+   51,
+   14,
+   12,
+   3
+  ],
+  "face_f_happy_r": [
+   60,
+   52,
+   14,
+   11,
+   3
+  ],
+  "face_f_neutral_r": [
+   60,
+   52,
+   14,
+   11,
+   3
+  ],
+  "face_f_surprised_r": [
+   60,
+   50,
+   14,
+   14,
+   3
+  ],
+  "face_m_determined_r": [
+   61,
+   51,
+   12,
+   12,
+   3
+  ],
+  "face_m_happy_r": [
+   62,
+   52,
+   11,
+   11,
+   3
+  ],
+  "face_m_neutral_r": [
+   62,
+   52,
+   11,
+   11,
+   3
+  ],
+  "face_m_surprised_r": [
+   62,
+   50,
+   11,
+   14,
+   3
+  ],
+  "glasses_round_f_r": [
+   49,
+   52,
+   28,
+   9,
+   1
+  ],
+  "glasses_round_m_r": [
+   49,
+   52,
+   27,
+   9,
+   1
+  ],
+  "glasses_star_f_r": [
+   48,
+   52,
+   30,
+   9,
+   1
+  ],
+  "glasses_star_m_r": [
+   48,
+   52,
+   29,
+   8,
+   1
+  ],
+  "gloves_mitts_f_a": [
+   41,
+   79,
+   55,
+   28,
+   10
+  ],
+  "gloves_mitts_m_a": [
+   41,
+   79,
+   55,
+   29,
+   10
+  ],
+  "hair_f1_r": [
+   45,
+   35,
+   35,
+   54,
+   1
+  ],
+  "hair_f2_r": [
+   48,
+   36,
+   30,
+   33,
+   1
+  ],
+  "hair_f3_r": [
+   41,
+   32,
+   41,
+   42,
+   1
+  ],
+  "hair_f4_r": [
+   50,
+   37,
+   27,
+   52,
+   1
+  ],
+  "hair_f5_r": [
+   39,
+   36,
+   49,
+   61,
+   1
+  ],
+  "hair_f6_r": [
+   46,
+   35,
+   34,
+   32,
+   1
+  ],
+  "hair_f7_r": [
+   50,
+   36,
+   28,
+   28,
+   1
+  ],
+  "hair_f8_r": [
+   41,
+   29,
+   44,
+   42,
+   1
+  ],
+  "hair_m1_r": [
+   47,
+   34,
+   33,
+   30,
+   1
+  ],
+  "hair_m2_r": [
+   50,
+   36,
+   27,
+   26,
+   1
+  ],
+  "hair_m3_r": [
+   53,
+   38,
+   22,
+   22,
+   1
+  ],
+  "hair_m4_r": [
+   51,
+   36,
+   26,
+   26,
+   1
+  ],
+  "hair_m5_r": [
+   47,
+   30,
+   34,
+   32,
+   1
+  ],
+  "hair_m6_r": [
+   45,
+   33,
+   35,
+   61,
+   1
+  ],
+  "hair_m7_r": [
+   48,
+   36,
+   31,
+   36,
+   1
+  ],
+  "hair_m8_r": [
+   51,
+   32,
+   26,
+   28,
+   1
+  ],
+  "hat_beanie_r": [
+   50,
+   31,
+   28,
+   22,
+   1
+  ],
+  "hat_beanie_xr": [
+   0,
+   0,
+   128,
+   53,
+   1
+  ],
+  "hat_bucket_r": [
+   45,
+   35,
+   38,
+   18,
+   1
+  ],
+  "hat_bucket_xr": [
+   0,
+   0,
+   128,
+   53,
+   1
+  ],
+  "hat_cap_r": [
+   47,
+   36,
+   33,
+   17,
+   1
+  ],
+  "hat_cap_xr": [
+   0,
+   0,
+   128,
+   53,
+   1
+  ],
+  "hat_wizard_r": [
+   42,
+   23,
+   44,
+   30,
+   1
+  ],
+  "hat_wizard_xr": [
+   0,
+   0,
+   128,
+   53,
+   1
+  ],
+  "iris_f_determined_r": [
+   64,
+   56,
+   8,
+   3,
+   3
+  ],
+  "iris_f_happy_r": [
+   64,
+   56,
+   8,
+   3,
+   3
+  ],
+  "iris_f_neutral_r": [
+   64,
+   56,
+   8,
+   3,
+   3
+  ],
+  "iris_f_surprised_r": [
+   64,
+   56,
+   8,
+   3,
+   3
+  ],
+  "iris_m_determined_r": [
+   64,
+   56,
+   8,
+   3,
+   3
+  ],
+  "iris_m_happy_r": [
+   64,
+   56,
+   8,
+   3,
+   3
+  ],
+  "iris_m_neutral_r": [
+   64,
+   56,
+   8,
+   3,
+   3
+  ],
+  "iris_m_surprised_r": [
+   64,
+   56,
+   8,
+   3,
+   3
+  ],
+  "shoes_boots_f_l": [
+   41,
+   108,
+   44,
+   34,
+   10
+  ],
+  "shoes_boots_f_xl": [
+   42,
+   111,
+   43,
+   30,
+   10
+  ],
+  "shoes_boots_m_l": [
+   42,
+   107,
+   43,
+   33,
+   10
+  ],
+  "shoes_boots_m_xl": [
+   42,
+   111,
+   43,
+   30,
+   10
+  ],
+  "shoes_greaves_f_l": [
+   43,
+   106,
+   42,
+   36,
+   10
+  ],
+  "shoes_greaves_f_xl": [
+   42,
+   108,
+   43,
+   33,
+   10
+  ],
+  "shoes_greaves_m_l": [
+   43,
+   103,
+   42,
+   37,
+   10
+  ],
+  "shoes_greaves_m_xl": [
+   42,
+   108,
+   43,
+   33,
+   10
+  ],
+  "shoes_shoes_f_l": [
+   43,
+   120,
+   42,
+   22,
+   10
+  ],
+  "shoes_shoes_f_xl": [
+   42,
+   123,
+   43,
+   18,
+   10
+  ],
+  "shoes_shoes_m_l": [
+   43,
+   119,
+   43,
+   21,
+   10
+  ],
+  "shoes_shoes_m_xl": [
+   42,
+   122,
+   43,
+   19,
+   10
+  ],
+  "shoes_sneakers_f_l": [
+   42,
+   117,
+   43,
+   25,
+   10
+  ],
+  "shoes_sneakers_f_xl": [
+   42,
+   120,
+   43,
+   21,
+   10
+  ],
+  "shoes_sneakers_m_l": [
+   43,
+   115,
+   43,
+   26,
+   10
+  ],
+  "shoes_sneakers_m_xl": [
+   42,
+   118,
+   43,
+   23,
+   10
+  ],
+  "top_armour_f_a": [
+   42,
+   67,
+   52,
+   38,
+   10
+  ],
+  "top_armour_f_r": [
+   51,
+   62,
+   29,
+   32,
+   1
+  ],
+  "top_armour_m_a": [
+   42,
+   67,
+   52,
+   38,
+   10
+  ],
+  "top_armour_m_r": [
+   49,
+   62,
+   33,
+   32,
+   1
+  ],
+  "top_hoodie_f_a": [
+   42,
+   67,
+   52,
+   33,
+   10
+  ],
+  "top_hoodie_f_r": [
+   51,
+   62,
+   28,
+   35,
+   1
+  ],
+  "top_hoodie_m_a": [
+   41,
+   67,
+   53,
+   38,
+   10
+  ],
+  "top_hoodie_m_r": [
+   49,
+   60,
+   31,
+   37,
+   1
+  ],
+  "top_tunic_f_a": [
+   46,
+   67,
+   48,
+   36,
+   10
+  ],
+  "top_tunic_f_r": [
+   50,
+   64,
+   29,
+   41,
+   1
+  ],
+  "top_tunic_m_a": [
+   44,
+   67,
+   51,
+   36,
+   10
+  ],
+  "top_tunic_m_r": [
+   51,
+   62,
+   29,
+   43,
+   1
+  ],
+  "top_vest_f_a": [
+   43,
+   67,
+   46,
+   33,
+   10
+  ],
+  "top_vest_f_r": [
+   52,
+   64,
+   27,
+   31,
+   1
+  ],
+  "top_vest_m_a": [
+   42,
+   67,
+   47,
+   35,
+   10
+  ],
+  "top_vest_m_r": [
+   52,
+   63,
+   28,
+   32,
+   1
+  ],
+  "wrist_bangles_f_a": [
+   41,
+   79,
+   47,
+   22,
+   10
+  ],
+  "wrist_bangles_m_a": [
+   40,
+   78,
+   50,
+   24,
+   10
+  ]
+ },
+ "pose_order": [
+  "blink",
+  "fish",
+  "fish_happy",
+  "idle_0",
+  "idle_1",
+  "sit",
+  "walk_0",
+  "walk_1",
+  "walk_2",
+  "walk_3",
+  "walk_4",
+  "walk_5",
+  "walk_6",
+  "walk_7"
+ ],
+ "poses": {
+  "blink": [
+   8,
+   8,
+   0,
+   1
+  ],
+  "fish": [
+   8,
+   9,
+   0,
+   0
+  ],
+  "fish_happy": [
+   8,
+   9,
+   0,
+   2
+  ],
+  "idle_0": [
+   8,
+   8,
+   0,
+   0
+  ],
+  "idle_1": [
+   8,
+   8,
+   1,
+   0
+  ],
+  "sit": [
+   9,
+   8,
+   9,
+   0
+  ],
+  "walk_0": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "walk_1": [
+   1,
+   1,
+   -1,
+   0
+  ],
+  "walk_2": [
+   2,
+   2,
+   -2,
+   0
+  ],
+  "walk_3": [
+   3,
+   3,
+   -1,
+   0
+  ],
+  "walk_4": [
+   4,
+   4,
+   0,
+   0
+  ],
+  "walk_5": [
+   5,
+   5,
+   -1,
+   0
+  ],
+  "walk_6": [
+   6,
+   6,
+   -2,
+   0
+  ],
+  "walk_7": [
+   7,
+   7,
+   -1,
+   0
+  ]
+ }
+}

@@ -10,6 +10,7 @@ func _ready() -> void:
 	main = load("res://scenes/main.tscn").instantiate()
 	add_child(main)
 	await _sec(0.5)
+	await _creator()
 	main.go_to("pond", "portal")
 	await _sec(1.0)
 	var w = main.world
@@ -416,6 +417,65 @@ func _ready() -> void:
 	if not _failed:
 		print("FLOW TEST PASSED")
 	get_tree().quit(1 if _failed else 0)
+
+# Character creator: new players start in it, every item works on both bodies, looks save.
+func _creator() -> void:
+	var c = main.creator_ui
+	_check(c.visible and c.first_time and main.player.frozen, "a new player starts in the character creator")
+	await _press("cancel")
+	_check(GameState.look_made == false, "backing out doesn't count as finishing")
+	if not c.visible:
+		main.open_creator()
+	for b in ["m", "f"]:
+		_check(Looks.items_for("hair", b).size() == 16 and Looks.item(Looks.items_for("hair", b)[0])["home"] == b, "16 haircuts on body %s, its own 8 first" % b)
+	for s in ["hat", "top", "bottom", "shoes"]:
+		_check(Looks.items_for(s, "m").size() == 4 and Looks.items_for(s, "f").size() == 4, "4 %s for each body" % s)
+	var plain := {}
+	var bad := []
+	for b in ["m", "f"]:
+		var l: Dictionary = Looks.default_look()
+		l["body"] = b
+		for s in Looks.slots():
+			l["items"][s["id"]] = ""
+		plain[b] = _pixels(Looks.compose(l))
+		for s in Looks.slots():
+			for id in Looks.items_for(s["id"], b):
+				var w: Dictionary = l.duplicate(true)
+				w["items"][s["id"]] = id
+				if _pixels(Looks.compose(w)) == plain[b]:
+					bad.append("%s on %s" % [id, b])
+	_check(bad.is_empty(), "every item shows up on both bodies %s" % str(bad))
+	c.pick_tab("body"); c.pick("f"); c.pick_color(Looks.cfg["skin"][4])
+	_check(c.look["items"]["hair"].begins_with("hair_f"), "switching body switches to that body's haircut")
+	c.pick_tab("glasses"); c.pick("glasses_star")
+	c.pick_tab("back"); c.pick("back_wings"); c.pick_color("e88ca0")
+	c.randomise()
+	_check(c.look["body"] == "f", "Surprise me keeps the chosen body")
+	c.pick_tab("hat"); c.pick("hat_beanie"); c.pick_color("b43a44")
+	await _sec(0.3)
+	for i in c.buttons.size():
+		if c.buttons[i]["key"] == "done":
+			c.press(i)
+			break
+	await _sec(0.1)
+	_check(not c.visible and GameState.look_made and not main.player.frozen, "Start playing closes the creator")
+	_check(GameState.look["items"]["hat"] == "hat_beanie", "the player wears the new look")
+	var saved := JSON.stringify(GameState.look)
+	GameState.look = Looks.default_look()
+	SaveSystem.load_game()
+	_check(JSON.stringify(GameState.look) == saved and GameState.look_made, "the look survives save and load")
+	await _press("wardrobe")
+	await _sec(0.2)
+	_check(c.visible and not c.first_time, "V reopens it as the Wardrobe")
+	c.pick_tab("hat"); c.pick("")
+	await _press("cancel")
+	await _sec(0.1)
+	_check(not c.visible and JSON.stringify(GameState.look) == saved, "Esc in the Wardrobe undoes the changes")
+	var junk: Dictionary = Looks.clean({"body": "zz", "skin": "nope", "items": {"hat": "hat_gone", "top": ""}, "colors": 5})
+	_check(junk["body"] == "m" and junk["items"]["top"] == "top_tunic" and junk["items"]["hat"] == "", "a damaged look is repaired")
+
+func _pixels(sheet: Dictionary) -> int:
+	return hash((sheet["front_idle_0"] as AtlasTexture).atlas.get_image().get_data())
 
 func _hit_next(f) -> void:
 	var k: int = f.next_note

@@ -59,7 +59,7 @@ func build() -> void:
 	for g in [Vector2(4.6, 2.8), Vector2(7.6, 6.2), Vector2(2.6, 7.6)]:
 		pendants.append(add_hanging("prop_pendant", g))
 
-	spawns["default"] = Vector2(5.0, 3.2)
+	spawns["default"] = Vector2(6.4, 3.4)
 	spawns["portal"] = portal_g + Vector2(pfp.x / 2.0, pfp.y + 0.7)
 
 	# cool dusk ambient + warm lamps = cosy

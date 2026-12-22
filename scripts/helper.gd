@@ -11,7 +11,7 @@ func _update_sprite(moving: bool) -> void:
 	_anim += get_process_delta_time() * (13.0 if moving else 1.5)
 	var pose := ("walk_%d" % (int(_anim) % 8)) if moving else ("idle_%d" % (int(_anim) % 2))
 	var view := "front" if _facing in ["SE", "SW"] else "back"
-	Art.pose(sprite, "helper_%s_%s" % [view, pose], _facing in ["SW", "NW"])
+	Looks.pose(sprite, Looks.intern(), view, pose, _facing in ["SW", "NW"])
 
 func _draw() -> void:
 	draw_set_transform(Vector2(0, -1), 0, Vector2(1, 0.5))

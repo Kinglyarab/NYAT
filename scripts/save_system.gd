@@ -19,6 +19,7 @@ func save_game() -> void:
 		"location": GameState.location,
 		"chairs_owned": GameState.chairs_owned,
 		"equipped_chair": GameState.equipped_chair,
+		"look": GameState.look if GameState.look_made else {},
 		"stations": GameState.stations,
 		"tycoon": GameState.tycoon,
 		"salvage_day": GameState.salvage_day,
@@ -37,6 +38,8 @@ func _bag_counts() -> Dictionary:
 	return out
 
 func load_game() -> bool:
+	GameState.look = Looks.default_look()
+	GameState.look_made = false
 	if not FileAccess.file_exists(PATH):
 		return false
 	var f := FileAccess.open(PATH, FileAccess.READ)
@@ -48,6 +51,10 @@ func load_game() -> bool:
 		return false
 	data = _migrate(data)
 	GameState.coins = int(data.get("coins", 0))
+	var lk = data.get("look", {})
+	if typeof(lk) == TYPE_DICTIONARY and not lk.is_empty():
+		GameState.look = Looks.clean(lk)
+		GameState.look_made = true
 	GameState.crowns = int(data.get("crowns", 0))
 	GameState.created_at = int(data.get("created_at", GameState.now_unix()))
 	GameState.location = str(data.get("location", "sanctuary"))

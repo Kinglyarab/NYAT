@@ -1,6 +1,6 @@
 # N.Y.A.T (Not Your Average Tycoon) — Development Handoff
 
-- **Version:** 0.83 (double-density art support; approved avatar in the game, chibi sprites gone)
+- **Version:** 0.84 (character creator: two bodies, 16 haircuts, layered outfits and accessories)
 - **Last Updated:** December 21, 2026
 - **Target Platform:** Cross-platform 2.5D top-down pixel art (iOS/Android phones, iPad/tablets, Desktop/Steam)
 - **Repo:** github.com/kinglyarab/nyat — playable web build at kinglyarab.github.io/NYAT
@@ -16,7 +16,9 @@
 >
 > **No chibi avatars. Ever.** Characters have humanoid proportions, **locked at 3.5 heads tall** (see section 4B). The v0.70 chibi placeholders were removed in v0.83; the avatar, clients, Intern and merchant all use the approved body now.
 
-> **v0.80 (Dec 21, 2026): UI, fishing and tycoon loop.** All 94 flow checks pass. Not yet play-tested by the owner; every new number is a placeholder in `data/economy.json`.
+> **v0.84 (Dec 21, 2026): character creator.** All 111 flow checks pass; not yet play-tested by the owner. New players start in it; later it is the **Wardrobe** button (V key, controller L3; on the shop floor Build takes the button's place, so use the key or go home). Male and female bodies, 8 + 8 haircuts (all usable on both), 4 hats, 4 tops, 4 bottoms, 4 shoes, plus gloves, wrists, 2 glasses, backpack and wings, all recolourable. Turn, walk preview, Surprise me. Everything is free for now: which items cost Coins, Crowns or drops is undecided. How it works and how to add items: `docs/CHARACTER_CREATOR.md`.
+
+> **v0.80 (Dec 21, 2026): UI, fishing and tycoon loop.** Not yet play-tested by the owner; every new number is a placeholder in `data/economy.json`.
 >
 > **UI ("cosy workshop").** One shared style in `scripts/ui_draw.gd`: walnut panels with a stitched gold line and rounded pixel corners, parchment buttons with a pressable lip, parchment cards for good news, key-cap prompts, toast pills, a hanging-sign banner. Rounded Fredoka font (`assets/fonts/`, SIL OFL). Research takeaways used: cosy UI is warm, soft-cornered, low-contrast and consistent; show only what is needed; abundance and low stakes over pressure.
 >
@@ -213,6 +215,8 @@ scripts/
   pixel_art.gd     (autoload PixelArt)   runtime-drawn fish icons, bobber, light texture
   main.gd           scene switching, camera, background, routes ACTION
   world_base.gd     isometric room plumbing: grid<->screen, props, blocks, walkable(); lights + halos + flicker, add_room_lights(), add_water(), add_motes()
+  looks.gd         (autoload Looks)      layered characters: colouring, stacking, NPC cast
+  creator_ui.gd     character creator / Wardrobe
   dust.gd           world-space dust puffs under the avatar's feet
   sanctuary.gd      starter room
   pond.gd           Tier 1 pond
@@ -239,6 +243,8 @@ scripts/
 tools/              dev-only, excluded from export
   flow_test.tscn    headless test: cast, miss a beat, hit 3, catch, save/load
   shot.tscn         drives the slice and saves screenshots (needs a display / xvfb)
+  shot_creator.tscn screenshots of the creator and characters (/tmp/nyat_cc)
+  art/creator.py    cuts the creator sheets into assets/char (see docs/CHARACTER_CREATOR.md)
   art/gen_art.py    Python (numpy + Pillow) art generator v2; run from repo root. Modules: core.py (ramps, materials, iso painters), chars_hd.py, rooms.py, rooms2.py, props.py, props2.py, preview.py (engine-free scene preview)
 HANDOFF.md
 ```
@@ -328,11 +334,12 @@ This is the final body. Every avatar, client, NPC and cosmetic is drawn to it. S
 
 Front view draw order: back, body, legs, feet, torso, head. In the back view the Back slot draws last. All layers share the same canvas and anchor so any item fits any avatar without per-item offsets.
 
-**In the game since v0.83** (`tools/art/chars_hd.py`). Idle, blink, 8-frame walk, sit and fishing poses, front and back, are made by moving parts of the approved art by whole pixels. Clients and the Intern are recolours of the same body; hair, eyes, skin, scarf, top and trousers recolour separately, and `face()` draws 5 expressions and 5 eye colours (`docs/concepts/avatar/expressions.png`). In game: blink when idle, a happy face on a new Collection Log entry or Starfall. There is no player-facing customisation menu yet, all recolours share one hairstyle and outfit cut, and the walk is an interim built from two drawings. The slot zones are a proposal that follows from the measurements; no layered cosmetic has been drawn to test them.
+**In the game since v0.84 as layers** (`tools/art/creator.py`, `scripts/looks.gd`, `data/creator.json`). Slots: hair, hat, top, bottom, shoes, glasses, gloves, wrist, back. The female body keeps the same height, head and anchor with a narrower waist and shoulders. Idle, blink, 8-frame walk, sit and fishing are made by moving cut-out parts by whole pixels, so every item follows every pose; hand-drawn frames would still be better. In the back view the Back slot draws over the hair, under the hat. `chars_hd.py` now only makes the merchant.
 
 ## 5. Decision Log, Contradictions & Open Questions
 
 ### Settled
+- **(v0.84) Two body styles, male and female, sharing one skeleton** so poses, hats and accessories work on both. Creator minimum set by the owner: 8 + 8 haircuts, 4 hats, 4 tops, 4 bottoms, 4 shoes, and open slots for gloves, glasses, wristwear, backpacks and more.
 - **(v0.83) Art is made at double density:** 104 px avatar, 128x64 px floor tiles, 2 art pixels per world unit. Owner's reason: faces, eyes, expressions, hair and outfits must be readable. World units, collision and UI coordinates are unchanged (640x360 logical view).
 - **(v0.82) Avatar proportions are final:** 3.5 heads, 104 px master sprite, section 4B.
 - **Fishing odds:** T1 up to 1-in-500, T2 up to 1-in-5,000, T3 up to 1-in-50,000, Cosmic 1-in-100,000 with global announcement; stepping-stone drops in every tier.
@@ -363,6 +370,7 @@ Front view draw order: back, body, legs, feet, torso, head. In the back view the
 - **(v0.49) Engine/deploy:** Godot 4.3, GL Compatibility, auto web export to GitHub Pages; first build is the Walk & Fish Slice rather than the whole Phase 1 prompt at once.
 
 ### Open — needs owner decision
+- **Creator unlocks:** which looks are free at the start, and which are bought with Coins or Crowns or found while fishing.
 - **(v0.70) Camera distance:** integer scaling fixes the view at 640x360 world pixels on 720p/1080p screens (about 12% closer than the approved 0.7 zoom). If it feels too close, the options are a 2x-only mode on large screens or drawing a smaller-scale art set.
 - **(v0.70) Agency theme:** re-themed from sci-fi lab to cozy arcane office to match the references. Confirm or ask for a different flavour.
 - **(v0.50) Art production:** who makes final sprite art (artist, commissioned, or AI-assisted then cleaned up). Avatar size is settled, section 4B.
@@ -379,14 +387,16 @@ Front view draw order: back, body, legs, feet, torso, head. In the back view the
 
 ## 6. Gotchas for Developers
 - **(v0.83) Double-density sprites:** draw at 2x and add `"scale": 0.5` to the sprite's entry in `meta.json` (anchor and light are in that sprite's own pixels; footprint stays in tiles). `Art.apply_density()` handles size, linear filter and `shaders/crisp.gdshader`, which keeps pixels even when one art pixel is 1.5 screen pixels (iPad, 1080p). `add_prop`, `add_hanging`, flex chairs and `Art.pose()` all support it. Rooms, props and stations are still the old single-density placeholders; room images and water masks do not have density support yet.
-- **(v0.83) Avatar poses** come from `docs/concepts/avatar/ref_front.png` and `ref_back.png`; the generator needs those files.
+- **(v0.84) Characters are composed at runtime.** Never load `avatar_*`, `client_*` or `helper_*` sprites: they are gone. Use `Looks.compose(look)` and `Looks.pose()`. `assets/char/*.png` are imported as `Image`, not textures, and are made by `creator.py` (not `gen_art.py`).
+- **(v0.84) A composed sheet costs about 25 ms the first time on a desktop** (recolouring). NPC looks are a fixed cast of 10 built a piece per frame by `Looks.warm_cast()`; don't generate a new look per client.
+- **(v0.83) The merchant and approved avatar art** come from `docs/concepts/avatar/ref_front.png` and `ref_back.png`; the generator needs those files.
 - **(v0.80) All UI goes through `scripts/ui_draw.gd`.** `button()` with an empty label draws a dark "slot" for callers that paint their own icon and light text; with a label it is a parchment button with dark text. Text on `paper()` must use `UiDraw.PAPER_INK`.
 - **(v0.80) Fishing volume and economy are tied.** `FISH_GOOD`, `FISH_PERFECT`, `FLOW_AT`, `STAR_BONUS` in `fishing.gd` set fish per minute; `sell_coins` in `economy.json` was cut to match. Change them together.
 - **(v0.80) `record_catch` no longer saves on every fish** (new entries save at once, the rest every 4 s and when fishing ends via `GameState.flush_save()`).
 - **(v0.80) Business ladder data** lives in `economy.json -> tycoon.ranks / rush / helper`; goal keys are resolved in `GameState.goal_value()`. New `tycoon` save keys must be added to the default dict in `game_state.gd` or they will not load.
 - **(v0.70) Pixel scale is integer-only.** Base viewport 640x360, `stretch/scale_mode="integer"`, `CAMERA_ZOOM = 1.0`. Don't scale sprites or zoom the camera by fractions (build mode's fit-the-floor zoom is the one exception and looks softer).
 - **(v0.70) Art is generated, not hand-edited.** Change `tools/art/*.py` and run `python3 tools/art/gen_art.py` (it deletes and rewrites every PNG in `assets/art/`), then let Godot re-import. Hand-made PNGs would be overwritten: if real art arrives, remove that sprite from the generator.
-- **(v0.70) Frame names changed.** Characters are `avatar_<front|back>_<idle_0|idle_1|walk_0..5|sit>` and `client_<0..5>_<view>_<pose>`; the merchant is `npc_merchant_0/1`.
+- **Frame names:** poses are `<front|back>_<pose>` keys in a composed look; the merchant is `npc_merchant_0/1`.
 - **(v0.70) Room art is painted fully lit;** the dusk comes from `set_ambient()` and the warmth from lights. A room with no lights will look flat and dark-violet. Wall lights come from `meta.json` via `add_room_lights()`.
 - **(v0.70) Water is a shader over a mask** (`water_pond.png`, `water_grotto.png`: alpha = water, red = depth). The room PNG still has baked water underneath as a fallback. Pond shape numbers must still match between `rooms2.py` and `pond.gd`.
 - **Web export must stay single-threaded** (`thread_support=false`); threaded builds need COOP/COEP headers that GitHub Pages doesn't send.
@@ -418,6 +428,7 @@ Front view draw order: back, body, legs, feet, torso, head. In the back view the
 - **Interactable prompts** may be a String or a Callable returning a String (used for live prompts like "collect 34 Coins").
 
 ## 7. Changelog
+- **v0.84 (Dec 21, 2026):** character creator and Wardrobe; layered looks for the player, 10 varied clients and the Intern; looks saved and repaired on load; Sanctuary spawn moved out from behind a lamp; old single-piece avatar sprites removed. Meshy: 7 images, 63 credits.
 - **v0.83 (Dec 21, 2026):** double-density art support; approved humanoid avatar in game with idle, blink, walk, sit, fishing and a happy face; clients, Intern and merchant on the same body; seated avatars rest hips on the seat. Known gap: clients and the Intern lost their hats, horns and capes, which return as real cosmetics.
 - **v0.82 (Dec 21, 2026):** avatar proportions locked from the approved concept sheet (section 4B, `data/avatar_spec.json`, `tools/art/avatar_spec.py`). No gameplay change.
 - **v0.81 (Dec 21, 2026):** owner direction: the build is a rough draft with placeholder art; **no chibi avatars** (humanoid proportions, ~3 to 3.5 heads). Handoff and art bible corrected. Meshy concept renders of the target look added in `docs/concepts/`.

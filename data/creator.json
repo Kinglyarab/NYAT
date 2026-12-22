@@ -1,0 +1,26 @@
+{
+ "_notes": "Character creator. Items themselves are listed in assets/char/char.json (made by tools/art/creator.py). To add a slot: add it to slots and to both layer orders. Layer = slot.part (r rigid, o over, a arms, l legs). See docs/CHARACTER_CREATOR.md.",
+ "slots": [
+  {"id": "hair", "label": "Hair", "optional": false, "colors": "hair", "thumb": [40, 24, 50, 62]},
+  {"id": "hat", "label": "Hats", "optional": true, "colors": "cloth", "thumb": [39, 20, 50, 62]},
+  {"id": "top", "label": "Tops", "optional": false, "colors": "cloth", "thumb": [36, 58, 54, 54]},
+  {"id": "bottom", "label": "Bottoms", "optional": false, "colors": "cloth", "thumb": [38, 84, 52, 52]},
+  {"id": "shoes", "label": "Shoes", "optional": false, "colors": "cloth", "thumb": [42, 100, 42, 42]},
+  {"id": "glasses", "label": "Glasses", "optional": true, "colors": "cloth", "thumb": [46, 32, 34, 42]},
+  {"id": "gloves", "label": "Gloves", "optional": true, "colors": "cloth", "thumb": [38, 70, 46, 46]},
+  {"id": "wrist", "label": "Wrists", "optional": true, "colors": "cloth", "thumb": [38, 70, 46, 46]},
+  {"id": "back", "label": "Back", "optional": true, "colors": "cloth", "thumb": [22, 32, 84, 84]}
+ ],
+ "order_front": ["back.r", "body.l", "bottom.l", "shoes.l", "body.r", "bottom.r", "top.r", "back.o", "body.a", "top.a", "gloves.a", "wrist.a", "face.r", "iris.r", "glasses.r", "hair.r", "hat.r"],
+ "order_back": ["body.l", "bottom.l", "shoes.l", "body.r", "bottom.r", "top.r", "body.a", "top.a", "gloves.a", "wrist.a", "glasses.r", "hair.r", "back.r", "hat.r"],
+ "erase": {"hair.r": [["hat", "xr"]], "body.l": [["shoes", "xl"], ["bottom", "xl"]]},
+ "skin": ["f6cfae", "f0be94", "e0a274", "c88a5c", "a86c44", "8a5638", "6e422c", "543024", "b8c890", "a89cd8"],
+ "eyes": ["6a4428", "3c2a20", "4a84d6", "7cc0e8", "4aa05c", "9a9a4c", "9460d6", "de9634", "c8485c", "8a90a0"],
+ "hair": ["2c2430", "4a2c22", "6e3c24", "9c6030", "c89048", "e8c468", "f4e4b4", "c8502c", "9a2c34", "d8d4e4", "e88cb0", "7a4a9c", "4468c0", "3c8c84", "5c9c4c"],
+ "cloth": ["2c2830", "5c5868", "a0a4b8", "f0ece0", "7a4a30", "a8824c", "d8b048", "e07c34", "b43a44", "e88ca0", "8a3c6c", "6a48a8", "3c60b0", "4aa4c8", "2a7c78", "5c8c44"],
+ "default": {
+  "body": "m", "skin": "f0be94", "eyes": "6a4428", "expr": "neutral",
+  "items": {"hair": "hair_m1", "hat": "", "top": "top_tunic", "bottom": "bottom_trousers", "shoes": "shoes_boots", "glasses": "", "gloves": "", "wrist": "", "back": ""},
+  "colors": {"hair": "6e3c24", "hat": "6a48a8", "top": "2a7c78", "bottom": "5c5868", "shoes": "7a4a30", "glasses": "2c2830", "gloves": "7a4a30", "wrist": "d8b048", "back": "a8824c"}
+ }
+}
