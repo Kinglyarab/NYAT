@@ -376,7 +376,7 @@ Front view draw order: back, body, legs, feet, torso, head. In the back view the
 - **(v0.49) Engine/deploy:** Godot 4.3, GL Compatibility, auto web export to GitHub Pages; first build is the Walk & Fish Slice rather than the whole Phase 1 prompt at once.
 
 ### Open — needs owner decision
-- **New character art method (approved for a test, limit 90 Meshy credits):** as MapleStory does it, draw every item once per animation frame on one locked mannequin. Order: (1) lock the mannequin's frames; (2) draw each item worn by a solid key-colour mannequin in those same frames, so removing the key colour leaves only the item, already shaped around the arms; (3) keep the full-colour art, no greying; (4) items declare what they hide (hat over hair, long coat over trousers).
+- **New character art method: test passed (Dec 22, 2026, 54 credits), waiting for the owner's OK on the look.** Every item is drawn for every frame on a pink mannequin, then the pink is removed, so pieces stay separate and mix. Details, sheets and known flaws: `docs/concepts/mannequin/README.md`. Not in the game yet. When approved: female body, fishing pose, final faces, then redraw the creator items and replace `assets/char`.
 - **Creator unlocks:** which looks are free at the start, and which are bought with Coins or Crowns or found while fishing.
 - **(v0.70) Camera distance:** integer scaling fixes the view at 640x360 world pixels on 720p/1080p screens (about 12% closer than the approved 0.7 zoom). If it feels too close, the options are a 2x-only mode on large screens or drawing a smaller-scale art set.
 - **(v0.70) Agency theme:** re-themed from sci-fi lab to cozy arcane office to match the references. Confirm or ask for a different flavour.
