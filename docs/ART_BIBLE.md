@@ -10,8 +10,11 @@ rooms and cobbled plazas floating in a starry sky, with glowing cosmic water.
 Warm light against cool shadow. Every scene sits in a violet-blue dusk and is lit by
 small warm sources (lanterns, lamps, windows) plus a few magical ones (portals,
 crystals, cosmic water). Materials are honest and hand-made: plank floors, half-timbered
-plaster walls, cobblestones, striped awnings, brass, clutter. Characters are chibi and
-readable first, detailed second.
+plaster walls, cobblestones, striped awnings, brass, clutter. Characters have humanoid
+proportions (never chibi), with outfits and gear that read clearly.
+
+> **Status:** everything in the build today is rough-draft placeholder art. The target is
+> the concept renders in `docs/references/` and `docs/concepts/`.
 
 ## 2. Rules
 
@@ -20,8 +23,10 @@ readable first, detailed second.
 - One pixel density everywhere. The game renders at 640x360 and the window scales it
   by whole numbers only (`stretch/scale_mode="integer"`), camera zoom 1.0. No sprite is
   ever drawn at a fractional scale.
-- A character is about one tile wide of personality: 48x64 canvas, ~50 px tall,
-  ~2.3 heads. Head ~24 px, so faces read at 1x. Furniture is sized to that.
+- **No chibi.** Characters are humanoid: roughly 3 to 3.5 heads tall, with normal-length
+  torso and limbs and a head in proportion, as in the reference renders. The current
+  48x64 sprites (~2.3 heads) are placeholders with the wrong proportions and will be
+  replaced. Furniture stays sized to a character about one tile wide.
 
 **Colour**
 - All colour comes from the ramps in `tools/art/core.py` (`R`, `SKIN`, `HAIR`). Each ramp
@@ -64,8 +69,7 @@ readable first, detailed second.
 
 ## 3. Research notes and sources
 
-- **Sprite proportions and shading.** Chibi sprites give the head roughly half the
-  height; ramps should shift hue as they change value (lighter toward warm, darker
+- **Sprite shading.** Ramps should shift hue as they change value (lighter toward warm, darker
   toward violet) or objects look flat; keep sprites to a small palette.
   [LPC style guide](https://lpc.opengameart.org/static/LPC-Style-Guide/build/styleguide.html),
   [MIT GDG style guide](https://gdg.mit.edu/style-guide),
