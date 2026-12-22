@@ -341,6 +341,7 @@ Front view draw order: back, body, legs, feet, torso, head. In the back view the
 ## 5. Decision Log, Contradictions & Open Questions
 
 ### Settled
+- **Clothing is never recolourable (owner, Dec 21, 2026).** A set is released in one style and stays that way. Item art ships exactly as drawn; remove the clothing colour swatches from the creator when the new art goes in.
 - **Clothing stays as individual pieces (owner, Dec 21, 2026; not negotiable).** The gacha gives set pieces one at a time and players trade to complete sets, so every hat, top, bottom, pair of shoes and accessory must be ownable, tradeable and wearable on its own and mix with everything else. Never merge clothes into whole outfits to make the art easier.
 - **The v0.84/v0.85 character art is rejected (owner, Dec 21, 2026):** flat colours, odd faces, clipping, a chipped backpack and a stiff walk. The approved art in `docs/concepts/characters_v1.png` is the quality bar. Causes: items turned grey to recolour them, pieces cut out of separate drawings, and a walk made by sliding cut limbs. The size (69 units) and the creator screen are fine and stay.
 - **(v0.85) Characters are 69 world units tall** (was 52), so furniture sits at the right height beside them.
@@ -375,7 +376,7 @@ Front view draw order: back, body, legs, feet, torso, head. In the back view the
 - **(v0.49) Engine/deploy:** Godot 4.3, GL Compatibility, auto web export to GitHub Pages; first build is the Walk & Fish Slice rather than the whole Phase 1 prompt at once.
 
 ### Open — needs owner decision
-- **New character art method (proposed, awaiting go-ahead for a test):** as MapleStory does it, draw every item once per animation frame on one locked mannequin. Order: (1) lock the mannequin's frames; (2) draw each item worn by a solid key-colour mannequin in those same frames, so removing the key colour leaves only the item, already shaped around the arms; (3) keep the full-colour art, no greying; (4) items declare what they hide (hat over hair, long coat over trousers).
+- **New character art method (approved for a test, limit 90 Meshy credits):** as MapleStory does it, draw every item once per animation frame on one locked mannequin. Order: (1) lock the mannequin's frames; (2) draw each item worn by a solid key-colour mannequin in those same frames, so removing the key colour leaves only the item, already shaped around the arms; (3) keep the full-colour art, no greying; (4) items declare what they hide (hat over hair, long coat over trousers).
 - **Creator unlocks:** which looks are free at the start, and which are bought with Coins or Crowns or found while fishing.
 - **(v0.70) Camera distance:** integer scaling fixes the view at 640x360 world pixels on 720p/1080p screens (about 12% closer than the approved 0.7 zoom). If it feels too close, the options are a 2x-only mode on large screens or drawing a smaller-scale art set.
 - **(v0.70) Agency theme:** re-themed from sci-fi lab to cozy arcane office to match the references. Confirm or ask for a different flavour.
