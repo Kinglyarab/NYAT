@@ -24,3 +24,7 @@ Bodies approved by the owner, then two corrections:
 
 `hairM`, `hairF`, `rigid1`, `rigid2`: 16 haircuts, 4 hats, 2 glasses, backpack, wings, cape. These don't bend, so one front and one back drawing is enough, 7 items per sheet. `lineup.png` shows them.
 To clean up: round glasses lose their thin frames, one twin braid has a gap, a few stray pixels.
+
+## Comparison: concept image alone, no guide (Dec 22, 2026, 9 credits)
+
+`direct_from_concept.png`, side by side in `comparison_frames.png`. **Look: better than ours** (richer shading, truer colours, closer face). **Animation: unusable** (all four walk frames show the same leg forward; 5 of 7 back views face front; clothes are one piece). Lessons: use a crop of this adventurer as the style reference for every item, keep our pose guide, and keep the pixel pass from shifting colours (contrast is now 1.0, no tinting).

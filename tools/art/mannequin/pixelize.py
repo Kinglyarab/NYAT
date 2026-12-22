@@ -12,7 +12,7 @@ def despill(f):
     f=f.copy(); m=f[...,3]>0; c=f[...,:3].astype(int); edge=m&~nd.binary_erosion(m,np.ones((3,3)),2,border_value=0)
     bad=edge&(c[...,1]>=c[...,0]-6)&(c[...,1]>c[...,2]+6); ok=m&~bad
     d,ix=nd.distance_transform_edt(~ok,return_indices=True); f[bad,:3]=f[ix[0],ix[1]][bad][:,:3]; dk=bad&((c@np.array([.3,.59,.11]))<85); f[dk,:3]=INK; return f
-def pixelize(frames,k=22,contrast=1.22,merge=7.5,outline=True):
+def pixelize(frames,k=22,contrast=1.0,merge=7.5,outline=True):
     F=[f.copy() for f in frames]; A=np.concatenate([f[f[...,3]>0][:,:3] for f in F]).astype(float)
     Lb=lab(A); u,cnt=np.unique((A//6).astype(int),axis=0,return_counts=True)
     rng=np.random.default_rng(1); pick=Lb[rng.choice(len(Lb),min(len(Lb),12000),False)]
@@ -32,7 +32,7 @@ def pixelize(frames,k=22,contrast=1.22,merge=7.5,outline=True):
     for i in range(k):
         while mp[mp[i]]!=mp[i]: mp[i]=mp[mp[i]]
     # push light and dark steps apart around the middle, warm lights, cool shadows
-    P=pal.copy(); L=P@[.3,.59,.11]; mid=min(118,np.average(L,weights=np.maximum(n,1))); P=P+((L-mid)*(contrast-1))[:,None]; P[L<90]*=np.array([.97,.94,1.03]); P[L>165]*=np.array([1.02,1.0,.97]); P=np.clip(P,0,255)
+    P=pal.copy(); L=P@[.3,.59,.11]; mid=min(118,np.average(L,weights=np.maximum(n,1))); P=P+((L-mid)*(contrast-1))[:,None]; P=np.clip(P,0,255)
     P[L<24 if mid<95 else L<34]=INK
     out=[]
     for f in F:

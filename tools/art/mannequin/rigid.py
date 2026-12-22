@@ -24,7 +24,7 @@ for sh,(B,names) in SH.items():
             # small registration check: the pink body must sit where we put it
             best=min(((np.abs(np.roll(pink,(-dy,-dx),(0,1))[y0:y0+ys.max()-ys.min()+1,x0:x0+xs.max()-xs.min()+1].astype(int)-m[ys.min():ys.max()+1,xs.min():xs.max()+1])[45:]).sum(),abs(dy)+abs(dx),dy,dx) for dy in range(-3,4) for dx in range(-3,4))
             yy,xx=np.where(mm); Y=yy+oy-best[2]; Xx=xx+ox-best[3]; k=(Y>=0)&(Y<144)&(Xx>=0)&(Xx<104); f[Y[k],Xx[k],:3]=a[yy[k],xx[k]]; f[Y[k],Xx[k],3]=255; out.append(f if 'glasses' in nm or 'bucket' in nm else despill(f))
-        IT[nm]=pixelize(out,k=16 if 'hair' in nm else 20,merge=4.5,contrast=1.15,outline='glasses' not in nm)[0]
+        IT[nm]=pixelize(out,k=16 if 'hair' in nm else 20,merge=4.5,outline='glasses' not in nm)[0]
 np.savez('rigid.npz',**{k:np.stack(v) for k,v in IT.items()})
 FB=np.load('final_bodies.npz')
 def wear(sex,view,**w):
