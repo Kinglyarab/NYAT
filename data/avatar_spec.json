@@ -1,0 +1,83 @@
+{
+ "_notes": "LOCKED by the owner Dec 21, 2026. Humanoid avatar proportions, measured from docs/concepts/characters_v1.png. Every avatar, client, NPC and cosmetic uses this body. Pixels are art pixels of the master sprite; y is counted down from the top of the hair.",
+ "heads_tall": 3.5,
+ "master": {
+  "height": 104,
+  "canvas": [
+   128,
+   144
+  ],
+  "feet_anchor": [
+   64,
+   136
+  ],
+  "landmarks_from_top": {
+   "hair_top": 0,
+   "eye_line": 21,
+   "chin": 30,
+   "shoulder": 35,
+   "elbow": 54,
+   "belt": 55,
+   "fingertips": 69,
+   "tunic_hem": 70,
+   "boot_cuff": 83,
+   "sole": 104
+  },
+  "widths": {
+   "head_with_hair": 30,
+   "body_with_arms": 38,
+   "feet_stance": 31
+  }
+ },
+ "game": {
+  "height": 52,
+  "canvas": [
+   64,
+   72
+  ],
+  "feet_anchor": [
+   32,
+   68
+  ],
+  "scale_from_master": 0.5
+ },
+ "cosmetic_slots": {
+  "_notes": "Design zones in master px, y from the top of the hair (negative = above it). Zones overlap so clothes can layer. Draw order is for the front view; in the back view 'back' draws last.",
+  "back": {
+   "y": [
+    -32,
+    104
+   ],
+   "width_max": 128,
+   "order": 0
+  },
+  "legs": {
+   "y": [
+    55,
+    90
+   ],
+   "order": 1
+  },
+  "feet": {
+   "y": [
+    80,
+    104
+   ],
+   "order": 2
+  },
+  "torso": {
+   "y": [
+    30,
+    72
+   ],
+   "order": 3
+  },
+  "head": {
+   "y": [
+    -32,
+    34
+   ],
+   "order": 4
+  }
+ }
+}

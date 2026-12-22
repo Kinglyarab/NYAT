@@ -1,6 +1,6 @@
 # N.Y.A.T (Not Your Average Tycoon) — Development Handoff
 
-- **Version:** 0.80 (Cosy UI, high-volume Flow fishing, business ladder with Rush Hour and Imp Interns)
+- **Version:** 0.82 (avatar proportions locked; game build unchanged since 0.80)
 - **Last Updated:** December 21, 2026
 - **Target Platform:** Cross-platform 2.5D top-down pixel art (iOS/Android phones, iPad/tablets, Desktop/Steam)
 - **Repo:** github.com/kinglyarab/nyat — playable web build at kinglyarab.github.io/NYAT
@@ -14,7 +14,7 @@
 
 > **Art status (owner decision, Dec 21, 2026): the current build is a ROUGH DRAFT.** Every sprite, texture and lighting setup in the repo is a placeholder that proves layout and mechanics only. The target look is the owner's concept renders in `docs/references/` and the Meshy concept renders in `docs/concepts/`.
 >
-> **No chibi avatars. Ever.** Characters have humanoid proportions like the reference renders: roughly 3 to 3.5 heads tall, normal-length limbs and torso, a head in proportion to the body. The v0.70 placeholder sprites (48x64, ~2.3 heads, oversized heads) were a mistake against this rule and must be replaced; do not build cosmetics, animation or UI around them.
+> **No chibi avatars. Ever.** Characters have humanoid proportions, **locked at 3.5 heads tall** (see section 4B). The v0.70 placeholder sprites (48x64, ~2.3 heads, oversized heads) were a mistake against this rule and must be replaced; do not build cosmetics, animation or UI around them.
 
 > **v0.80 (Dec 21, 2026): UI, fishing and tycoon loop.** All 94 flow checks pass. Not yet play-tested by the owner; every new number is a placeholder in `data/economy.json`.
 >
@@ -188,7 +188,7 @@
 - **Grid space is the truth:** positions, collision, interactables and fishing targets are all in grid units; screen positions are derived. Rooms float in a void (space for sanctuaries, sky for ponds) drawn on a background layer.
 - **Depth sorting:** every prop node sits at its footprint **centre** (y-sort compares that); its texture is offset so the art's anchor lands on the footprint's front corner. Hanging things (pendant lamps) live on an `overhead` layer above everyone.
 - **Facings:** 4 diagonals (SE, SW, NE, NW). Two views are drawn ("front" = SE, "back" = NE) and mirrored for SW/NW. Furniture follows the same rule later (2 drawn rotations, 2 mirrored).
-- **Avatar:** humanoid proportions (~3 to 3.5 heads tall, never chibi or super-deformed) so 5 cosmetic layers + chairs read clearly. The sprites in the repo (48×64, feet at (24, 60)) are placeholders with the wrong proportions and are due for replacement.
+- **Avatar:** humanoid proportions locked at 3.5 heads, 104 px master (section 4B; never chibi or super-deformed) so 5 cosmetic layers + chairs read clearly. The sprites in the repo (48×64, feet at (24, 60)) are placeholders with the wrong proportions and are due for replacement.
 - **Lighting:** dark-ish CanvasModulate + warm PointLight2D pools (lamps), cooler glows for cosmic accents.
 - **Audio:** cozy lo-fi / ambient synth & Rhodes loops, retro SFX, escalating rarity jingles (not in slice yet).
 - **Data:** JSON configs in `data/`. Central state autoload (`GameState`) with UTC timestamps, ready for server-authoritative sync (Supabase/Firebase) in Phases 2–3.
@@ -268,7 +268,7 @@ Reference files: `docs/references/sanctuary_concept.jpg` (intended sanctuary loo
 - **Lighting language:** warm amber pendant lamps and lantern posts make pools of light, set against cool cyan, teal, violet and magenta cosmic glows. The two temperatures should always be in contrast.
 - **Spaces float in a starry void:** the sanctuary room and the T3 island both sit on a dark space background with no surrounding world. This also keeps scenes self-contained and cheap to render.
 - **Palette:** dark warm browns (wood, brick), amber/gold (lights, trims, trophies), cyan/teal (tech, specimen tanks, portals), violet/magenta (cosmic water, crystals, neon), lavender-white (clouds).
-- **Characters:** roughly 3 heads tall, slightly stylised but not super-deformed; outfits, hats and gear must read clearly. Follower pets trail beside avatars (e.g. a flame-tailed fox).
+- **Characters:** 3.5 heads tall (locked, section 4B), not super-deformed; outfits, hats and gear must read clearly. Follower pets trail beside avatars (e.g. a flame-tailed fox).
 
 ### Sanctuary (sanctuary_concept.jpg)
 - **Room shell:** one large isometric room, wood-plank diagonal floor, two back walls in brick and dark wood panelling with trim, ceiling pendant lamps on cords, neon sign ("N.Y.A.T Co."), framed pictures, floating shelves of trophies and display items.
@@ -298,9 +298,42 @@ Updates and replaces the earlier written T3 visual notes.
 - **Projection change (if approved):** floor becomes 64×32 isometric diamonds (the isometric form of the approved 32×32 tile). Furniture needs 2 drawn facings (the other 2 mirrored), like Habbo. Avatars need 2 drawn directions (front-diagonal and back-diagonal), mirrored for the other 2, plus walk cycles. Joystick and keys map to the four screen diagonals plus straight directions.
 - **Art pipeline:** the target is well beyond what can be drawn convincingly in code. Real sprite sheets are needed for avatar layers, furniture and environments; the code-drawn art stays only as placeholder.
 
+## 4B. Avatar proportions (LOCKED by the owner, Dec 21, 2026)
+
+This is the final body. Every avatar, client, NPC and cosmetic is drawn to it. Source of truth for code: `data/avatar_spec.json`. Approved design: `docs/concepts/characters_v1.png`; true-pixel sprites recovered from it: `docs/concepts/avatar/ref_*.png`; measured sheet: `docs/concepts/avatar/proportions.png`. Where any older render (including `docs/references/`) shows bigger heads, this section wins.
+
+**3.5 heads tall.** Measured from the approved adventurer (front). The other approved figures are 101 to 108 px tall, so allow about 4 px either way for hair, boots and pose; the skeleton does not change.
+
+| Measure | Master px | In today's game (half) |
+|---|---|---|
+| Standing height, hair to sole | **104** | **52** |
+| Head incl. hair (height x width) | 30 x 30 | 15 x 15 |
+| Eye line / chin / shoulder, from the top | 21 / 30 / 35 | ~10 / 15 / ~17 |
+| Elbow / belt | 54 / 55 | 27 / ~27 |
+| Fingertips / tunic hem | 69 / 70 | ~34 / 35 |
+| Boot cuff / sole | 83 / 104 | ~41 / 52 |
+| Width: body with arms / feet stance | 38 / 31 | 19 / ~15 |
+| Canvas, all layers | 128 x 144 | 64 x 72 |
+| Feet anchor in the canvas | (64, 136) | (32, 68) |
+
+**Cosmetic slots** (master px from the top of the hair; negative is above it). Zones overlap on purpose so clothes layer.
+
+| Slot | Zone (y) | Notes |
+|---|---|---|
+| Head | -32 to 34 | hats, hair, helmets; 32 px of headroom above the hair |
+| Torso | 30 to 72 | includes sleeves, belt and hem |
+| Legs | 55 to 90 | tucks under the torso and into boots |
+| Feet | 80 to 104 | |
+| Back | full canvas | wings and capes, up to 128 px wide |
+
+Front view draw order: back, body, legs, feet, torso, head. In the back view the Back slot draws last. All layers share the same canvas and anchor so any item fits any avatar without per-item offsets.
+
+**Not in the game yet.** The live build still uses the old 2.3-head placeholders. The slot zones are a proposal that follows from the measurements; no layered cosmetic has been drawn to test them.
+
 ## 5. Decision Log, Contradictions & Open Questions
 
 ### Settled
+- **(v0.82) Avatar proportions are final:** 3.5 heads, 104 px master sprite, section 4B.
 - **Fishing odds:** T1 up to 1-in-500, T2 up to 1-in-5,000, T3 up to 1-in-50,000, Cosmic 1-in-100,000 with global announcement; stepping-stone drops in every tier.
 - **Rotations:** T1 weekly, T2 biweekly, T3 monthly.
 - **Casino/tabletop stakes:** Coins or Coins-backed chips only. Older Crowns friendly-wager idea superseded.
@@ -329,9 +362,10 @@ Updates and replaces the earlier written T3 visual notes.
 - **(v0.49) Engine/deploy:** Godot 4.3, GL Compatibility, auto web export to GitHub Pages; first build is the Walk & Fish Slice rather than the whole Phase 1 prompt at once.
 
 ### Open — needs owner decision
+- **(v0.82) Sprite density:** today's 640x360 base shows the avatar at 52 px, half the detail of the approved 104 px design. Moving to a 1280x720 base with 128x64 tiles keeps the same on-screen size and shows the full design, but every sprite must then be made at double size. Since all art is placeholder, decide this before real art starts.
 - **(v0.70) Camera distance:** integer scaling fixes the view at 640x360 world pixels on 720p/1080p screens (about 12% closer than the approved 0.7 zoom). If it feels too close, the options are a 2x-only mode on large screens or drawing a smaller-scale art set.
 - **(v0.70) Agency theme:** re-themed from sci-fi lab to cozy arcane office to match the references. Confirm or ask for a different flavour.
-- **(v0.50) Art production:** who makes final sprite art (artist, commissioned, or AI-assisted then cleaned up), and at what avatar size.
+- **(v0.50) Art production:** who makes final sprite art (artist, commissioned, or AI-assisted then cleaned up). Avatar size is settled, section 4B.
 
 ### Deferred / TBD
 - Economy numbers (payouts, costs, market values, stake caps, offline cap, tending reductions, salvage cap amount, booth fee).
@@ -382,6 +416,7 @@ Updates and replaces the earlier written T3 visual notes.
 - **Interactable prompts** may be a String or a Callable returning a String (used for live prompts like "collect 34 Coins").
 
 ## 7. Changelog
+- **v0.82 (Dec 21, 2026):** avatar proportions locked from the approved concept sheet (section 4B, `data/avatar_spec.json`, `tools/art/avatar_spec.py`). No gameplay change.
 - **v0.81 (Dec 21, 2026):** owner direction: the build is a rough draft with placeholder art; **no chibi avatars** (humanoid proportions, ~3 to 3.5 heads). Handoff and art bible corrected. Meshy concept renders of the target look added in `docs/concepts/`.
 - **v0.80 (Dec 21, 2026):** cosy UI restyle (shared `ui_draw.gd`, Fredoka font, HUD to-do card, key-cap prompts, result cards); fishing reworked for volume (fish per hit, Flow x1-x4, star notes, non-blocking new-entry card, fish-shaped notes) with sell values rebalanced and the bag saved as counts; business ladder (5 stars x 3 goals), Rush Hour with combo and grades, Imp Intern helper (`scripts/helper.gd`), VIPs unlocked by star 3; 94 flow checks.
 - **v0.70 (Dec 21, 2026):** full visual overhaul. New art generator (`tools/art/` v2) with hue-shifted palette ramps and banded shading; placeholder characters with 6-frame walk (proportions since rejected: no chibi); Sanctuary, Nexus (now twilight, with two houses, capsule machines, plaza dressing), Sunlit Park Pond, Crystal Grotto and all three Tycoon Floor sizes repainted; stone-arch portals; new stations, chairs, props, aquarium, sky backdrops. Engine: 640x360 integer scaling at zoom 1.0, per-light halos and flicker, room light lists from meta.json, cosmic water shader, motes, vignette, dust puffs, distance-driven walk animation, softer camera. Added `docs/ART_BIBLE.md` and four reference renders.

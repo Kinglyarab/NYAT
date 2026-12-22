@@ -1,5 +1,5 @@
 """PLACEHOLDER characters. These came out chibi (~2.3 heads), which the owner has ruled out:
-the game uses humanoid proportions (~3 to 3.5 heads). Replace, do not extend.
+the game uses humanoid proportions (3.5 heads, see data/avatar_spec.json). Replace, do not extend.
 
 Two drawn views, mirrored in game for the other two facings:
     front = facing screen down-right (SE)      back = facing screen up-right (NE)

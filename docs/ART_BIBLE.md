@@ -23,8 +23,8 @@ proportions (never chibi), with outfits and gear that read clearly.
 - One pixel density everywhere. The game renders at 640x360 and the window scales it
   by whole numbers only (`stretch/scale_mode="integer"`), camera zoom 1.0. No sprite is
   ever drawn at a fractional scale.
-- **No chibi.** Characters are humanoid: roughly 3 to 3.5 heads tall, with normal-length
-  torso and limbs and a head in proportion, as in the reference renders. The current
+- **No chibi.** Characters are humanoid, locked at 3.5 heads tall on a 104 px master sprite
+  (`HANDOFF.md` 4B, `data/avatar_spec.json`). The current
   48x64 sprites (~2.3 heads) are placeholders with the wrong proportions and will be
   replaced. Furniture stays sized to a character about one tile wide.
 
