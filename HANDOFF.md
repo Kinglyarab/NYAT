@@ -379,6 +379,7 @@ Front view draw order: back, body, legs, feet, torso, head. In the back view the
 - **(v0.49) Engine/deploy:** Godot 4.3, GL Compatibility, auto web export to GitHub Pages; first build is the Walk & Fish Slice rather than the whole Phase 1 prompt at once.
 
 ### Open — needs owner decision
+- **Character art route (Dec 22, 2026):** Meshy 3D model turned into pixels moves much better than drawn frames and comes with a run (`docs/concepts/model3d/README.md`). It only works for the game if its clothes can be split into separate pieces; test that before drawing or modelling any clothes.
 - **New character art method: test passed and look approved (Dec 22, 2026). Now finishing both bodies.** Every item is drawn for every frame on a pink mannequin, then the pink is removed, so pieces stay separate and mix. Details, sheets and known flaws: `docs/concepts/mannequin/README.md`. Not in the game yet. When approved: female body, fishing pose, final faces, then redraw the creator items and replace `assets/char`.
 - **Creator unlocks:** which looks are free at the start, and which are bought with Coins or Crowns or found while fishing.
 - **(v0.70) Camera distance:** integer scaling fixes the view at 640x360 world pixels on 720p/1080p screens (about 12% closer than the approved 0.7 zoom). If it feels too close, the options are a 2x-only mode on large screens or drawing a smaller-scale art set.
