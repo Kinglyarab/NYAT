@@ -97,6 +97,7 @@ func start(p: Node2D, w: Node2D, target: Vector2) -> void:
 	player = p
 	world = w
 	player.frozen = true
+	player.fishing = true
 	bobber_target = w.g2s(target)
 	bobber_pos = rod_tip()
 	state = S.CASTING
@@ -117,13 +118,14 @@ func _side() -> float:
 
 func rod_tip() -> Vector2:
 	var back: bool = player.facing in ["NE", "NW"]
-	return player.position + Vector2(_side() * (24 if back else 30), -52 if back else -40)
+	return player.position + Vector2(_side() * (30 if back else 36), -56 if back else -48)
 
 func cancel(msg := "Reeled in") -> void:
 	if state == S.IDLE:
 		return
 	state = S.IDLE
 	player.frozen = false
+	player.fishing = false
 	ui.show_state()
 	if msg != "":
 		ui.toast(msg if pulled == 0 else "%s  ·  %s" % [msg, session_summary()])
@@ -315,6 +317,7 @@ func _judge(k: int, result: String, label := "") -> void:
 		n += STAR_BONUS * flow_mult()
 		star_flash = 0.0
 		last_judgement = "Starfall!"
+		player.cheer = 1.2
 		Sfx.play("new_entry", 1.2, -4.0)
 		InputMgr.vibrate(60)
 	_pull_fish(n)
@@ -333,6 +336,7 @@ func _pull_fish(n := 1) -> void:
 		if is_new:
 			got_new = true
 			new_entries += 1
+			player.cheer = 1.5
 			card_id = id
 			ui.show_catch(id, true)
 		elif rar != "common":
@@ -348,7 +352,7 @@ func _draw() -> void:
 	if state == S.IDLE or player == null:
 		return
 	var tip := rod_tip()
-	var hand := player.position + Vector2(_side() * 11, -16)
+	var hand := player.position + Vector2(_side() * 15, -26)
 	var bend := 0.0
 	if state == S.RHYTHM:
 		bend = 3.0 * exp(-fposmod(clock - beat0, interval) * 8.0)

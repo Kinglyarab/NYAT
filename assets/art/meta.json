@@ -483,113 +483,201 @@
   }
  },
  "sprites": {
+  "avatar_back_blink": {
+   "anchor": [
+    64,
+    136
+   ],
+   "scale": 0.5
+  },
+  "avatar_back_fish": {
+   "anchor": [
+    64,
+    136
+   ],
+   "scale": 0.5
+  },
+  "avatar_back_fish_happy": {
+   "anchor": [
+    64,
+    136
+   ],
+   "scale": 0.5
+  },
   "avatar_back_idle_0": {
    "anchor": [
-    24,
-    60
-   ]
+    64,
+    136
+   ],
+   "scale": 0.5
   },
   "avatar_back_idle_1": {
    "anchor": [
-    24,
-    60
-   ]
+    64,
+    136
+   ],
+   "scale": 0.5
   },
   "avatar_back_sit": {
    "anchor": [
-    24,
-    60
-   ]
+    64,
+    136
+   ],
+   "scale": 0.5
   },
   "avatar_back_walk_0": {
    "anchor": [
-    24,
-    60
-   ]
+    64,
+    136
+   ],
+   "scale": 0.5
   },
   "avatar_back_walk_1": {
    "anchor": [
-    24,
-    60
-   ]
+    64,
+    136
+   ],
+   "scale": 0.5
   },
   "avatar_back_walk_2": {
    "anchor": [
-    24,
-    60
-   ]
+    64,
+    136
+   ],
+   "scale": 0.5
   },
   "avatar_back_walk_3": {
    "anchor": [
-    24,
-    60
-   ]
+    64,
+    136
+   ],
+   "scale": 0.5
   },
   "avatar_back_walk_4": {
    "anchor": [
-    24,
-    60
-   ]
+    64,
+    136
+   ],
+   "scale": 0.5
   },
   "avatar_back_walk_5": {
    "anchor": [
-    24,
-    60
-   ]
+    64,
+    136
+   ],
+   "scale": 0.5
+  },
+  "avatar_back_walk_6": {
+   "anchor": [
+    64,
+    136
+   ],
+   "scale": 0.5
+  },
+  "avatar_back_walk_7": {
+   "anchor": [
+    64,
+    136
+   ],
+   "scale": 0.5
+  },
+  "avatar_front_blink": {
+   "anchor": [
+    64,
+    136
+   ],
+   "scale": 0.5
+  },
+  "avatar_front_fish": {
+   "anchor": [
+    64,
+    136
+   ],
+   "scale": 0.5
+  },
+  "avatar_front_fish_happy": {
+   "anchor": [
+    64,
+    136
+   ],
+   "scale": 0.5
   },
   "avatar_front_idle_0": {
    "anchor": [
-    24,
-    60
-   ]
+    64,
+    136
+   ],
+   "scale": 0.5
   },
   "avatar_front_idle_1": {
    "anchor": [
-    24,
-    60
-   ]
+    64,
+    136
+   ],
+   "scale": 0.5
   },
   "avatar_front_sit": {
    "anchor": [
-    24,
-    60
-   ]
+    64,
+    136
+   ],
+   "scale": 0.5
   },
   "avatar_front_walk_0": {
    "anchor": [
-    24,
-    60
-   ]
+    64,
+    136
+   ],
+   "scale": 0.5
   },
   "avatar_front_walk_1": {
    "anchor": [
-    24,
-    60
-   ]
+    64,
+    136
+   ],
+   "scale": 0.5
   },
   "avatar_front_walk_2": {
    "anchor": [
-    24,
-    60
-   ]
+    64,
+    136
+   ],
+   "scale": 0.5
   },
   "avatar_front_walk_3": {
    "anchor": [
-    24,
-    60
-   ]
+    64,
+    136
+   ],
+   "scale": 0.5
   },
   "avatar_front_walk_4": {
    "anchor": [
-    24,
-    60
-   ]
+    64,
+    136
+   ],
+   "scale": 0.5
   },
   "avatar_front_walk_5": {
    "anchor": [
-    24,
-    60
-   ]
+    64,
+    136
+   ],
+   "scale": 0.5
+  },
+  "avatar_front_walk_6": {
+   "anchor": [
+    64,
+    136
+   ],
+   "scale": 0.5
+  },
+  "avatar_front_walk_7": {
+   "anchor": [
+    64,
+    136
+   ],
+   "scale": 0.5
   },
   "chair_crescent_cloud": {
    "anchor": [
@@ -631,697 +719,1105 @@
     22
    ]
   },
+  "client_0_back_blink": {
+   "anchor": [
+    64,
+    136
+   ],
+   "scale": 0.5
+  },
   "client_0_back_idle_0": {
    "anchor": [
-    24,
-    60
-   ]
+    64,
+    136
+   ],
+   "scale": 0.5
   },
   "client_0_back_idle_1": {
    "anchor": [
-    24,
-    60
-   ]
+    64,
+    136
+   ],
+   "scale": 0.5
   },
   "client_0_back_walk_0": {
    "anchor": [
-    24,
-    60
-   ]
+    64,
+    136
+   ],
+   "scale": 0.5
   },
   "client_0_back_walk_1": {
    "anchor": [
-    24,
-    60
-   ]
+    64,
+    136
+   ],
+   "scale": 0.5
   },
   "client_0_back_walk_2": {
    "anchor": [
-    24,
-    60
-   ]
+    64,
+    136
+   ],
+   "scale": 0.5
   },
   "client_0_back_walk_3": {
    "anchor": [
-    24,
-    60
-   ]
+    64,
+    136
+   ],
+   "scale": 0.5
   },
   "client_0_back_walk_4": {
    "anchor": [
-    24,
-    60
-   ]
+    64,
+    136
+   ],
+   "scale": 0.5
   },
   "client_0_back_walk_5": {
    "anchor": [
-    24,
-    60
-   ]
+    64,
+    136
+   ],
+   "scale": 0.5
+  },
+  "client_0_back_walk_6": {
+   "anchor": [
+    64,
+    136
+   ],
+   "scale": 0.5
+  },
+  "client_0_back_walk_7": {
+   "anchor": [
+    64,
+    136
+   ],
+   "scale": 0.5
+  },
+  "client_0_front_blink": {
+   "anchor": [
+    64,
+    136
+   ],
+   "scale": 0.5
   },
   "client_0_front_idle_0": {
    "anchor": [
-    24,
-    60
-   ]
+    64,
+    136
+   ],
+   "scale": 0.5
   },
   "client_0_front_idle_1": {
    "anchor": [
-    24,
-    60
-   ]
+    64,
+    136
+   ],
+   "scale": 0.5
   },
   "client_0_front_walk_0": {
    "anchor": [
-    24,
-    60
-   ]
+    64,
+    136
+   ],
+   "scale": 0.5
   },
   "client_0_front_walk_1": {
    "anchor": [
-    24,
-    60
-   ]
+    64,
+    136
+   ],
+   "scale": 0.5
   },
   "client_0_front_walk_2": {
    "anchor": [
-    24,
-    60
-   ]
+    64,
+    136
+   ],
+   "scale": 0.5
   },
   "client_0_front_walk_3": {
    "anchor": [
-    24,
-    60
-   ]
+    64,
+    136
+   ],
+   "scale": 0.5
   },
   "client_0_front_walk_4": {
    "anchor": [
-    24,
-    60
-   ]
+    64,
+    136
+   ],
+   "scale": 0.5
   },
   "client_0_front_walk_5": {
    "anchor": [
-    24,
-    60
-   ]
+    64,
+    136
+   ],
+   "scale": 0.5
+  },
+  "client_0_front_walk_6": {
+   "anchor": [
+    64,
+    136
+   ],
+   "scale": 0.5
+  },
+  "client_0_front_walk_7": {
+   "anchor": [
+    64,
+    136
+   ],
+   "scale": 0.5
+  },
+  "client_1_back_blink": {
+   "anchor": [
+    64,
+    136
+   ],
+   "scale": 0.5
   },
   "client_1_back_idle_0": {
    "anchor": [
-    24,
-    60
-   ]
+    64,
+    136
+   ],
+   "scale": 0.5
   },
   "client_1_back_idle_1": {
    "anchor": [
-    24,
-    60
-   ]
+    64,
+    136
+   ],
+   "scale": 0.5
   },
   "client_1_back_walk_0": {
    "anchor": [
-    24,
-    60
-   ]
+    64,
+    136
+   ],
+   "scale": 0.5
   },
   "client_1_back_walk_1": {
    "anchor": [
-    24,
-    60
-   ]
+    64,
+    136
+   ],
+   "scale": 0.5
   },
   "client_1_back_walk_2": {
    "anchor": [
-    24,
-    60
-   ]
+    64,
+    136
+   ],
+   "scale": 0.5
   },
   "client_1_back_walk_3": {
    "anchor": [
-    24,
-    60
-   ]
+    64,
+    136
+   ],
+   "scale": 0.5
   },
   "client_1_back_walk_4": {
    "anchor": [
-    24,
-    60
-   ]
+    64,
+    136
+   ],
+   "scale": 0.5
   },
   "client_1_back_walk_5": {
    "anchor": [
-    24,
-    60
-   ]
+    64,
+    136
+   ],
+   "scale": 0.5
+  },
+  "client_1_back_walk_6": {
+   "anchor": [
+    64,
+    136
+   ],
+   "scale": 0.5
+  },
+  "client_1_back_walk_7": {
+   "anchor": [
+    64,
+    136
+   ],
+   "scale": 0.5
+  },
+  "client_1_front_blink": {
+   "anchor": [
+    64,
+    136
+   ],
+   "scale": 0.5
   },
   "client_1_front_idle_0": {
    "anchor": [
-    24,
-    60
-   ]
+    64,
+    136
+   ],
+   "scale": 0.5
   },
   "client_1_front_idle_1": {
    "anchor": [
-    24,
-    60
-   ]
+    64,
+    136
+   ],
+   "scale": 0.5
   },
   "client_1_front_walk_0": {
    "anchor": [
-    24,
-    60
-   ]
+    64,
+    136
+   ],
+   "scale": 0.5
   },
   "client_1_front_walk_1": {
    "anchor": [
-    24,
-    60
-   ]
+    64,
+    136
+   ],
+   "scale": 0.5
   },
   "client_1_front_walk_2": {
    "anchor": [
-    24,
-    60
-   ]
+    64,
+    136
+   ],
+   "scale": 0.5
   },
   "client_1_front_walk_3": {
    "anchor": [
-    24,
-    60
-   ]
+    64,
+    136
+   ],
+   "scale": 0.5
   },
   "client_1_front_walk_4": {
    "anchor": [
-    24,
-    60
-   ]
+    64,
+    136
+   ],
+   "scale": 0.5
   },
   "client_1_front_walk_5": {
    "anchor": [
-    24,
-    60
-   ]
+    64,
+    136
+   ],
+   "scale": 0.5
+  },
+  "client_1_front_walk_6": {
+   "anchor": [
+    64,
+    136
+   ],
+   "scale": 0.5
+  },
+  "client_1_front_walk_7": {
+   "anchor": [
+    64,
+    136
+   ],
+   "scale": 0.5
+  },
+  "client_2_back_blink": {
+   "anchor": [
+    64,
+    136
+   ],
+   "scale": 0.5
   },
   "client_2_back_idle_0": {
    "anchor": [
-    24,
-    60
-   ]
+    64,
+    136
+   ],
+   "scale": 0.5
   },
   "client_2_back_idle_1": {
    "anchor": [
-    24,
-    60
-   ]
+    64,
+    136
+   ],
+   "scale": 0.5
   },
   "client_2_back_walk_0": {
    "anchor": [
-    24,
-    60
-   ]
+    64,
+    136
+   ],
+   "scale": 0.5
   },
   "client_2_back_walk_1": {
    "anchor": [
-    24,
-    60
-   ]
+    64,
+    136
+   ],
+   "scale": 0.5
   },
   "client_2_back_walk_2": {
    "anchor": [
-    24,
-    60
-   ]
+    64,
+    136
+   ],
+   "scale": 0.5
   },
   "client_2_back_walk_3": {
    "anchor": [
-    24,
-    60
-   ]
+    64,
+    136
+   ],
+   "scale": 0.5
   },
   "client_2_back_walk_4": {
    "anchor": [
-    24,
-    60
-   ]
+    64,
+    136
+   ],
+   "scale": 0.5
   },
   "client_2_back_walk_5": {
    "anchor": [
-    24,
-    60
-   ]
+    64,
+    136
+   ],
+   "scale": 0.5
+  },
+  "client_2_back_walk_6": {
+   "anchor": [
+    64,
+    136
+   ],
+   "scale": 0.5
+  },
+  "client_2_back_walk_7": {
+   "anchor": [
+    64,
+    136
+   ],
+   "scale": 0.5
+  },
+  "client_2_front_blink": {
+   "anchor": [
+    64,
+    136
+   ],
+   "scale": 0.5
   },
   "client_2_front_idle_0": {
    "anchor": [
-    24,
-    60
-   ]
+    64,
+    136
+   ],
+   "scale": 0.5
   },
   "client_2_front_idle_1": {
    "anchor": [
-    24,
-    60
-   ]
+    64,
+    136
+   ],
+   "scale": 0.5
   },
   "client_2_front_walk_0": {
    "anchor": [
-    24,
-    60
-   ]
+    64,
+    136
+   ],
+   "scale": 0.5
   },
   "client_2_front_walk_1": {
    "anchor": [
-    24,
-    60
-   ]
+    64,
+    136
+   ],
+   "scale": 0.5
   },
   "client_2_front_walk_2": {
    "anchor": [
-    24,
-    60
-   ]
+    64,
+    136
+   ],
+   "scale": 0.5
   },
   "client_2_front_walk_3": {
    "anchor": [
-    24,
-    60
-   ]
+    64,
+    136
+   ],
+   "scale": 0.5
   },
   "client_2_front_walk_4": {
    "anchor": [
-    24,
-    60
-   ]
+    64,
+    136
+   ],
+   "scale": 0.5
   },
   "client_2_front_walk_5": {
    "anchor": [
-    24,
-    60
-   ]
+    64,
+    136
+   ],
+   "scale": 0.5
+  },
+  "client_2_front_walk_6": {
+   "anchor": [
+    64,
+    136
+   ],
+   "scale": 0.5
+  },
+  "client_2_front_walk_7": {
+   "anchor": [
+    64,
+    136
+   ],
+   "scale": 0.5
+  },
+  "client_3_back_blink": {
+   "anchor": [
+    64,
+    136
+   ],
+   "scale": 0.5
   },
   "client_3_back_idle_0": {
    "anchor": [
-    24,
-    60
-   ]
+    64,
+    136
+   ],
+   "scale": 0.5
   },
   "client_3_back_idle_1": {
    "anchor": [
-    24,
-    60
-   ]
+    64,
+    136
+   ],
+   "scale": 0.5
   },
   "client_3_back_walk_0": {
    "anchor": [
-    24,
-    60
-   ]
+    64,
+    136
+   ],
+   "scale": 0.5
   },
   "client_3_back_walk_1": {
    "anchor": [
-    24,
-    60
-   ]
+    64,
+    136
+   ],
+   "scale": 0.5
   },
   "client_3_back_walk_2": {
    "anchor": [
-    24,
-    60
-   ]
+    64,
+    136
+   ],
+   "scale": 0.5
   },
   "client_3_back_walk_3": {
    "anchor": [
-    24,
-    60
-   ]
+    64,
+    136
+   ],
+   "scale": 0.5
   },
   "client_3_back_walk_4": {
    "anchor": [
-    24,
-    60
-   ]
+    64,
+    136
+   ],
+   "scale": 0.5
   },
   "client_3_back_walk_5": {
    "anchor": [
-    24,
-    60
-   ]
+    64,
+    136
+   ],
+   "scale": 0.5
+  },
+  "client_3_back_walk_6": {
+   "anchor": [
+    64,
+    136
+   ],
+   "scale": 0.5
+  },
+  "client_3_back_walk_7": {
+   "anchor": [
+    64,
+    136
+   ],
+   "scale": 0.5
+  },
+  "client_3_front_blink": {
+   "anchor": [
+    64,
+    136
+   ],
+   "scale": 0.5
   },
   "client_3_front_idle_0": {
    "anchor": [
-    24,
-    60
-   ]
+    64,
+    136
+   ],
+   "scale": 0.5
   },
   "client_3_front_idle_1": {
    "anchor": [
-    24,
-    60
-   ]
+    64,
+    136
+   ],
+   "scale": 0.5
   },
   "client_3_front_walk_0": {
    "anchor": [
-    24,
-    60
-   ]
+    64,
+    136
+   ],
+   "scale": 0.5
   },
   "client_3_front_walk_1": {
    "anchor": [
-    24,
-    60
-   ]
+    64,
+    136
+   ],
+   "scale": 0.5
   },
   "client_3_front_walk_2": {
    "anchor": [
-    24,
-    60
-   ]
+    64,
+    136
+   ],
+   "scale": 0.5
   },
   "client_3_front_walk_3": {
    "anchor": [
-    24,
-    60
-   ]
+    64,
+    136
+   ],
+   "scale": 0.5
   },
   "client_3_front_walk_4": {
    "anchor": [
-    24,
-    60
-   ]
+    64,
+    136
+   ],
+   "scale": 0.5
   },
   "client_3_front_walk_5": {
    "anchor": [
-    24,
-    60
-   ]
+    64,
+    136
+   ],
+   "scale": 0.5
+  },
+  "client_3_front_walk_6": {
+   "anchor": [
+    64,
+    136
+   ],
+   "scale": 0.5
+  },
+  "client_3_front_walk_7": {
+   "anchor": [
+    64,
+    136
+   ],
+   "scale": 0.5
+  },
+  "client_4_back_blink": {
+   "anchor": [
+    64,
+    136
+   ],
+   "scale": 0.5
   },
   "client_4_back_idle_0": {
    "anchor": [
-    24,
-    60
-   ]
+    64,
+    136
+   ],
+   "scale": 0.5
   },
   "client_4_back_idle_1": {
    "anchor": [
-    24,
-    60
-   ]
+    64,
+    136
+   ],
+   "scale": 0.5
   },
   "client_4_back_walk_0": {
    "anchor": [
-    24,
-    60
-   ]
+    64,
+    136
+   ],
+   "scale": 0.5
   },
   "client_4_back_walk_1": {
    "anchor": [
-    24,
-    60
-   ]
+    64,
+    136
+   ],
+   "scale": 0.5
   },
   "client_4_back_walk_2": {
    "anchor": [
-    24,
-    60
-   ]
+    64,
+    136
+   ],
+   "scale": 0.5
   },
   "client_4_back_walk_3": {
    "anchor": [
-    24,
-    60
-   ]
+    64,
+    136
+   ],
+   "scale": 0.5
   },
   "client_4_back_walk_4": {
    "anchor": [
-    24,
-    60
-   ]
+    64,
+    136
+   ],
+   "scale": 0.5
   },
   "client_4_back_walk_5": {
    "anchor": [
-    24,
-    60
-   ]
+    64,
+    136
+   ],
+   "scale": 0.5
+  },
+  "client_4_back_walk_6": {
+   "anchor": [
+    64,
+    136
+   ],
+   "scale": 0.5
+  },
+  "client_4_back_walk_7": {
+   "anchor": [
+    64,
+    136
+   ],
+   "scale": 0.5
+  },
+  "client_4_front_blink": {
+   "anchor": [
+    64,
+    136
+   ],
+   "scale": 0.5
   },
   "client_4_front_idle_0": {
    "anchor": [
-    24,
-    60
-   ]
+    64,
+    136
+   ],
+   "scale": 0.5
   },
   "client_4_front_idle_1": {
    "anchor": [
-    24,
-    60
-   ]
+    64,
+    136
+   ],
+   "scale": 0.5
   },
   "client_4_front_walk_0": {
    "anchor": [
-    24,
-    60
-   ]
+    64,
+    136
+   ],
+   "scale": 0.5
   },
   "client_4_front_walk_1": {
    "anchor": [
-    24,
-    60
-   ]
+    64,
+    136
+   ],
+   "scale": 0.5
   },
   "client_4_front_walk_2": {
    "anchor": [
-    24,
-    60
-   ]
+    64,
+    136
+   ],
+   "scale": 0.5
   },
   "client_4_front_walk_3": {
    "anchor": [
-    24,
-    60
-   ]
+    64,
+    136
+   ],
+   "scale": 0.5
   },
   "client_4_front_walk_4": {
    "anchor": [
-    24,
-    60
-   ]
+    64,
+    136
+   ],
+   "scale": 0.5
   },
   "client_4_front_walk_5": {
    "anchor": [
-    24,
-    60
-   ]
+    64,
+    136
+   ],
+   "scale": 0.5
+  },
+  "client_4_front_walk_6": {
+   "anchor": [
+    64,
+    136
+   ],
+   "scale": 0.5
+  },
+  "client_4_front_walk_7": {
+   "anchor": [
+    64,
+    136
+   ],
+   "scale": 0.5
+  },
+  "client_5_back_blink": {
+   "anchor": [
+    64,
+    136
+   ],
+   "scale": 0.5
   },
   "client_5_back_idle_0": {
    "anchor": [
-    24,
-    60
-   ]
+    64,
+    136
+   ],
+   "scale": 0.5
   },
   "client_5_back_idle_1": {
    "anchor": [
-    24,
-    60
-   ]
+    64,
+    136
+   ],
+   "scale": 0.5
   },
   "client_5_back_walk_0": {
    "anchor": [
-    24,
-    60
-   ]
+    64,
+    136
+   ],
+   "scale": 0.5
   },
   "client_5_back_walk_1": {
    "anchor": [
-    24,
-    60
-   ]
+    64,
+    136
+   ],
+   "scale": 0.5
   },
   "client_5_back_walk_2": {
    "anchor": [
-    24,
-    60
-   ]
+    64,
+    136
+   ],
+   "scale": 0.5
   },
   "client_5_back_walk_3": {
    "anchor": [
-    24,
-    60
-   ]
+    64,
+    136
+   ],
+   "scale": 0.5
   },
   "client_5_back_walk_4": {
    "anchor": [
-    24,
-    60
-   ]
+    64,
+    136
+   ],
+   "scale": 0.5
   },
   "client_5_back_walk_5": {
    "anchor": [
-    24,
-    60
-   ]
+    64,
+    136
+   ],
+   "scale": 0.5
+  },
+  "client_5_back_walk_6": {
+   "anchor": [
+    64,
+    136
+   ],
+   "scale": 0.5
+  },
+  "client_5_back_walk_7": {
+   "anchor": [
+    64,
+    136
+   ],
+   "scale": 0.5
+  },
+  "client_5_front_blink": {
+   "anchor": [
+    64,
+    136
+   ],
+   "scale": 0.5
   },
   "client_5_front_idle_0": {
    "anchor": [
-    24,
-    60
-   ]
+    64,
+    136
+   ],
+   "scale": 0.5
   },
   "client_5_front_idle_1": {
    "anchor": [
-    24,
-    60
-   ]
+    64,
+    136
+   ],
+   "scale": 0.5
   },
   "client_5_front_walk_0": {
    "anchor": [
-    24,
-    60
-   ]
+    64,
+    136
+   ],
+   "scale": 0.5
   },
   "client_5_front_walk_1": {
    "anchor": [
-    24,
-    60
-   ]
+    64,
+    136
+   ],
+   "scale": 0.5
   },
   "client_5_front_walk_2": {
    "anchor": [
-    24,
-    60
-   ]
+    64,
+    136
+   ],
+   "scale": 0.5
   },
   "client_5_front_walk_3": {
    "anchor": [
-    24,
-    60
-   ]
+    64,
+    136
+   ],
+   "scale": 0.5
   },
   "client_5_front_walk_4": {
    "anchor": [
-    24,
-    60
-   ]
+    64,
+    136
+   ],
+   "scale": 0.5
   },
   "client_5_front_walk_5": {
    "anchor": [
-    24,
-    60
-   ]
+    64,
+    136
+   ],
+   "scale": 0.5
+  },
+  "client_5_front_walk_6": {
+   "anchor": [
+    64,
+    136
+   ],
+   "scale": 0.5
+  },
+  "client_5_front_walk_7": {
+   "anchor": [
+    64,
+    136
+   ],
+   "scale": 0.5
+  },
+  "helper_back_blink": {
+   "anchor": [
+    64,
+    136
+   ],
+   "scale": 0.5
   },
   "helper_back_idle_0": {
    "anchor": [
-    24,
-    60
-   ]
+    64,
+    136
+   ],
+   "scale": 0.5
   },
   "helper_back_idle_1": {
    "anchor": [
-    24,
-    60
-   ]
+    64,
+    136
+   ],
+   "scale": 0.5
   },
   "helper_back_walk_0": {
    "anchor": [
-    24,
-    60
-   ]
+    64,
+    136
+   ],
+   "scale": 0.5
   },
   "helper_back_walk_1": {
    "anchor": [
-    24,
-    60
-   ]
+    64,
+    136
+   ],
+   "scale": 0.5
   },
   "helper_back_walk_2": {
    "anchor": [
-    24,
-    60
-   ]
+    64,
+    136
+   ],
+   "scale": 0.5
   },
   "helper_back_walk_3": {
    "anchor": [
-    24,
-    60
-   ]
+    64,
+    136
+   ],
+   "scale": 0.5
   },
   "helper_back_walk_4": {
    "anchor": [
-    24,
-    60
-   ]
+    64,
+    136
+   ],
+   "scale": 0.5
   },
   "helper_back_walk_5": {
    "anchor": [
-    24,
-    60
-   ]
+    64,
+    136
+   ],
+   "scale": 0.5
+  },
+  "helper_back_walk_6": {
+   "anchor": [
+    64,
+    136
+   ],
+   "scale": 0.5
+  },
+  "helper_back_walk_7": {
+   "anchor": [
+    64,
+    136
+   ],
+   "scale": 0.5
+  },
+  "helper_front_blink": {
+   "anchor": [
+    64,
+    136
+   ],
+   "scale": 0.5
   },
   "helper_front_idle_0": {
    "anchor": [
-    24,
-    60
-   ]
+    64,
+    136
+   ],
+   "scale": 0.5
   },
   "helper_front_idle_1": {
    "anchor": [
-    24,
-    60
-   ]
+    64,
+    136
+   ],
+   "scale": 0.5
   },
   "helper_front_walk_0": {
    "anchor": [
-    24,
-    60
-   ]
+    64,
+    136
+   ],
+   "scale": 0.5
   },
   "helper_front_walk_1": {
    "anchor": [
-    24,
-    60
-   ]
+    64,
+    136
+   ],
+   "scale": 0.5
   },
   "helper_front_walk_2": {
    "anchor": [
-    24,
-    60
-   ]
+    64,
+    136
+   ],
+   "scale": 0.5
   },
   "helper_front_walk_3": {
    "anchor": [
-    24,
-    60
-   ]
+    64,
+    136
+   ],
+   "scale": 0.5
   },
   "helper_front_walk_4": {
    "anchor": [
-    24,
-    60
-   ]
+    64,
+    136
+   ],
+   "scale": 0.5
   },
   "helper_front_walk_5": {
    "anchor": [
-    24,
-    60
-   ]
+    64,
+    136
+   ],
+   "scale": 0.5
+  },
+  "helper_front_walk_6": {
+   "anchor": [
+    64,
+    136
+   ],
+   "scale": 0.5
+  },
+  "helper_front_walk_7": {
+   "anchor": [
+    64,
+    136
+   ],
+   "scale": 0.5
   },
   "npc_merchant_0": {
    "anchor": [
-    24,
-    60
+    64,
+    136
    ],
    "footprint": [
     0.4,
     0.4
-   ]
+   ],
+   "scale": 0.5
   },
   "npc_merchant_1": {
    "anchor": [
-    24,
-    60
+    64,
+    136
    ],
    "footprint": [
     0.4,
     0.4
-   ]
+   ],
+   "scale": 0.5
   },
   "prop_aquarium_0": {
    "anchor": [

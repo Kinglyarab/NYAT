@@ -8,7 +8,9 @@ const WorldBase := preload("res://scripts/world_base.gd")
 const SPEED := 104.0       # screen px/s
 const ACCEL := 26.0        # reach full speed in ~0.12s: quick, with a hint of weight
 const DECEL := 42.0        # stop almost instantly when the stick/key is released
-const STRIDE := 6.5        # screen px travelled per walk frame (keeps feet from sliding)
+const STRIDE := 5.0        # screen px travelled per walk frame (keeps feet from sliding)
+
+const SIT_DROP := 7.0       # hips, not feet, rest at seat height (world px)
 
 # facing name -> grid direction
 const DIRS := {"SE": Vector2(1, 0), "SW": Vector2(0, 1), "NE": Vector2(0, -1), "NW": Vector2(-1, 0)}
@@ -18,6 +20,8 @@ var gpos := Vector2.ZERO
 var facing := "SE"
 var frozen := false
 var sitting := false
+var fishing := false        # holding the rod out
+var cheer := 0.0            # seconds left of the happy face after a good catch
 var seat_kind := ""        # "furniture" or "flex"
 var seat_raise := 5.0
 signal stood_up
@@ -99,9 +103,9 @@ func _physics_process(delta: float) -> void:
 	if moving:
 		var prev := int(_anim_t)
 		_anim_t += speed * delta / STRIDE
-		_frame = int(_anim_t) % 6
+		_frame = int(_anim_t) % 8
 		_pose = "walk_%d" % _frame
-		if int(_anim_t) != prev and _frame % 3 == 0:
+		if int(_anim_t) != prev and _frame % 4 == 0:
 			_puff(1, 2.0)                      # a foot lands
 			Sfx.play("tick", 0.7 + randf() * 0.25, -14.0)
 		var dir := _vel.normalized()
@@ -118,9 +122,12 @@ func _physics_process(delta: float) -> void:
 		_anim_t = 0.0
 		_idle_t += delta
 		_pose = "idle_%d" % (int(_idle_t * 1.6) % 2)
+		if fmod(_idle_t, 3.7) > 3.56:
+			_pose = "blink"
 		_last_dir = Vector2.ZERO
 	_was_moving = moving
 	_hop = maxf(0.0, _hop - delta * 9.0)
+	cheer = maxf(0.0, cheer - delta)
 	_update_sprite()
 
 func _set_facing_from(s: Vector2) -> void:
@@ -140,16 +147,16 @@ func _update_sprite() -> void:
 		return
 	var view := "front" if facing in ["SE", "SW"] else "back"
 	var pose := "sit" if sitting else _pose
-	sprite.texture = Art.tex("avatar_%s_%s" % [view, pose])
-	sprite.flip_h = facing in ["SW", "NW"]
-	var a := Art.anchor("avatar_front_idle_0")
-	sprite.offset = -a
-	if sprite.flip_h:
-		sprite.offset.x = -(sprite.texture.get_width() - a.x)
+	var up := 0.0
 	if sitting:
-		sprite.offset.y -= seat_raise
+		up = seat_raise - SIT_DROP
+	elif fishing:
+		pose = "fish_happy" if cheer > 0.0 else "fish"
 	elif _hop > 0.0:
-		sprite.offset.y -= roundf(sin(_hop * PI) * 2.0)
+		up = roundf(sin(_hop * PI) * 4.0) / 2.0
+	Art.pose(sprite, "avatar_%s_%s" % [view, pose], facing in ["SW", "NW"], up)
+	# seated: slide forward so the shins hang off the front of the seat
+	sprite.position = screen_facing() * 4.0 if sitting else Vector2.ZERO
 
 func face(dir: String) -> void:
 	facing = dir

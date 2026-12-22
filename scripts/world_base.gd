@@ -69,13 +69,14 @@ func add_prop(tex_name: String, g: Vector2, solid := true, sprite_key := "") -> 
 	var front := g2s(g + fp)
 	var centre := g2s(g + fp / 2.0)
 	s.position = centre
-	s.offset = -Art.anchor(key) + (front - centre)
+	var k := Art.apply_density(s, key)
+	s.offset = -Art.anchor(key) + (front - centre) / k
 	objects.add_child(s)
 	if solid and fp != Vector2.ZERO:
 		blocks.append(Rect2(g, fp))
 	var lo = Art.light_offset(key)
 	if lo != null:
-		s.set_meta("light_pos", front + lo)
+		s.set_meta("light_pos", front + lo * k)
 	return s
 
 func add_hanging(tex_name: String, g: Vector2) -> Sprite2D:
@@ -83,11 +84,12 @@ func add_hanging(tex_name: String, g: Vector2) -> Sprite2D:
 	s.texture = Art.tex(tex_name)
 	s.centered = false
 	s.position = g2s(g)
+	var k := Art.apply_density(s, tex_name)
 	s.offset = -Art.anchor(tex_name)
 	overhead.add_child(s)
 	var lo = Art.light_offset(tex_name)
 	if lo != null:
-		s.set_meta("light_pos", g2s(g) + lo)
+		s.set_meta("light_pos", g2s(g) + lo * k)
 	return s
 
 func add_block(r: Rect2) -> void:

@@ -42,6 +42,8 @@ func _build_static(art: String) -> void:
 	var a := Art.anchor(art)
 	# footprint centre sits under the avatar; the anchor is the footprint's front corner
 	var front := WorldBase.g2s(fp / 2.0) + Vector2(0, 1)
+	var k := Art.apply_density(s, art)
+	front /= k
 	s.offset = -a + front
 	if flip:
 		s.flip_h = true

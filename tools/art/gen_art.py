@@ -5,7 +5,7 @@
 Run from the repo root:  python3 tools/art/gen_art.py
 
     core.py    palette ramps, noise, materials, isometric painters
-    chars.py   chibi avatar, clients, merchant (idle / walk / sit)
+    chars_hd.py  double-density avatar, clients, helper, merchant, from the approved design
     rooms.py   room shell + flat-authored wall dressing, the Sanctuary
     rooms2.py  pond island, Nexus plaza, Crystal Grotto, Tycoon Floor, skies
     props.py   furniture, portals, plants, plaza dressing
@@ -19,7 +19,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import core
-import chars
+import chars_hd
 import rooms
 import rooms2
 import props
@@ -29,7 +29,7 @@ import props2
 def main():
     for f in glob.glob(os.path.join(core.OUT, "*.png")):
         os.remove(f)
-    chars.gen_chars()
+    chars_hd.gen_chars()
     rooms.sanctuary_room()
     rooms2.gen_rooms2()
     props.gen_props()

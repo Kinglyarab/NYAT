@@ -20,13 +20,13 @@ proportions (never chibi), with outfits and gear that read clearly.
 
 **Grid and scale**
 - 2:1 isometric, 64x32 tiles. `screen = ((gx-gy)*32, (gx+gy)*16 - z)`.
-- One pixel density everywhere. The game renders at 640x360 and the window scales it
-  by whole numbers only (`stretch/scale_mode="integer"`), camera zoom 1.0. No sprite is
+- **New art is double density** (2 art pixels per world unit, 128x64 floor tiles; since v0.83).
+  Older rooms and props are single density until replaced, so the two currently mix on
+  screen. The logical view is 640x360 and the window scales it by whole numbers only (`stretch/scale_mode="integer"`), camera zoom 1.0. No sprite is
   ever drawn at a fractional scale.
 - **No chibi.** Characters are humanoid, locked at 3.5 heads tall on a 104 px master sprite
-  (`HANDOFF.md` 4B, `data/avatar_spec.json`). The current
-  48x64 sprites (~2.3 heads) are placeholders with the wrong proportions and will be
-  replaced. Furniture stays sized to a character about one tile wide.
+  (`HANDOFF.md` 4B, `data/avatar_spec.json`). In the game since v0.83.
+  Furniture stays sized to a character about one tile wide.
 
 **Colour**
 - All colour comes from the ramps in `tools/art/core.py` (`R`, `SKIN`, `HAIR`). Each ramp
@@ -98,7 +98,7 @@ proportions (never chibi), with outfits and gear that read clearly.
 | File | What it paints |
 |---|---|
 | `core.py` | Palette ramps, noise, materials (planks, plaster, cobble, bricks, shingles), iso box/cylinder/foliage painters, outline |
-| `chars.py` | Avatar, 6 client looks, merchant: idle x2, walk x6, sit, front and back |
+| `chars_hd.py` | Avatar, 6 clients, Intern, merchant from the approved design: idle, blink, walk x8, sit, fish; expressions, eye colours, recolours |
 | `rooms.py` | Room shell, flat-authored wall dressing (windows, shelves, banners, lanterns, neon, vines), the Sanctuary |
 | `rooms2.py` | Pond island, Nexus plaza, Crystal Grotto, Tycoon Floor shells, sky backdrops, water masks |
 | `props.py` | Furniture, aquarium, portals, trees, benches, lamp posts, well, stall, capsule machines |
