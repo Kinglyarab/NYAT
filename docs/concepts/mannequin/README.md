@@ -15,3 +15,12 @@ To fix before production: the knight's gloves change between frames (draw gloves
 
 `male.png`, `female.png` (native pixels: `*_native.png`), painted over `guide_m.png` / `guide_f.png`. 7 columns: idle, step A, pass A, step B, pass B, sit, fish. Friendlier face than the test body. These replace `body3.png` for all production items.
 Heads and hands sit within about 1 px of each other on the two bodies, so hats and gloves can be drawn once. Feet differ in the idle frame, so draw shoes on each body's own sheet together with its top.
+
+## Pixel pass and head items (Dec 22, 2026, 36 credits)
+
+Bodies approved by the owner, then two corrections:
+- **Bounce:** step frames sat 4 px lower than passing frames. `*_offsets.json` holds a per-frame shift that keeps the head at one height for the whole walk. Apply the same shift to every item in that frame.
+- **Too smooth:** generated art comes back with soft gradients. Every body and item now goes through `pixelize.py` (one shared palette of roughly 16 to 27 colours per item across all frames, invisible steps merged, one ink outline). Never ship raw generated art. Compare with `look_vs_approved.png`.
+
+`hairM`, `hairF`, `rigid1`, `rigid2`: 16 haircuts, 4 hats, 2 glasses, backpack, wings, cape. These don't bend, so one front and one back drawing is enough, 7 items per sheet. `lineup.png` shows them.
+To clean up: round glasses lose their thin frames, one twin braid has a gap, a few stray pixels.

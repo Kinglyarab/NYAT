@@ -341,6 +341,8 @@ Front view draw order: back, body, legs, feet, torso, head. In the back view the
 ## 5. Decision Log, Contradictions & Open Questions
 
 ### Settled
+- **Pixel look (owner, Dec 22, 2026): everything matches the approved concept `docs/concepts/characters_v1.png`.** Visible pixels, clear steps of shade, dark outline, no soft gradients or smoothing. **The rest of the game must match the characters:** one pixel size everywhere. Today room art uses pixels 1.5 times bigger than character pixels (1 world unit against 2/3), so rooms, props and the Nexus get redrawn on the character pixel grid (a floor tile = 96x48 character pixels) and pass through `tools/art/mannequin/pixelize.py`.
+- **Final male and female bodies approved (Dec 22, 2026);** the walk keeps the head level. No visible bobbing.
 - **Gloves are their own body slot and their own tradeable item (owner, Dec 22, 2026).** Never draw gloves as part of a top or armour; tops end at the wrist.
 - **Clothing is never recolourable (owner, Dec 21, 2026).** A set is released in one style and stays that way. Item art ships exactly as drawn; remove the clothing colour swatches from the creator when the new art goes in.
 - **Clothing stays as individual pieces (owner, Dec 21, 2026; not negotiable).** The gacha gives set pieces one at a time and players trade to complete sets, so every hat, top, bottom, pair of shoes and accessory must be ownable, tradeable and wearable on its own and mix with everything else. Never merge clothes into whole outfits to make the art easier.
