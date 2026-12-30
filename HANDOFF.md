@@ -1,7 +1,8 @@
 # N.Y.A.T (Not Your Average Tycoon) — Development Handoff
 
 - **Version:** 0.85 (characters a third bigger, to scale with furniture; character creator)
-- **Last Updated:** December 21, 2026
+- **Last Updated:** December 30, 2026 (documentation only; last gameplay change December 21)
+- **Team:** Tariq, lead designer (final approval). Astra, project organizer (priorities, briefs, decisions). Claude, lead developer (code, art pipeline, testing).
 - **Target Platform:** Cross-platform 2.5D top-down pixel art (iOS/Android phones, iPad/tablets, Desktop/Steam)
 - **Repo:** github.com/kinglyarab/nyat — playable web build at kinglyarab.github.io/NYAT
 - **Workflow:** Claude builds in Godot 4.3 (GDScript); every push to `main` auto-exports a web build to GitHub Pages; the owner plays it on iPad.
@@ -72,7 +73,7 @@
 - Build mode (Tycoon Floor only): **B** / controller **LB** / the **Build** button. Touch: tap a shop card, tap the floor to position, tap **Place**; tap a placed station to pick it up and move it. Keyboard/controller: **1–4** pick a shop item, arrows move the cursor, Space/A picks up or places, Esc/B cancels or leaves.
 - Touch: left thumb = floating joystick; bottom-right = big **ACTION** button (interact / cast); **SIT** button left of it; top-right = **Collection Log** and **Chairs** buttons. While fishing, tap anywhere to hit a note (the small X stops fishing).
 - Movement is screen-relative, and **diagonal input follows the floor grid** (v0.56): up+right walks straight along a grid axis, the way piers, walls and rugs run; pure up/down/left/right move straight on screen. Constant 100 px/s on screen. Acceleration is near-instant and stopping is immediate (no ice-skating). The avatar always faces one of the four diagonals.
-- **Camera:** zoom 0.7 (v0.56; `CAMERA_ZOOM` in `main.gd`), so the whole sanctuary fits on an iPad screen. Pixel scaling is fractional at this zoom; acceptable with the current placeholder art, revisit with final art.
+- **Camera:** zoom 1.0 at 640x360 with whole-number scaling since v0.70 (was 0.7 in v0.56). About 12% closer than the zoom the owner approved; see the open question in section 5.
 - Keyboard: Arrows or WASD move; **Space** (or Enter/E) = action / hit note; **X** = sit / stand; **C** = Chairs; **L** (or Tab) = Collection Log; **Esc** = close / stop fishing.
 - Controller: Left stick / D-pad move; **A** = action / hit note; **X** = sit / stand; **Select** = Chairs; **Y** = Collection Log; **B** = close / stop fishing.
 
@@ -121,7 +122,7 @@
 - **Design goal:** relaxed, chat-friendly grinding; a missed timing check never loses a rare.
 - **Rhythm game (v0.52, replaces the 3-pulse button):** cast, wait a moment for a bite, then notes slide right-to-left along a bar at the bottom of the screen toward a hit zone, one note per beat with a beat sound. Hit each note as it reaches the zone (tap anywhere / Space / A). Judgements: Perfect (±0.06s), Good (±0.15s), Miss; a tap up to 0.32s early counts as an "Early" miss, taps far from any note are ignored.
 - **Note patterns (v0.54):** each pond sets `rhythm.doubles` and `rhythm.holds` in `data/fishing_drops.json` (chance per beat). **Double notes** (orange) are two taps half a beat apart, each counting as a hit. **Hold notes** (teal bar) must be pressed on the beat and held until the tail; letting go early is a miss ("Let go!"); a completed hold counts as one hit. Sunlit Park Pond: all single taps. Crystal Grotto: 14% doubles, 12% holds. Holding works with a finger anywhere on screen, Space, or controller A.
-- **Continuous pulling:** every **3 hits in a row** pulls one fish, and the beat keeps going, so a player in rhythm keeps pulling fish every 3 beats. A miss only resets the count toward the next fish. After 8 missed notes in a row the fish drift off and the line reels in. Each cast picks a tempo: slow 0.84s, medium 0.66s, fast 0.52s per beat.
+- **Continuous pulling (v0.52, replaced by Flow in v0.80, see section 0):** every **3 hits in a row** pulls one fish, and the beat keeps going, so a player in rhythm keeps pulling fish every 3 beats. A miss only resets the count toward the next fish. After 8 missed notes in a row the fish drift off and the line reels in. Each cast picks a tempo: slow 0.84s, medium 0.66s, fast 0.52s per beat.
 - **Catch feedback:** a regular catch shows a small preview box (icon, name, rarity, odds) top-left that fades after ~3s, plus a fish leaping from the bobber to the player. Only a **brand-new Collection Log entry** pauses the beat and shows the full catch card; tapping resumes the beat after a 2-beat count-in.
 - **Haptics are a bonus layer, not required:** synced vibration on native mobile builds for eyes-free play. The game must be fully playable from visuals + audio alone (Safari web builds have no vibration).
 - **Auto-Fish:** slower AFK mode with a daily time budget (TBD) that resets daily on server time.
@@ -167,7 +168,7 @@
     - **Booth Plot rental fee** in Crowns (proposed; tunable).
 - **Real-money monetization integrity:** IAP never sells Coins or Crowns and never boosts Cosmic odds (Cosmic tier is gameplay-RNG-only, equal odds). Two pure-RNG Premium Capsules ($1 weekly rotation, $2 biweekly; 5 sets × 5 slots = 25 items each; no pity / duplicate knockout) plus optional Booth Plot convenience. Manual trading stays free.
 - **Implemented placeholders (v0.53, all in `data/economy.json`, all TBD for the balance pass):**
-  - Sell for Coins by rarity: Common 2, Uncommon 15, Rare 60, Ultra-Rare 250, Exotic 600 (Mystery Sunken Chest 40, Crystal Geode Chest 150, Prismatic Arowana 3000).
+  - (Sell values below were cut in v0.80; `data/economy.json` is current.) Sell for Coins by rarity: Common 2, Uncommon 15, Rare 60, Ultra-Rare 250, Exotic 600 (Mystery Sunken Chest 40, Crystal Geode Chest 150, Prismatic Arowana 3000).
   - Salvage for Crowns by rarity: Common 0 (can't be salvaged), Uncommon 1, Rare 4, Ultra-Rare 15, Exotic 20 (chests 3 / 8, Prismatic Arowana 40). **Daily salvage cap: 100 Crowns per UTC day** (raised from 40 in v0.55). Salvage stops before an item would go over the cap.
   - Shared station rules: +50% base per level, max Lv 10, upgrade cost 60 × level², storage = 30 min of passive output, Overdrive = +60% passive and 1.5× faster jobs but builds chaos, fix bonus = 3 min of output, Smooth Sailing +25% fees/passive for 2 min, offline Chill earnings capped at 8 h (and by storage).
   - **Intake Desk** (intake): 3 Coins per check-in, 2.4s per client, 4 Coins/min passive, first one free, second 600; jam: Paperwork Avalanche. Lv 5 Fast Track (check-ins twice as fast), Lv 10 VIP Desk (15% of clients are VIPs who pay 3× at their job).
@@ -379,6 +380,9 @@ Front view draw order: back, body, legs, feet, torso, head. In the back view the
 - **(v0.49) Engine/deploy:** Godot 4.3, GL Compatibility, auto web export to GitHub Pages; first build is the Walk & Fish Slice rather than the whole Phase 1 prompt at once.
 
 ### Open — needs owner decision
+- **What is a full clothing set?** The plan says 5 slots (head, torso, legs, feet, back) and 25-item capsules (5 sets x 5 slots). Gloves are now a separate slot, and the creator also has glasses and wristwear. Decide set size before designing gacha odds.
+- **Rare fish pace (v0.80):** at the estimated 150 to 500 fish a minute, a 1-in-5,000 fish takes about 10 to 33 minutes and a 1-in-50,000 fish about 2 to 6 hours. Measure in play before Tier 3 or trading.
+- **v0.80 systems not reviewed by the owner:** Flow fishing, the UI restyle, the star ladder and Rush Hour.
 - **Character tool research (Dec 27, 2026):** PixelLab (pixellab.ai) added swappable equipment in Dec 2026: a bare base character, items per slot (head, hair, top, bottoms, shoes, shoulders, back, arms, hands, waist), each on its own layer and dressed onto animations. It has an MCP server for Claude (https://api.pixellab.ai/mcp). $12/month for 2,000 generations; free trial of 40. Marked experimental. Known limits: standard/pro characters max 128 px including hats and back items, no true isometric camera (low top-down with diagonal facings instead), stiff walks reported, trousers may come out too short under tunics, sharing items between male and female not documented. Proposed: test with the approved adventurer before drawing any more clothes by hand. Fallback: Meshy 3D walk (Dead Cells used 3D models rendered to pixels) or our mannequin method. Never put the PixelLab key in chat or in this repo.
 - **Character art route (Dec 22, 2026):** Meshy 3D model turned into pixels moves much better than drawn frames and comes with a run (`docs/concepts/model3d/README.md`). It only works for the game if its clothes can be split into separate pieces; test that before drawing or modelling any clothes.
 - **New character art method: test passed and look approved (Dec 22, 2026). Now finishing both bodies.** Every item is drawn for every frame on a pink mannequin, then the pink is removed, so pieces stay separate and mix. Details, sheets and known flaws: `docs/concepts/mannequin/README.md`. Not in the game yet. When approved: female body, fishing pose, final faces, then redraw the creator items and replace `assets/char`.
