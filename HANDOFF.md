@@ -11,6 +11,9 @@
 
 ---
 
+
+> **Dec 30, 2026, PixelLab stage 1 (waiting for Tariq's verdict):** the approved adventurer now has 12-frame walk loops, front and back, made from the original concept art. See `docs/concepts/pixellab/README.md`. Not in the game yet. Clothes are not separate yet; that is stage 2 and needs PixelLab's paid plan.
+
 ## 0. Build Status (what actually exists in the repo right now)
 
 > **Art status (owner decision, Dec 21, 2026): the current build is a ROUGH DRAFT.** Every sprite, texture and lighting setup in the repo is a placeholder that proves layout and mechanics only. The target look is the owner's concept renders in `docs/references/` and the Meshy concept renders in `docs/concepts/`.
